@@ -59,7 +59,7 @@ measured against a baseline that overstated live.
 | 44 | Exits (new 11/28) | Stop 15% under big-bet (n4) | Each stop costs ~10% of equity now. 11/28: MDD 59 vs 62 full, 51 vs 58 static, return flat; jack 8/20, windows 1/4 | candidate #3, weak |
 | 32 | Execution (new 11/29) | **Overnight-aware stop check**: with 23h trading, check the 20% stop on the overnight price instead of waiting for the 9:35 scan | The stop only binds ~14 times in 6.5 yrs and overnight books are thin / limit-only; needs overnight permission + history | untested, blocked on data |
 | 33 | Alerts (new 11/29) | **Overnight-move line in the 09:00 ET heads-up** for held names (needs `get_quote_overnight` permission and its schema) | Information only; our research says overriding the stop hurts | untested, blocked on permission |
-| 34 | Execution (new 11/29) | **Earlier entry than 09:35 ET** (fills at the overnight/pre-open price) | Backtest fills at the regular open; an overnight fill is a different, thinner price. Needs months of overnight bars | untested, blocked on data |
+| 34 | Execution (new 11/29) | **Earlier entry than 09:35 ET** (fills at the overnight/pre-open price) | Backtest fills at the regular open; an overnight fill is a different, thinner price. Needs months of overnight bars. **11/29 upper-bound test (scan+fill at the prior close): worse in 8/8 comparisons** | ✗ dropped |
 
 ## Done
 - **2026-11-28** (`exp_1128*.py`, see log). 14 ideas + 3 variants against LIVE big-bet (halt off). None pass. Best: no USO/UNG

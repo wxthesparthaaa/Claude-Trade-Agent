@@ -1026,3 +1026,10 @@ change. 3) n4 stop 15% — lowers MDD (static 51 vs 58, full 59 vs 62) for flat 
 Not backtestable: our bars are regular-session only and Tiger has no useful overnight history (overnight quotes are permission-denied here).
 Adopted: stay regular-hours, pin daily bars to the regular session. Parked in `idea_backlog.md` #32-#34 (overnight stop check, overnight-move alert,
 earlier-than-9:35 entry) until there is data: capture a few months of overnight bars/quotes first, then test against the 9:35 fills.
+
+Follow-up checks on existing daily bars (`exp_1129.py` -> `data/exp_1129.txt`): (A) stop-outs by weekday: full 8 of 17 filled on a Monday (20% expected; Friday's
+drop plus the weekend gap), static only 1 of 8 (Friday 5 of 8): not consistent, so no evidence for a weekend-specific stop rule. (B) The return is earned overnight:
+satellites average +7.7 / +11.2 bp/day close-to-open vs +2.4 / +2.0 open-to-close (76-85% of the total); while the bot holds a name: overnight +8.4% / +7.5% per trip vs
+intraday -0.9% / +4.2%. (C) Upper bound for acting earlier, scan and fill at the PRIOR CLOSE instead of the 9:35 open: worse in all 8 comparisons (static 607/91/49/110% vs
+658/138/58/124%; full 6683/1960/645/990% vs 12969/3820/1293/2022%). Optimistic proxy and still no better, so "enter/exit earlier than the open" (backlog #34) is dropped; the
+cause is not isolated (the compounding two-name book is path dependent), so treat it as no evidence for, not proof against.

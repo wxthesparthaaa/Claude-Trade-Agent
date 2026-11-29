@@ -1,0 +1,16 @@
+=== A. Stop-outs by weekday of the exit fill (LIVE big-bet, trips from inchworm_study) ===
+[static] stop-outs 8: Mon 1 Tue 0 Wed 1 Thu 1 Fri 5; mean fill Monday -34.0% vs other days -21.9% (a stop is at -20%)
+[full] stop-outs 17: Mon 8 Tue 3 Wed 0 Thu 2 Fri 4; mean fill Monday -24.4% vs other days -23.4% (a stop is at -20%)
+
+=== B. Close->open (overnight) vs open->close (intraday), daily means since 2020-03, in basis points ===
+[static] satellites avg: overnight +7.7 bp/day, intraday +2.4 bp/day (overnight share of total 76%)
+[static] while the bot HOLDS a name: overnight +8.4% and intraday -0.9% of simple return per trip (n=74)
+[full] satellites avg: overnight +11.2 bp/day, intraday +2.0 bp/day (overnight share of total 85%)
+[full] while the bot HOLDS a name: overnight +7.5% and intraday +4.2% of simple return per trip (n=111)
+
+=== C. Upper bound: scan and fill at the PRIOR CLOSE instead of the 9:35 open (LIVE big-bet, $5k) ===
+universe config                   start 2020   start 2021   start 2022   start 2023  MDD(2020)
+static   LIVE (9:35 open)               658%         138%          58%         124%      57.6%
+static   prior-close scan+fill          607%          91%          49%         110%      56.9%
+full     LIVE (9:35 open)             12969%        3820%        1293%        2022%      62.3%
+full     prior-close scan+fill         6683%        1960%         645%         990%      66.2%
