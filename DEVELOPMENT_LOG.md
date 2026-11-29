@@ -492,3 +492,10 @@ portfolio's weekly review had nothing to learn from.
   `near_high`, `stage`.
 - **Bug flagged, not fixed (off-limits file):** `order_execution.py` debits the sizing estimate when an order is not FILLED within 2 s,
   even if Tiger later rejects it. Two rejected dividend XOM buys (11/23, 11/24) removed ~$8.6k of phantom cash from the dividend ledger.
+
+## 2026-11-29
+
+- **23-hour US trading prep (starts Sun 2026-12-06, not 12-05).** Searched the launch details (Nasdaq/NYSE overnight session 9pm-4am ET, Sunday 9pm to
+  Friday 8pm ET, limit-only, 20% bands). Probed Tiger: overnight quotes are permission-denied on this account; daily bars with `trade_session=Regular` are
+  identical to the default for US/HK/SG. **Shipped:** `fetch_stock_bars` pins the regular session so the signals stay what we backtested. **Not built:**
+  overnight trading or an overnight price alert (no permission, no schema, no history to test, thin liquidity). See README "23-hour US trading".

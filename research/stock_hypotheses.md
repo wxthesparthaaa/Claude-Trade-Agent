@@ -1020,3 +1020,9 @@ held (universe), not how to time it.
 
 **Top 3:** 1) m2 no USO/UNG — needs a walk-forward pass, or the user's call. 2) m1 no UNG only — fails windows 1/4 (W3 tie) and WF; smaller
 change. 3) n4 stop 15% — lowers MDD (static 51 vs 58, full 59 vs 62) for flat return; fails jackknife 8/20 and windows 1/4.
+
+### 2026-11-29 (user-requested) — 23-hour US trading (from 2026-12-06)
+
+Not backtestable: our bars are regular-session only and Tiger has no useful overnight history (overnight quotes are permission-denied here).
+Adopted: stay regular-hours, pin daily bars to the regular session. Parked in `idea_backlog.md` #32-#34 (overnight stop check, overnight-move alert,
+earlier-than-9:35 entry) until there is data: capture a few months of overnight bars/quotes first, then test against the 9:35 fills.

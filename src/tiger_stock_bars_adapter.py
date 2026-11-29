@@ -15,9 +15,15 @@ def fetch_stock_bars(quote_client, symbol: str, limit: int = 250):
     The only function that calls Tiger's historical bars endpoint.
     limit=250 trading days is roughly one year -- enough for a meaningful
     weekly backtest with the default 20-day volatility window.
+
+    The session is pinned to REGULAR hours on purpose. From 2026-12-06 US stocks trade ~23 hours a day, Sunday 9pm to Friday 8pm
+    ET (Nasdaq/NYSE overnight session), and Tiger also lists an overnight session on its bars endpoint. Every signal, stop and
+    backtest in this project assumes a daily bar is the 9:30-16:00 ET session (fills at that session's open), so a default that
+    ever started folding the thin overnight prints into the daily open/high/low would silently change what the bot sees.
+    Verified 2026-11-29: explicit Regular returns exactly what the unpinned call does, for US, HK and SG symbols.
     """
-    from tigeropen.common.consts import BarPeriod
-    return quote_client.get_bars([symbol], period=BarPeriod.DAY, limit=limit)
+    from tigeropen.common.consts import BarPeriod, TradingSession
+    return quote_client.get_bars([symbol], period=BarPeriod.DAY, limit=limit, trade_session=TradingSession.Regular)
 
 
 def parse_stock_bars_df(df: pd.DataFrame) -> List[Tuple[date, float]]:

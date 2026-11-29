@@ -471,6 +471,25 @@ Every weekday at 09:00 New York (35 minutes before the US open scan, `scheduled_
 Dividend is untouched (no guard, no alerts). Revert the guard: delete `event_guard_path=EVENT_FLAGS_PATH` from the growth
 profile in `src/portfolio_profiles.py`; remove the alert/refresh by deleting the `scheduled_preopen_check` job.
 
+## 23-hour US trading (from 2026-12-06): what the bot does and does not do
+
+Nasdaq and NYSE (Cboe EDGX too) extend US equity trading to **Sunday 9pm ET through Friday 8pm ET**, with a one-hour pause 8-9pm ET each
+night and the regular 9:30-16:00 ET session unchanged. (The start is Sunday 6 Dec, not Saturday 5 Dec; the first full trading day is Monday 7 Dec.
+Overnight is limit-orders-only on Nasdaq, 20% static price bands, about 1% of volume at first, and the launch was "on track" but contingent on SIP
+readiness as of late Sept.) Tiger already offered its own overnight session (8pm-4am ET, a subset of names); **this Tiger account does not have
+the overnight market permission** (`get_quote_overnight` returns "permission denied"), and Tiger paper fills are simulated anyway.
+
+Decision (2026-11-29): the bot **stays regular-hours only**.
+- Every signal, stop and backtest uses the regular-session daily bar and fills at its open. There is no overnight price history to test an
+  overnight rule on, thin books and limit-only orders make a market-order bot a poor fit, and overnight rises/falls are mostly resolved by the
+  09:35 scan anyway (the 20% stop is checked then, as before).
+- **Change shipped:** `fetch_stock_bars` pins `trade_session=Regular`, so a Tiger default that later folds overnight prints into the daily
+  bar can never change what the scan sees. Verified identical to the unpinned call today for US, HK and SG symbols.
+- Orders are plain DAY market orders (no `outside_rth`), so they only work in the regular session, and the manual Scan Now / approval gates keep
+  using regular hours. The pre-open check at 09:00 ET already catches anything filed or announced overnight.
+- **Check on Monday 7 Dec** (first scan after launch): the decision log shows normal scores and the held prices match Tiger's regular-session
+  quotes. If Tiger grants overnight permission, run `get_quote_overnight` once to see its columns before building anything on it.
+
 ## Local setup
 1. `python3 -m venv venv && source venv/bin/activate`
 2. `pip install -r requirements.txt`
