@@ -3,33 +3,33 @@
     "symbol": "DBC",
     "sleeve": "satellite",
     "first_seen": "2026-11-19",
-    "last_updated": "2026-11-27",
+    "last_updated": "2026-11-30",
     "confidence_pct": 65.4,
-    "previous_confidence_pct": 63.9,
-    "score": 0.09525074141785321,
-    "price": 29.65,
+    "previous_confidence_pct": 65.4,
+    "score": 0.09527622450736623,
+    "price": 29.55,
     "reason": "confidence 65.4% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "D05.SI",
     "sleeve": "core",
     "first_seen": "2026-11-25",
-    "last_updated": "2026-11-27",
-    "confidence_pct": 65.1,
+    "last_updated": "2026-11-30",
+    "confidence_pct": 64.3,
     "previous_confidence_pct": 65.1,
-    "score": 0.09381601225509957,
-    "price": 66.15,
-    "reason": "confidence 65.1% -- watching for 70%+ to become a trade proposal"
+    "score": 0.08799189023527747,
+    "price": 66.97,
+    "reason": "confidence 64.3% -- watching for 70%+ to become a trade proposal"
   },
   {
-    "symbol": "U11.SI",
-    "sleeve": "core",
-    "first_seen": "2026-11-11",
-    "last_updated": "2026-11-27",
-    "confidence_pct": 60.4,
-    "previous_confidence_pct": 60.4,
-    "score": 0.06302046201811042,
-    "price": 35.81,
-    "reason": "confidence 60.4% -- watching for 70%+ to become a trade proposal"
+    "symbol": "META",
+    "sleeve": "satellite",
+    "first_seen": "2026-11-30",
+    "last_updated": "2026-11-30",
+    "confidence_pct": 63.3,
+    "previous_confidence_pct": null,
+    "score": 0.08201064942847963,
+    "price": 628.96,
+    "reason": "confidence 63.3% -- watching for 70%+ to become a trade proposal"
   }
 ]
