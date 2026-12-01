@@ -16,7 +16,7 @@
     "first_seen": "2026-11-19",
     "last_updated": "2026-12-01",
     "confidence_pct": 62.4,
-    "previous_confidence_pct": 62.2,
+    "previous_confidence_pct": 62.4,
     "score": 0.030283420380574327,
     "price": 59.62,
     "reason": "confidence 62.4% -- watching for 70%+ to become a trade proposal"
@@ -27,7 +27,7 @@
     "first_seen": "2026-11-10",
     "last_updated": "2026-12-01",
     "confidence_pct": 60.1,
-    "previous_confidence_pct": 60.3,
+    "previous_confidence_pct": 60.1,
     "score": 0.024612403100775188,
     "price": 47.25,
     "reason": "confidence 60.1% -- watching for 70%+ to become a trade proposal"
