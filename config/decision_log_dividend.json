@@ -101,99 +101,6 @@
         "symbol": "JEPI",
         "sleeve": "core",
         "reason": "top core pick this period",
-        "score": 0.0579381880921921
-      },
-      {
-        "date": "2026-11-03",
-        "action": "hold",
-        "symbol": "SPYD",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.024255819337326005
-      },
-      {
-        "date": "2026-11-03",
-        "action": "shortlist",
-        "symbol": "O",
-        "sleeve": "core",
-        "reason": "confidence 54.2% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.01009631304758159
-      },
-      {
-        "date": "2026-11-03",
-        "action": "hold",
-        "symbol": "KO",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.03442138799393998
-      },
-      {
-        "date": "2026-11-03",
-        "action": "shortlist",
-        "symbol": "JNJ",
-        "sleeve": "core",
-        "reason": "confidence 66.8% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.04205484669586744
-      },
-      {
-        "date": "2026-11-03",
-        "action": "shortlist",
-        "symbol": "PG",
-        "sleeve": "core",
-        "reason": "confidence 58.5% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.02057628492407073
-      },
-      {
-        "date": "2026-11-03",
-        "action": "hold",
-        "symbol": "VZ",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.03676429758167006
-      },
-      {
-        "date": "2026-11-03",
-        "action": "shortlist",
-        "symbol": "XOM",
-        "sleeve": "core",
-        "reason": "confidence 62.0% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.029481281323217964
-      },
-      {
-        "date": "2026-11-03",
-        "action": "shortlist",
-        "symbol": "CVX",
-        "sleeve": "core",
-        "reason": "confidence 64.8% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.036655151845839104
-      },
-      {
-        "date": "2026-11-03",
-        "action": "hold",
-        "symbol": "ABBV",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.06928782478638347
-      },
-      {
-        "date": "2026-11-03",
-        "action": "shortlist",
-        "symbol": "MO",
-        "sleeve": "core",
-        "reason": "confidence 59.2% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.022404073524721225
-      }
-    ]
-  },
-  {
-    "date": "2026-11-03",
-    "decisions": [
-      {
-        "date": "2026-11-03",
-        "action": "hold",
-        "symbol": "JEPI",
-        "sleeve": "core",
-        "reason": "top core pick this period",
         "score": 0.05924305509160074
       },
       {
@@ -5528,6 +5435,99 @@
         "sleeve": "core",
         "reason": "risk engine drawdown halt is active -- no new orders",
         "score": 0.0626791683743862
+      }
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "decisions": [
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "JEPI",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.06573012943017806
+      },
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "SPYD",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.036206990378359845
+      },
+      {
+        "date": "2026-12-01",
+        "action": "shortlist",
+        "symbol": "O",
+        "sleeve": "core",
+        "reason": "confidence 62.4% -- below the 70% execute threshold, shortlisted for re-scoring",
+        "score": 0.030283420380574327
+      },
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "KO",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.05138514852555989
+      },
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "JNJ",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.0599966900844152
+      },
+      {
+        "date": "2026-12-01",
+        "action": "shortlist",
+        "symbol": "PG",
+        "sleeve": "core",
+        "reason": "confidence 68.4% -- below the 70% execute threshold, shortlisted for re-scoring",
+        "score": 0.04644949276483376
+      },
+      {
+        "date": "2026-12-01",
+        "action": "shortlist",
+        "symbol": "VZ",
+        "sleeve": "core",
+        "reason": "confidence 60.1% -- below the 70% execute threshold, shortlisted for re-scoring",
+        "score": 0.024612403100775188
+      },
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "XOM",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.06343195051413748
+      },
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "CVX",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.07261994401562911
+      },
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "ABBV",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.08977234499984779
+      },
+      {
+        "date": "2026-12-01",
+        "action": "reject",
+        "symbol": "MO",
+        "sleeve": "core",
+        "reason": "risk engine drawdown halt is active -- no new orders",
+        "score": 0.06288881504661924
       }
     ]
   }
