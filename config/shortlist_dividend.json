@@ -3,33 +3,33 @@
     "symbol": "PG",
     "sleeve": "core",
     "first_seen": "2026-11-19",
-    "last_updated": "2026-12-01",
-    "confidence_pct": 68.6,
-    "previous_confidence_pct": 68.4,
-    "score": 0.04702833530447807,
-    "price": 172.32,
-    "reason": "confidence 68.6% -- watching for 70%+ to become a trade proposal"
+    "last_updated": "2026-12-02",
+    "confidence_pct": 68.7,
+    "previous_confidence_pct": 68.6,
+    "score": 0.04705895631878003,
+    "price": 172.02,
+    "reason": "confidence 68.7% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "VZ",
     "sleeve": "core",
     "first_seen": "2026-11-10",
-    "last_updated": "2026-12-01",
+    "last_updated": "2026-12-02",
     "confidence_pct": 61.8,
-    "previous_confidence_pct": 60.1,
-    "score": 0.028849799809109587,
-    "price": 46.91,
+    "previous_confidence_pct": 61.8,
+    "score": 0.028948444103421116,
+    "price": 46.8,
     "reason": "confidence 61.8% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "O",
     "sleeve": "core",
     "first_seen": "2026-11-19",
-    "last_updated": "2026-12-01",
-    "confidence_pct": 61.6,
-    "previous_confidence_pct": 62.4,
-    "score": 0.02840136517609889,
-    "price": 59.35,
-    "reason": "confidence 61.6% -- watching for 70%+ to become a trade proposal"
+    "last_updated": "2026-12-02",
+    "confidence_pct": 61.8,
+    "previous_confidence_pct": 61.6,
+    "score": 0.028773248195986853,
+    "price": 58.78,
+    "reason": "confidence 61.8% -- watching for 70%+ to become a trade proposal"
   }
 ]
