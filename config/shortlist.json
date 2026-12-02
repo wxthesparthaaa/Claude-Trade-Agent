@@ -1,57 +1,57 @@
 [
   {
+    "symbol": "O39.SI",
+    "sleeve": "core",
+    "first_seen": "2026-12-02",
+    "last_updated": "2026-12-02",
+    "confidence_pct": 69.1,
+    "previous_confidence_pct": null,
+    "score": 0.12042431771255108,
+    "price": 26.87,
+    "reason": "confidence 69.1% -- watching for 70%+ to become a trade proposal"
+  },
+  {
     "symbol": "META",
     "sleeve": "satellite",
     "first_seen": "2026-11-30",
-    "last_updated": "2026-12-01",
+    "last_updated": "2026-12-02",
     "confidence_pct": 68.8,
-    "previous_confidence_pct": 69.7,
-    "score": 0.1184209700740298,
-    "price": 634.9999,
+    "previous_confidence_pct": 68.8,
+    "score": 0.11840111116813168,
+    "price": 647.97,
     "reason": "confidence 68.8% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "D05.SI",
     "sleeve": "core",
     "first_seen": "2026-11-25",
-    "last_updated": "2026-12-01",
-    "confidence_pct": 64.8,
+    "last_updated": "2026-12-02",
+    "confidence_pct": 63.3,
     "previous_confidence_pct": 64.8,
-    "score": 0.09141796932905512,
-    "price": 66.6,
-    "reason": "confidence 64.8% -- watching for 70%+ to become a trade proposal"
+    "score": 0.0818189687231506,
+    "price": 66.45,
+    "reason": "confidence 63.3% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "DBC",
     "sleeve": "satellite",
     "first_seen": "2026-11-19",
-    "last_updated": "2026-12-01",
+    "last_updated": "2026-12-02",
     "confidence_pct": 62.6,
-    "previous_confidence_pct": 63.4,
-    "score": 0.07698545906629203,
-    "price": 29.915,
+    "previous_confidence_pct": 62.6,
+    "score": 0.07698421181583821,
+    "price": 29.92,
     "reason": "confidence 62.6% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "SCHD",
     "sleeve": "core",
     "first_seen": "2026-11-30",
-    "last_updated": "2026-12-01",
+    "last_updated": "2026-12-02",
     "confidence_pct": 61.8,
-    "previous_confidence_pct": 61.9,
-    "score": 0.07210205651719245,
-    "price": 35.5499,
+    "previous_confidence_pct": 61.8,
+    "score": 0.07215742291598852,
+    "price": 35.33,
     "reason": "confidence 61.8% -- watching for 70%+ to become a trade proposal"
-  },
-  {
-    "symbol": "U11.SI",
-    "sleeve": "core",
-    "first_seen": "2026-12-01",
-    "last_updated": "2026-12-01",
-    "confidence_pct": 60.2,
-    "previous_confidence_pct": 60.2,
-    "score": 0.06185822656552046,
-    "price": 36.06,
-    "reason": "confidence 60.2% -- watching for 70%+ to become a trade proposal"
   }
 ]
