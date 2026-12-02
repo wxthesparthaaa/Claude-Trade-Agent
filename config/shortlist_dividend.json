@@ -1,35 +1,24 @@
 [
   {
-    "symbol": "PG",
-    "sleeve": "core",
-    "first_seen": "2026-11-19",
-    "last_updated": "2026-12-02",
-    "confidence_pct": 68.7,
-    "previous_confidence_pct": 68.7,
-    "score": 0.04705895631878003,
-    "price": 172.02,
-    "reason": "confidence 68.7% -- watching for 70%+ to become a trade proposal"
-  },
-  {
     "symbol": "VZ",
     "sleeve": "core",
     "first_seen": "2026-11-10",
     "last_updated": "2026-12-02",
-    "confidence_pct": 61.8,
+    "confidence_pct": 64.2,
     "previous_confidence_pct": 61.8,
-    "score": 0.028948444103421116,
-    "price": 46.8,
-    "reason": "confidence 61.8% -- watching for 70%+ to become a trade proposal"
+    "score": 0.034926462684687826,
+    "price": 47.115,
+    "reason": "confidence 64.2% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "O",
     "sleeve": "core",
     "first_seen": "2026-11-19",
     "last_updated": "2026-12-02",
-    "confidence_pct": 61.8,
+    "confidence_pct": 62.8,
     "previous_confidence_pct": 61.8,
-    "score": 0.028773248195986853,
-    "price": 58.78,
-    "reason": "confidence 61.8% -- watching for 70%+ to become a trade proposal"
+    "score": 0.03136462512094418,
+    "price": 59.07,
+    "reason": "confidence 62.8% -- watching for 70%+ to become a trade proposal"
   }
 ]
