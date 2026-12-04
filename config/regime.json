@@ -16,9 +16,9 @@
   "positioning_tilt": 0.996925,
   "positioning_as_of": "2026-11-27",
   "positioning_notes": "sp500: net=-4.5% z=+0.35 (as of 2026-11-17); nasdaq100: net=+2.8% z=-0.22 (as of 2026-11-17)",
-  "breadth_tilt": 1.0304,
+  "breadth_tilt": 1.0285,
   "breadth_trend": "broadening",
   "breadth_at_edge": false,
-  "breadth_as_of": "2026-12-02",
-  "breadth_notes": "RSP/SPY ratio=0.29724, trend=broadening, roc_zscore=+0.61"
+  "breadth_as_of": "2026-12-03",
+  "breadth_notes": "RSP/SPY ratio=0.29755, trend=broadening, roc_zscore=+0.57"
 }
