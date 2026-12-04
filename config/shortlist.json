@@ -7,19 +7,30 @@
     "confidence_pct": 67.9,
     "previous_confidence_pct": 67.9,
     "score": 0.11263769772390943,
-    "price": 27.31,
+    "price": 27.16,
     "reason": "confidence 67.9% -- watching for 70%+ to become a trade proposal"
   },
   {
-    "symbol": "META",
+    "symbol": "MSFT",
     "sleeve": "satellite",
+    "first_seen": "2026-12-04",
+    "last_updated": "2026-12-04",
+    "confidence_pct": 66.5,
+    "previous_confidence_pct": null,
+    "score": 0.10278614586529142,
+    "price": 456.045,
+    "reason": "confidence 66.5% -- watching for 70%+ to become a trade proposal"
+  },
+  {
+    "symbol": "SCHD",
+    "sleeve": "core",
     "first_seen": "2026-11-30",
     "last_updated": "2026-12-04",
-    "confidence_pct": 65.3,
-    "previous_confidence_pct": 65.3,
-    "score": 0.09475127912118778,
-    "price": 627.51,
-    "reason": "confidence 65.3% -- watching for 70%+ to become a trade proposal"
+    "confidence_pct": 63.2,
+    "previous_confidence_pct": 60.4,
+    "score": 0.08144168648623293,
+    "price": 35.894,
+    "reason": "confidence 63.2% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "D05.SI",
@@ -29,18 +40,7 @@
     "confidence_pct": 62.0,
     "previous_confidence_pct": 62.0,
     "score": 0.07318793173115772,
-    "price": 66.84,
+    "price": 66.7,
     "reason": "confidence 62.0% -- watching for 70%+ to become a trade proposal"
-  },
-  {
-    "symbol": "SCHD",
-    "sleeve": "core",
-    "first_seen": "2026-11-30",
-    "last_updated": "2026-12-04",
-    "confidence_pct": 60.4,
-    "previous_confidence_pct": 60.4,
-    "score": 0.06338060499633527,
-    "price": 35.59,
-    "reason": "confidence 60.4% -- watching for 70%+ to become a trade proposal"
   }
 ]
