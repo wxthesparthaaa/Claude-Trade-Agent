@@ -3,44 +3,44 @@
     "symbol": "PG",
     "sleeve": "core",
     "first_seen": "2026-12-03",
-    "last_updated": "2026-12-03",
-    "confidence_pct": 68.9,
-    "previous_confidence_pct": null,
-    "score": 0.04765668288799819,
-    "price": 173.635,
-    "reason": "confidence 68.9% -- watching for 70%+ to become a trade proposal"
+    "last_updated": "2026-12-04",
+    "confidence_pct": 68.8,
+    "previous_confidence_pct": 68.9,
+    "score": 0.047505960361051924,
+    "price": 175.15,
+    "reason": "confidence 68.8% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "JNJ",
     "sleeve": "core",
     "first_seen": "2026-12-03",
-    "last_updated": "2026-12-03",
-    "confidence_pct": 68.7,
-    "previous_confidence_pct": null,
-    "score": 0.04728328039734316,
-    "price": 266.48,
-    "reason": "confidence 68.7% -- watching for 70%+ to become a trade proposal"
+    "last_updated": "2026-12-04",
+    "confidence_pct": 68.8,
+    "previous_confidence_pct": 68.7,
+    "score": 0.04739428366131945,
+    "price": 264.38,
+    "reason": "confidence 68.8% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "VZ",
     "sleeve": "core",
     "first_seen": "2026-11-10",
-    "last_updated": "2026-12-03",
+    "last_updated": "2026-12-04",
     "confidence_pct": 67.2,
-    "previous_confidence_pct": 63.9,
-    "score": 0.04302688852284773,
-    "price": 47.58,
+    "previous_confidence_pct": 67.2,
+    "score": 0.043157747724926636,
+    "price": 47.43,
     "reason": "confidence 67.2% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "O",
     "sleeve": "core",
     "first_seen": "2026-11-19",
-    "last_updated": "2026-12-03",
-    "confidence_pct": 62.6,
-    "previous_confidence_pct": 62.7,
-    "score": 0.030824702832975837,
-    "price": 59.34,
-    "reason": "confidence 62.6% -- watching for 70%+ to become a trade proposal"
+    "last_updated": "2026-12-04",
+    "confidence_pct": 62.5,
+    "previous_confidence_pct": 62.6,
+    "score": 0.030657377636123667,
+    "price": 59.6,
+    "reason": "confidence 62.5% -- watching for 70%+ to become a trade proposal"
   }
 ]
