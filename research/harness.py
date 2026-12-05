@@ -60,6 +60,11 @@ def universe(name: str) -> Dict[str, str]:
         u.update({s: 'satellite' for s in BROAD_SAT})
     if 'etf' in adds:
         u.update({s: 'satellite' for s in SECTOR_ETF})
+    if 'energyeq' in adds:  # 2026-12-05: equity sector ETFs for the commodity cycle (energy, materials) as satellites
+        u.update({s: 'satellite' for s in ('XLE', 'XLB')})
+    for sx in ('XLE', 'XLB'):  # single-ETF variants of 'energyeq', e.g. 'full+xle'
+        if sx.lower() in adds:
+            u[sx] = 'satellite'
     if 'coreetf' in adds:   # 2026-11-18: sector ETFs as CORE candidates (lets the core rotate to defensives)
         u.update({s: 'core' for s in SECTOR_ETF})
     return u
@@ -243,6 +248,20 @@ class Params:
     riskoff_confirm: Optional[int] = None  # while QQQ's prior close < its 200d SMA, NEW satellites need a positive N-day return
     near_high: Optional[float] = None  # NEW satellite entry needs prior close >= (1 - near_high) x its 63d high close
     stage: Optional[tuple] = None      # (frac, days): a NEW satellite entry buys frac of its target; the rest once held >= days sessions
+    # --- added 2026-12-05 (all off by default; LIVE unchanged) ---
+    # score_mode also accepts 'tq_accel' (trendq + accel_w x (trendq over 63d - trendq over trend_win)) and 'martin'
+    # (annualised trend_win log return / ulcer index, the RMS % drawdown from the running max over the same window).
+    accel_w: float = 0.5
+    fip_min: Optional[float] = None    # NEW satellite entry needs (up days - down days) / trend_win >= this ("frog in the pan" continuity)
+    max_ret_skip: Optional[float] = None  # NEW satellite entry blocked when the largest daily return of the last 21 sessions > this (MAX/lottery effect)
+    cap_set: Optional[tuple] = None    # (symbols, n): at most n satellites from this set (e.g. commodity ETFs)
+    riskoff_beta: Optional[float] = None  # while QQQ's prior close < its 200d SMA, NEW satellites need 63d beta to QQQ < this
+    # score_mode also accepts 'tq_skip' (trendq over the trend_win sessions ending tq_skip sessions ago: skip-month trend) and
+    # 'tq_fip' (trendq x (1 + fip_w x FIP), FIP = (up days - down days) / fip window: continuous trends rank higher)
+    tq_skip: int = 21
+    fip_w: float = 5.0
+    fip_win: Optional[int] = None      # window for fip_min / tq_fip (None = trend_win)
+    vol_target: Optional[float] = None # satellite budget x min(1, vol_target / SPY 20d annualised vol) (volatility-managed exposure)
 
 
 _earn_cache = {}
@@ -337,7 +356,7 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
     spy50 = pd.Series(spy).rolling(50).mean().values if spy is not None else None
     spy_vol = pd.Series(spy).pct_change().rolling(20).std().values * np.sqrt(252) if spy is not None else None
     qqq50 = pd.Series(C[:, syms.index('QQQ')]).rolling(50).mean().values if 'QQQ' in syms else None
-    QQQ200 = pd.Series(C[:, syms.index('QQQ')]).rolling(200).mean().values if (p.riskoff_confirm and 'QQQ' in syms) else None
+    QQQ200 = pd.Series(C[:, syms.index('QQQ')]).rolling(200).mean().values if ((p.riskoff_confirm or p.riskoff_beta) and 'QQQ' in syms) else None
     HI63N = pd.DataFrame(C).rolling(63, min_periods=20).max().values if p.near_high is not None else None
     V = _volumes(syms, idx) if p.score_mode in ('tq_vol', 'tq_ead') else None
     Vavg = pd.DataFrame(V).rolling(20).mean().values if V is not None else None
@@ -586,6 +605,31 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                         if m.sum() > 1 and (~np.isnan(k[m])).any():
                             out[m] = k[m] - np.nanmedian(k[m])
                     return out
+                if mode == 'tq_skip':
+                    w, k = p.trend_win, p.tq_skip
+                    y = np.log(C[t - k - w:t - k])
+                    x = np.arange(float(w)); xm = x - x.mean()
+                    ym = y - np.nanmean(y, axis=0)
+                    sl = np.nansum(xm[:, None] * ym, axis=0) / (xm ** 2).sum()
+                    st = np.nansum(ym ** 2, axis=0)
+                    sr = np.nansum((ym - sl * xm[:, None]) ** 2, axis=0)
+                    r2 = 1 - sr / np.where(st > 0, st, np.nan)
+                    return np.where(~np.isnan(y).any(axis=0), sl * 252 * r2, np.nan)
+                if mode == 'tq_fip':
+                    fw = p.fip_win or p.trend_win
+                    rw = R[t - fw:t]
+                    fip = (np.nansum(rw > 0, axis=0) - np.nansum(rw < 0, axis=0)) / fw
+                    return tq(p.trend_win) * (1 + p.fip_w * fip)
+                if mode == 'tq_accel':
+                    base = tq(p.trend_win)
+                    return base + p.accel_w * (tq(63) - base)
+                if mode == 'martin':
+                    w = p.trend_win
+                    win_c = C[t - w:t]
+                    runmax = np.fmax.accumulate(win_c, axis=0)
+                    ui = np.sqrt(np.nanmean((win_c / runmax - 1) ** 2, axis=0))
+                    lr = np.log(win_c[-1] / win_c[0]) * 252 / w
+                    return np.where(~np.isnan(win_c).any(axis=0), lr / np.maximum(ui, 0.01), np.nan)
                 if mode == 'tq_confirm':
                     return np.where(C[t - 1] >= C[t - 21], tq(p.trend_win), np.nan)
                 if mode == 'tq_vol':
@@ -675,6 +719,21 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(rN, nan=-1.0) > 0)
             if p.near_high is not None:
                 eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(C[t - 1] / HI63N[t - 1], nan=0.0) >= 1 - p.near_high)
+            if p.fip_min is not None:
+                fw = p.fip_win or p.trend_win
+                rw = R[t - fw:t]
+                fip = (np.nansum(rw > 0, axis=0) - np.nansum(rw < 0, axis=0)) / fw
+                eligible &= held | (sleeve != 'satellite') | (fip >= p.fip_min)
+            if p.max_ret_skip is not None:
+                mx = np.nanmax(R[t - 21:t], axis=0)
+                eligible &= held | (sleeve != 'satellite') | ~(np.nan_to_num(mx, nan=0.0) > p.max_ret_skip)
+            if p.riskoff_beta is not None and 'QQQ' in syms:
+                jq = syms.index('QQQ')
+                if C[t - 1, jq] < QQQ200[t - 1]:
+                    rw, rq = R[t - 63:t], R[t - 63:t, jq]
+                    rqm = rq - np.nanmean(rq)
+                    beta = np.nansum((rw - np.nanmean(rw, axis=0)) * rqm[:, None], axis=0) / np.nansum(rqm ** 2)
+                    eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(beta, nan=9.0) < p.riskoff_beta)
             for i in exits:
                 eligible[i] = False
             core_pct, sat_pct = p.core_pct, p.sat_pct
@@ -691,6 +750,8 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     sat_pct -= freed
                     if p.sat_off_to == 'core':
                         core_pct += freed
+            if p.vol_target is not None and not np.isnan(spy_vol[t - 1]) and spy_vol[t - 1] > 0:
+                sat_pct *= min(1.0, p.vol_target / spy_vol[t - 1])
             targets = {}
             for sl, budget_pct, cap in (('core', core_pct, p.max_core), ('satellite', sat_pct, p.max_sat)):
                 if budget_pct <= 0:
@@ -709,6 +770,15 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                                 ns += 1
                             kept.append(i)
                         cand = kept
+                if sl == 'satellite' and p.cap_set:
+                    kept, nc = [], 0
+                    for i in cand:
+                        if syms[i] in p.cap_set[0]:
+                            if nc >= p.cap_set[1]:
+                                continue
+                            nc += 1
+                        kept.append(i)
+                    cand = kept
                 if sl == 'satellite' and (p.group_cap or p.corr_cap):
                     picked = []
                     for i in cand:

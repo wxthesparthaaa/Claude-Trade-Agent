@@ -47,7 +47,7 @@ measured against a baseline that overstated live.
 | 32 | Universe (new 11/28) | **No single-commodity futures ETFs (USO, UNG) as growth satellites** (m2) | Roll decay in contango: their trends are supply-shock spikes that mean-revert; LIVE's own UNG/USO trades lost ~$9.6k static / ~$15.7k full. 11/28: static 1034% vs 681%, 21/21 capital paths + 4/4 starts on BOTH universes, jack 16/20, nudges ok; **fails WF** (IS trades flat) and windows 2/4 (W2 MDD +5.9) | **candidate #1, propose to user** |
 | 33 | Universe (new 11/28) | No UNG only (m1) | Smaller version of #32. 11/28: full 15,941% vs 13,322%, static 940%, jack 14/20, nudge ok; windows 1/4 (W3 tie), WF ✗ | candidate #2 |
 | 34 | Ops / design (new 11/28) | **Shadow-log #32**: each scan, record what growth would hold without USO/UNG | Live out-of-sample evidence for the walk-forward gap, no capital at risk | untested, small src change, propose |
-| 35 | Universe (new 11/28) | Swap commodity futures ETFs for equity sector ETFs (XLE for energy, XME/COPX for metals) | Keeps commodity-cycle exposure without the roll; equities trend more smoothly | untested; needs bars |
+| 35 | Universe (new 11/28) | Swap commodity futures ETFs for equity sector ETFs (XLE for energy, XME/COPX for metals) | Keeps commodity-cycle exposure without the roll; equities trend more smoothly | **tested 12/05 as b5/c1 → #45** (XLB adds nothing) |
 | 36 | Signals (new 11/28) | Roll-cost-adjusted trend quality for futures ETFs (trendq minus the trailing 12m ETF-vs-spot gap) | Same mechanism as #32, as a penalty instead of a ban | untested; needs spot data |
 | 37 | Ops (new 11/28, user) | **order_execution: book only confirmed fills**; re-check non-FILLED orders on the next scan instead of debiting the sizing estimate | Dividend lost ~$8.6k of phantom cash to two rejected XOM buys (11/23, 11/24); growth uses the same code | **needs the user** (order_execution is off-limits) |
 | 38 | Ops (new 11/28, user) | Drop a symbol from the universe after Tiger rejects it with "can only be closed" | XOM retried on two days and failed both | needs the user (dividend) |
@@ -61,7 +61,28 @@ measured against a baseline that overstated live.
 | 33 | Alerts (new 11/29) | **Overnight-move line in the 09:00 ET heads-up** for held names (needs `get_quote_overnight` permission and its schema) | Information only; our research says overriding the stop hurts | untested, blocked on permission |
 | 34 | Execution (new 11/29) | **Earlier entry than 09:35 ET** (fills at the overnight/pre-open price) | Backtest fills at the regular open; an overnight fill is a different, thinner price. Needs months of overnight bars. **11/29 upper-bound test (scan+fill at the prior close): worse in 8/8 comparisons** | ✗ dropped |
 
+| 45 | Universe (new 12/05) | **c1: XLE as a growth satellite instead of USO/UNG** (merges #32 and #35) | Same roll-decay mechanism as #32, but keeps energy-cycle exposure through an equity ETF. 12/05: full 15,622% vs 12,786%, static 915% vs 647% (MDD 52 vs 58), windows 3/4, jack 16/20 (13–19 on 4 seeds), capital sweep 21/21 + starts 4/4 on BOTH universes; **fails WF**: full-universe IS 2020-03..23-03 prefers LIVE on 0/21 capitals (W1 −45 pts) | **candidate #1, needs the user's call** |
+| 46 | Ops / design (new 12/05) | Shadow-log c1 each scan (what growth would hold with XLE instead of USO/UNG) | Real out-of-sample evidence for the one check c1 fails; replaces #34 | untested, small src change, propose |
+| 47 | Signals (new 12/05) | ~~Trend acceleration: trendq + 0.5 × (tq63 − tq126)~~ (a1) | Rank names whose trend is steepening | **Tested 12/05: ✗** 1/4, jack 3/20 (static MDD 41.6 vs 57.6, return flat) |
+| 48 | Signals (new 12/05) | ~~Rank by Martin ratio (return / ulcer index)~~ (a2) | Penalise drawdowns inside the window directly | **Tested 12/05: ✗✗** 0/4, jack 1/20, 618 orders |
+| 49 | Signals (new 12/05, published) | Frog-in-the-pan continuity gate: new sats need (up − down days)/126 ≥ 5% (a3; Da, Gurun & Warachka 2014) | Continuous trends persist, jumpy ones revert (USO/UNG spikes) | **Tested 12/05: ✗** 3/4, static ok, lower MDD both universes, but jack 4/20, nudges fail. Candidate #3, weak |
+| 50 | Signals (new 12/05, published) | ~~MAX/lottery skip: no entry when the 21d max daily return > 10%~~ (a4; Bali, Cakici & Whitelaw 2011) | Lottery stocks underperform | **Tested 12/05: ✗✗** 0/4, jack 3/20: the spiky names are the return |
+| 51 | Universe (new 12/05) | ~~At most 1 commodity ETF among the 2 satellites~~ (a5) | Diversify the two bets | **Tested 12/05: ✗** 0/4, jack 6/20 |
+| 52 | Execution (new 12/05) | ~~Weekly scan under big-bet~~ (a6) | Fewer orders | **Tested 12/05: ✗** 1/4, jack 8/20, static 327% |
+| 53 | Regime (new 12/05) | Risk-off (QQQ < 200d): new satellites need 63d beta to QQQ < 1 (a7) | Defensive picks in a bear, like dividend | **Tested 12/05: ✗** 2/4, jack 9/20, static 520%; WF ok |
+| 54 | Universe (new 12/05) | ~~Min 3 years of history (re-test under big-bet)~~ (a8) | Hindsight guard | **Tested 12/05: ✗✗** 0/4, jack 2/20 |
+| 55 | Signals (new 12/05) | ~~Skip-month trendq (window ending 21 sessions ago)~~ (b1) | Classic momentum skips the last month (short-term reversal) | **Tested 12/05: ✗✗** 0–1/4, jack 1/20 |
+| 56 | Signals (new 12/05) | ~~trendq × (1 + 5 × FIP)~~ (b2), ~~FIP gate on 63d~~ (b3) | #49 as a rank or a shorter window | **Tested 12/05: ✗** 1/4, jack 3–6/20 |
+| 57 | Universe (new 12/05) | ~~Sector ETFs / 2020 top-30 caps as satellites (re-test under big-bet)~~ (b4, b6) | Lower hindsight | **Tested 12/05: ✗✗** jack 0–1/20, MDD 76–77 |
+| 58 | Regime (new 12/05, published) | ~~Volatility-managed satellites: budget × min(1, 20%/SPY 20d vol)~~ (b7; Moreira & Muir 2017) | Cut exposure in high-vol regimes | **Tested 12/05: ✗✗** 0/4, jack 0/20 |
+| 59 | Signals (new 12/05) | Earnings-week size cut for a held 50% bet (sell half 1 session before the report, re-buy after) | CRM −9% on earnings this week = −4.4% of growth. 11/01 says holding through earnings is the profit engine, so expect ✗; costs 2 orders | untested |
+| 60 | Universe (new 12/05) | Rule-based satellite pool (#11) under big-bet: the top-N US names by 6-month dollar volume each quarter | The only lever left is the universe; make it hindsight-free | untested, needs bars for ~100 names |
 ## Done
+- **2026-12-05** (`exp_1205*.py`, see log). 15 new ideas against LIVE big-bet (halt off), END 12/05. None pass. Best: **c1 XLE instead
+  of USO/UNG** (#45) -- windows 3/4, jack 16/20 (13–19 across seeds), static 915% vs 647%, 21/21 capitals + 4/4 starts on both universes,
+  but the full-universe in-sample period prefers LIVE (0/21 capitals), so walk-forward fails. ✗: trend acceleration, Martin ratio, FIP gate
+  (3/4 but jack 4/20), FIP rank, FIP 63d, MAX skip, commodity cap 1, weekly scan, risk-off beta < 1, min 3y history, skip-month trendq,
+  sector-ETF pool, 2020-caps pool, vol-managed satellites.
 - **2026-11-28** (`exp_1128*.py`, see log). 14 ideas + 3 variants against LIVE big-bet (halt off). None pass. Best: no USO/UNG
   satellites (#32) -- 21/21 capital paths and 4/4 starts on both universes, jack 16/20, static 1034% vs 681%, but walk-forward picks LIVE
   (the losses are all after 2023) and windows 2/4. ✗: commodity ban (all 6), no-add-to-losers, risk-off 21d confirm, group cap 1, corr cap,

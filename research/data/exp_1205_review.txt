@@ -1,0 +1,12 @@
+SPY: 11/27 728.32 -> 12/04 728.08 week -0.03%  since 8/12 -5.75%  last bars ['11-27', '11-30', '12-01', '12-02', '12-03', '12-04']
+QQQ: 11/27 650.99 -> 12/04 654.41 week +0.53%  since 8/12 -9.57%  last bars ['11-27', '11-30', '12-01', '12-02', '12-03', '12-04']
+CRM: 11/27 198.21 -> 12/04 180.23 week -9.07%  since 8/12 -6.77%  last bars ['11-27', '11-30', '12-01', '12-02', '12-03', '12-04']
+USO: 11/27 137.77 -> 12/04 138.58 week +0.59%  since 8/12 +8.86%  last bars ['11-27', '11-30', '12-01', '12-02', '12-03', '12-04']
+VOO: 11/27 669.79 -> 12/04 669.37 week -0.06%  since 8/12 -5.75%  last bars ['11-27', '11-30', '12-01', '12-02', '12-03', '12-04']
+LIVE (big-bet)           from 2026-11-30 $4078: ret  -1.39% final $4021 holds {'META': 3, 'USO': 14} orders 2
+LIVE (big-bet)           from 2026-11-20 $3854: ret  -0.21% final $3846 holds {'CRM': 10, 'USO': 14} orders 2
+LIVE (big-bet)           from 2026-08-12 $5000: ret -24.20% final $3790 holds {'CRM': 10, 'USO': 13} orders 12
+pre-11/24 (index core)   from 2026-11-30 $4078: ret  -0.88% final $4042 holds {'META': 1, 'USO': 10} orders 2
+pre-11/24 (index core)   from 2026-11-20 $3854: ret  -0.49% final $3835 holds {'META': 1, 'CRM': 4, 'USO': 5} orders 5
+pre-11/24 (index core)   from 2026-08-12 $5000: ret -15.98% final $4201 holds {'CRM': 6, 'USO': 9} orders 25
+long path (2020-03, $5k) holds {'CRM': 1595, 'USO': 2359} cash 29931 last trades [('MU', 'not_target', '2026-08-25'), ('AMD', 'not_target', '2026-08-31'), ('ALAB', 'not_target', '2026-09-14'), ('MU', 'not_target', '2026-10-22'), ('ASX', 'not_target', '2026-11-11'), ('AMD', 'not_target', '2026-11-23')]

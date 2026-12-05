@@ -1033,3 +1033,78 @@ satellites average +7.7 / +11.2 bp/day close-to-open vs +2.4 / +2.0 open-to-clos
 intraday -0.9% / +4.2%. (C) Upper bound for acting earlier, scan and fill at the PRIOR CLOSE instead of the 9:35 open: worse in all 8 comparisons (static 607/91/49/110% vs
 658/138/58/124%; full 6683/1960/645/990% vs 12969/3820/1293/2022%). Optimistic proxy and still no better, so "enter/exit earlier than the open" (backlog #34) is dropped; the
 cause is not isolated (the compounding two-name book is path dependent), so treat it as no evidence for, not proof against.
+
+### 2026-12-05 (weekly routine) — 15 new ideas vs big-bet LIVE, none pass; XLE-for-USO/UNG (c1) is the new top candidate
+
+Scripts: `exp_1205_review.py` (benchmarks + counterfactual), `exp_1205.py` (8 ideas), `exp_1205b.py` (7 ideas), `exp_1205c.py` / `exp_1205d.py`
+(trying to break b5/c1) -> `data/exp_1205*.txt`. New harness features, all off by default (LIVE reproduces 11/28 exactly: full +13,321.5% /
+static +681.1% to 11/28; to 12/05: full +12,786% / MDD 62.3, static +647% / MDD 57.6): score_mode `tq_accel`, `martin`, `tq_skip`, `tq_fip`;
+`fip_min`/`fip_win`, `max_ret_skip`, `cap_set`, `riskoff_beta`, `vol_target`; universe suffixes `+energyeq`, `+xle`, `+xlb`.
+
+**Health: OK.** Decisions logged every weekday 11/30–12/04 (3 scans/day). 0 growth fills: by design, both scans held CRM + USO (top-2 trend
+quality every scan; META/TSLA/AMZN/MSFT shortlisted below the 70% gate). No 0-byte state files. Halt off by design (no drawdown reasons).
+Pytest 809 passed. Event guard: `event_flags.json` as of 12/04, no events, no guard rejects. Ledger $3,907.50 (12/04 scan mark) vs Tiger
+cash_reserve $167.26 + CRM 10 × $178.60 + USO 14 × $138.37 = $3,890.44: OK. Dividend's phantom-cash ledger bug (11/28) is still unfixed.
+
+**Review (11/27 close → 12/04 close).**
+
+| | Week | Since start |
+|---|---|---|
+| Growth | **−4.6%** ($4,078 → $3,890) | −22.2% (from $5,000 on 8/12) |
+| Dividend (real value: ledger + the ~$8.6k phantom XOM debits) | −0.5% (~$32,010 → ~$31,850) | +6.2% (from $30,000 on 8/15) |
+| SPY | −0.0% | −5.8% |
+| QQQ | +0.5% | −9.6% |
+
+- No trades, so no closed trips, commissions $0. The whole move is CRM −9.1% (earnings week: the 12/03 mark fell ~$295) vs USO +0.6%.
+  Unrealized now CRM −$202, USO +$34. Concentration: one software name + one crude-oil futures ETF, 46%/50%.
+- Why growth trails dividend: same as last week (two 50% bets in a −10% QQQ tape vs dividend's 5 defensive names). The 7.5-pt gap since
+  August is mostly the three stop-outs of 11/20–11/24 (−$484) plus CRM's earnings drop.
+- Counterfactual: the harness path held from 11/20 at $3,854 holds the same CRM 10 / USO 14 and ends at $3,846 (−0.2%); live is $3,890
+  (+0.9% over the same span): no execution drift. A FRESH harness start on 11/30 would buy META + USO (−1.4%): live keeps CRM because
+  it is already held and still ranks top-2. Pre-11/24 index-core config from 11/20: −0.5%.
+
+**Shipped-change checks.** 1ae75acc big-bet: drawdown from the $5,135 peak is 24.2% vs the 60% trigger; live tracks the harness. 1dc93d27
+halt off: never halted. 1d78a173 event guard: refreshing daily, no wrong blocks. 039bc977 index core: dormant (core_pct=0). 1fd12930
+trendq: review 12/19. b67e50f0 / d47948f8: dormant (halt off).
+
+**Tests vs current LIVE (big-bet, halt off), END 12/05.**
+
+| Idea | Full | Static | Windows / jack / nudge / WF | Verdict |
+|---|---|---|---|---|
+| a1 trend acceleration (trendq + 0.5 × (tq63 − tq126)) | 8,263% (MDD 54.1) | 632% (**41.6**) | 1/4, 3/20, nudge ✗, WF ✗ | ✗ (lower MDD only) |
+| a2 Martin ratio rank (126d return / ulcer index) | 888% | 233% | 0/4, 1/20 | ✗✗ (618 orders) |
+| a3 frog-in-the-pan gate (126d up−down days ≥ 5%) | 13,545% (58.8) | 658% (52.1) | **3/4**, 4/20, nudge ✗, WF ✗ | ✗ |
+| a4 MAX/lottery skip (21d max daily ret > 10%) | 3,152% | 399% | 0/4, 3/20 | ✗✗ |
+| a5 at most 1 commodity ETF among satellites | 10,944% | 619% | 0/4, 6/20 | ✗ |
+| a6 weekly scan (cadence 5) | 9,304% | 327% | 1/4, 8/20 | ✗ |
+| a7 risk-off (QQQ<200d): new sats need 63d beta < 1 | 14,279% (60.6) | 520% | 2/4, 9/20, nudge ✗, **WF ok** | ✗ |
+| a8 min 3y history | 3,144% | 436% | 0/4, 2/20 | ✗✗ |
+| b1 skip-month trendq (126d ending 21 sessions ago) | 3,491% | 328% | 1/4, 1/20 | ✗✗ |
+| b2 trendq × (1 + 5 × FIP) | 6,673% | 593% (46.1) | 1/4, 6/20 | ✗ |
+| b3 FIP gate on 63d | 4,445% | 466% | 1/4, 3/20 | ✗ |
+| b4 sector ETFs as satellites (re-test) | 6,415% (75.9) | 197% | 1/4, 1/20 | ✗✗ |
+| b6 2020 top-30 caps as satellites (re-test) | 3,139% (77.2) | 85% | 0/4, 0/20 | ✗✗ |
+| b7 vol-managed satellites (× min(1, 20%/SPY vol)) | 7,914% | 384% | 0/4, 0/20 | ✗✗ |
+| **b5 XLE + XLB in, USO/UNG out** | **15,622%** (62.2) | **915%** (52.1) | **3/4, 19/20**, WF ✗ | candidate |
+| **c1 XLE in, USO/UNG out** (= b5: XLB is never picked on full) | **15,622%** | **915%** | **3/4, 16/20** (seeds 11/13/17: 13, 15, 17), WF ✗ | **candidate #1** |
+
+**Trying to break c1** (`exp_1205c/d`). Decomposition: XLE alone does all the work; XLB adds nothing on full and is slightly worse on static
+(979% vs 1,020% for m2). Adding XLE while KEEPING USO/UNG is worse (static 471%, full 12,554%): the gain needs both halves. Paired capital
+sweep $4.0–6.0k: c1 beats LIVE on **21/21** paths in both universes (median full 15,575% vs 12,748%, static 915% vs 638%); start dates
+**4/4** in both. In LIVE's own trades UNG lost −$6.1k static / −$12.8k full, USO −$3.5k / −$2.9k; c1's XLE trips made +$0.6k / +$2.5k.
+Variants (nudge proxies): no-UNG-only + XLE full 15,102% (ok), + DBC exclusion 12,674% (just below LIVE).
+**Why it fails:** walk-forward on the primary setup. In-sample 2020-03..2023-03, full universe, LIVE's CAGR/MDD score beats c1 on **0/21**
+capitals and 0/4 IS start dates (2.14 vs 1.97 at $5k; IS return 862% vs 825%, MDD 52.7 vs 55.8): W1 (2020–21, the oil rebound that USO
+caught) costs 45 points. On static the IS is the other way round (21/21 for c1, 1.53 vs 1.21). So the gain is real on the honest static
+universe and on every path after 2023, but the primary-setup in-sample period would not have chosen it. Not shipped (fails bar item 1).
+**Mechanism:** as m2 (roll decay of front-month futures ETFs in contango, documented since 2009) plus an equity ETF that keeps energy-cycle
+exposure without the roll.
+
+**Meta-finding (confirms 11/28).** Under big-bet, every signal/timing tweak (8 of them this week) loses most windows and 1–9/20 jackknife
+universes; the only lever that survives the jackknife, capital sweep and start-date checks is the universe (what can be held). Signal tweaks
+that cut drawdown (a1 tq_accel static MDD 41.6 vs 57.6, b2 46.1) cost the A+ trades on the full universe.
+
+**Top 3:** 1) **c1 XLE instead of USO/UNG** — passes windows, jackknife, static, capital sweep, start dates; fails walk-forward on the full
+universe only (IS 2020-03..2023-03). Needs the user's call (it would sell USO, ~50% of growth, at the next scan) or a shadow log. 2) m2 no
+USO/UNG (11/28) — same WF failure, weaker windows (2/4 full) and jackknife (16/20). 3) a3 frog-in-the-pan gate — 3/4 windows, static ok,
+lower MDD on both universes, but jackknife 4/20 and nudges fail: needs a broader universe to judge, not shippable.
