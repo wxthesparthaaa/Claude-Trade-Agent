@@ -12,6 +12,7 @@ from dataclasses import dataclass
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 import pytest
+from tigeropen.common.consts import OrderStatus
 import order_execution
 from order_execution import execute_instructions
 from execution import OrderInstruction
@@ -24,12 +25,20 @@ class FakeUniverseEntry:
     exchange: str = ""
 
 
+@pytest.fixture(autouse=True)
+def _no_waiting(monkeypatch):
+    monkeypatch.setattr(order_execution.time, "sleep", lambda seconds: None)
+
+
 @dataclass
 class FakeOrder:
+    """Shaped like the real SDK order: status is the OrderStatus ENUM and `filled` is a share count."""
     id: int
-    status: str
+    status: OrderStatus
     filled_cash_amount: float
     commission: float
+    filled: int = 1
+    reason: str = ""
 
 
 @dataclass
@@ -87,7 +96,7 @@ def test_execute_instructions_buy_updates_ledger_and_reports(tmp_path, monkeypat
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=196.57, commission=2.98)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=196.57, commission=2.98)]
     fake_positions_after = [FakePosition(FakeContract("NVDA"), market_value=196.48)]
     trade_client = FakeTradeClient(fake_orders, fake_positions_after)
 
@@ -124,7 +133,7 @@ def test_execute_instructions_sell_nets_commission_from_proceeds(tmp_path, monke
     load_or_init_ledger(ledger_path, 1000.0)
     apply_trade_and_snapshot(ledger_path, cash_delta=-500.0, positions_value_now=500.0, as_of="2026-08-01")
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=510.0, commission=3.0)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=510.0, commission=3.0)]
     trade_client = FakeTradeClient(fake_orders, positions_after=[])
 
     universe_by_symbol = {"NVDA": FakeUniverseEntry("NVDA", "USD")}
@@ -176,7 +185,7 @@ def test_execute_instructions_reports_state_pushed_false_and_warns(tmp_path, mon
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=196.57, commission=2.98)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=196.57, commission=2.98)]
     trade_client = FakeTradeClient(fake_orders, positions_after=[FakePosition(FakeContract("NVDA"), market_value=196.48)])
 
     class FakeClientConfig:
@@ -200,7 +209,7 @@ def test_execute_instructions_reports_state_pushed_true(tmp_path, monkeypatch):
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=196.57, commission=2.98)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=196.57, commission=2.98)]
     trade_client = FakeTradeClient(fake_orders, positions_after=[FakePosition(FakeContract("NVDA"), market_value=196.48)])
 
     class FakeClientConfig:
@@ -230,7 +239,7 @@ def test_execute_instructions_sends_telegram_when_configured(tmp_path, monkeypat
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=196.57, commission=2.98)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=196.57, commission=2.98)]
     trade_client = FakeTradeClient(fake_orders, positions_after=[FakePosition(FakeContract("NVDA"), market_value=196.48)])
 
     class FakeClientConfig:
@@ -253,7 +262,7 @@ def test_execute_instructions_without_journal_path_writes_no_journal(tmp_path, m
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=196.57, commission=2.98)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=196.57, commission=2.98)]
     trade_client = FakeTradeClient(fake_orders, positions_after=[FakePosition(FakeContract("NVDA"), market_value=196.48)])
 
     class FakeClientConfig:
@@ -277,7 +286,7 @@ def test_execute_instructions_with_journal_path_records_the_fill(tmp_path, monke
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=200.0, commission=0.0)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=200.0, commission=0.0, filled=2)]
     trade_client = FakeTradeClient(fake_orders, positions_after=[FakePosition(FakeContract("NVDA"), market_value=200.0)])
 
     class FakeClientConfig:
@@ -310,7 +319,7 @@ def test_execute_instructions_journal_failure_does_not_break_execution(tmp_path,
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=196.57, commission=2.98)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=196.57, commission=2.98)]
     trade_client = FakeTradeClient(fake_orders, positions_after=[FakePosition(FakeContract("NVDA"), market_value=196.48)])
 
     class FakeClientConfig:
@@ -348,7 +357,7 @@ def test_execute_instructions_one_rejected_order_does_not_lose_the_others(tmp_pa
     from strategy_ledger import load_or_init_ledger
     load_or_init_ledger(ledger_path, 1000.0)
 
-    fake_orders = [FakeOrder(id=1, status="FILLED", filled_cash_amount=196.57, commission=2.98)]
+    fake_orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=196.57, commission=2.98)]
     fake_positions_after = [FakePosition(FakeContract("NVDA"), market_value=196.48)]
     # First place_order call (NVDA) succeeds; second call (AAPL) raises.
     trade_client = FakeTradeClient(fake_orders, fake_positions_after, raise_on_call_index=1)
@@ -375,3 +384,71 @@ def test_execute_instructions_one_rejected_order_does_not_lose_the_others(tmp_pa
     assert result.placed == [instructions[0]]
     assert result.cash_delta == -(196.57 + 2.98)  # NVDA's ledger effect is NOT lost
     assert "Order placement failed for AAPL" in capsys.readouterr().out
+
+
+def _run(tmp_path, monkeypatch, orders, instructions, held_after=()):
+    """Executes against a $1,000 ledger; returns (result, journal entries)."""
+    _stub_no_telegram(monkeypatch)
+    _stub_no_github(monkeypatch)
+    monkeypatch.setattr(order_execution, "push_binary_file", lambda data, path: True)
+    from strategy_ledger import load_or_init_ledger
+    from trade_journal import load_journal
+    ledger_path, journal_path = str(tmp_path / "ledger.json"), str(tmp_path / "journal.json")
+    load_or_init_ledger(ledger_path, 1000.0)
+    client = FakeTradeClient(orders, positions_after=[FakePosition(FakeContract(s), v) for s, v in held_after])
+    config = type("Config", (), {"account": "12345"})()
+    universe = {i.symbol: FakeUniverseEntry(i.symbol, "USD") for i in instructions}
+    result = execute_instructions(client, config, universe, instructions,
+                                  sleeve_by_symbol={i.symbol: "core" for i in instructions}, capital=1000.0,
+                                  ledger_path=ledger_path, journal_path=journal_path, portfolio_label="Dividend Portfolio")
+    return result, load_journal(journal_path)
+
+
+@pytest.mark.parametrize("status", [OrderStatus.EXPIRED, OrderStatus.REJECTED, OrderStatus.CANCELLED])
+def test_an_order_that_never_fills_books_nothing(tmp_path, monkeypatch, status):
+    """The XOM bug: two buys expired unfilled ("This stock can only be closed") yet were booked as owned."""
+    orders = [FakeOrder(id=1, status=status, filled_cash_amount=0.0, commission=0.0, filled=0,
+                        reason="This stock can only be closed")]
+    result, journal = _run(tmp_path, monkeypatch, orders, [OrderInstruction("XOM", "BUY", 29, 4563.0, "top pick")])
+    assert result.cash_delta == 0.0 and result.new_capital == 1000.0
+    assert journal == []
+    assert "did NOT fill" in result.telegram_text and "This stock can only be closed" in result.telegram_text
+    assert "Orders placed:" not in result.telegram_text
+
+
+def test_a_partial_fill_books_only_the_filled_shares(tmp_path, monkeypatch):
+    orders = [FakeOrder(id=1, status=OrderStatus.CANCELLED, filled_cash_amount=300.0, commission=2.98, filled=3)]
+    result, journal = _run(tmp_path, monkeypatch, orders, [OrderInstruction("KO", "BUY", 5, 510.0, "add")], [("KO", 300.0)])
+    assert result.cash_delta == -(300.0 + 2.98)
+    assert journal[0].quantity == 3 and journal[0].entry_price == pytest.approx(100.0)
+    assert "only 3 of 5 filled" in result.telegram_text and "BUY 3 KO" in result.telegram_text
+
+
+def test_a_real_fill_uses_the_brokers_price_and_commission_not_the_estimate(tmp_path, monkeypatch):
+    orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=205.0, commission=2.98, filled=2)]
+    result, journal = _run(tmp_path, monkeypatch, orders, [OrderInstruction("KO", "BUY", 2, 200.0, "add")], [("KO", 205.0)])
+    assert result.cash_delta == -(205.0 + 2.98) and result.not_filled == []
+    assert journal[0].entry_price == pytest.approx(102.5)
+
+
+def test_one_dead_order_does_not_stop_the_filled_one_being_booked(tmp_path, monkeypatch):
+    orders = [FakeOrder(id=1, status=OrderStatus.FILLED, filled_cash_amount=100.0, commission=1.0, filled=1),
+              FakeOrder(id=2, status=OrderStatus.EXPIRED, filled_cash_amount=0.0, commission=0.0, filled=0)]
+    instructions = [OrderInstruction("KO", "BUY", 1, 100.0, "a"), OrderInstruction("XOM", "BUY", 4, 600.0, "b")]
+    result, journal = _run(tmp_path, monkeypatch, orders, instructions, [("KO", 100.0)])
+    assert result.cash_delta == -101.0
+    assert [e.symbol for e in journal] == ["KO"]
+
+
+def test_waiting_stops_as_soon_as_every_order_is_final(monkeypatch):
+    seen = []
+    states = [OrderStatus.PENDING_NEW, OrderStatus.HELD, OrderStatus.FILLED, OrderStatus.FILLED]
+
+    class Client:
+        def get_orders(self):
+            seen.append(1)
+            return [FakeOrder(id=1, status=states[len(seen) - 1], filled_cash_amount=1.0, commission=0.0)]
+
+    order_execution._wait_for_orders(Client(), [1])
+    assert len(seen) == 3
+

@@ -499,3 +499,16 @@ portfolio's weekly review had nothing to learn from.
   Friday 8pm ET, limit-only, 20% bands). Probed Tiger: overnight quotes are permission-denied on this account; daily bars with `trade_session=Regular` are
   identical to the default for US/HK/SG. **Shipped:** `fetch_stock_bars` pins the regular session so the signals stay what we backtested. **Not built:**
   overnight trading or an overnight price alert (no permission, no schema, no history to test, thin liquidity). See README "23-hour US trading".
+
+## 2026-12-05
+
+- **Dashboard redesign** (user request): Main / Stock / Dividend tabs with capital, weekly gain, win rate, one-step capital reset and
+  developer notes, in a racing red/black/yellow theme; the old screens moved to `?view=details`. New `src/dashboard_metrics.py`.
+- **Fixed: fills were never read.** `execute_instructions` compared Tiger's `OrderStatus` ENUM with the string "FILLED", which
+  is always False, so since the start EVERY order was booked at the sizing-time estimate with no commission, and orders that
+  expired or were rejected were booked as filled (dividend's two XOM buys, 11/23 and 11/24, "This stock can only be closed").
+  The tests passed because their fake orders used strings. Now: poll until each order is FILLED or dead (5 x 2s); book only the
+  filled quantity at the broker's value + commission; dead orders book nothing and are named on Telegram and in the approve /
+  manual-close messages; an order still working after the polls is recorded at the estimate and flagged. Historical ledger and
+  journal figures are NOT corrected by this change.
+- Open: XOM is still a dividend target, so the next scans will try it again and report "did NOT fill" until it is paused or removed.

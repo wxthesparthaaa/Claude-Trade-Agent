@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}{{ tab_title }} · Trading Agent{% endblock %}
+
+{% macro money(v) %}${{ "{:,.2f}".format(v) }}{% endmacro %}
+{% macro signed_money(v) %}{{ '+' if v >= 0 else '−' }}${{ "{:,.2f}".format(v|abs) }}{% endmacro %}
+{% macro signed_pct(v) %}{{ '+' if v >= 0 else '−' }}{{ "%.2f"|format((v|abs) * 100) }}%{% endmacro %}
+
+{% block status %}
+  {% if view.autopilot is not none %}
+  <span class="chip {{ 'chip-on' if view.autopilot else 'chip-off' }}">Autopilot {{ 'on' if view.autopilot else 'off' }}</span>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if message %}<div class="banner" role="status">{{ message }}</div>{% endif %}
+
+{% if view.inactive %}
+<section class="tile">
+  <h2 class="tile-title">{{ tab_title }} -- Not Yet Funded</h2>
+  <p class="muted">Set the <code>DIVIDEND_PORTFOLIO_CAPITAL</code> environment variable to the funded amount to switch this portfolio on.</p>
+</section>
+{% else %}
+
+{% if view.stale %}
+<div class="banner banner-warn" role="alert">Live broker data is unavailable. Showing the last saved figures.</div>
+{% endif %}
+{% for warning in view.warnings %}
+<div class="banner banner-alert" role="alert">
+  <strong>{{ warning.label }}: records do not match the broker.</strong>
+  {{ warning.symbols|join(', ') }} {{ 'is' if warning.symbols|length == 1 else 'are' }} recorded as held but Tiger holds none, so capital and weekly gain may be wrong.
+</div>
+{% endfor %}
+
+<div class="hero-grid">
+  <section class="tile tile-hero" aria-label="Capital">
+    <h2 class="tile-title">Capital</h2>
+    <p class="figure figure-xl">{{ money(view.capital) }}</p>
+    <p class="muted">{{ money(view.invested) }} invested · {{ money(view.cash) }} cash</p>
+    {% if view.parts|length > 1 %}
+    <ul class="split">
+      {% for part in view.parts %}
+      <li>
+        <a href="{{ url_for('dashboard', portfolio=part.key) }}">
+          <span class="split-name">{{ part.label }}</span>
+          <span class="split-value">{{ money(part.capital) }}</span>
+          <span class="split-change {{ 'up' if part.week_pct >= 0 else 'down' }}">{{ signed_pct(part.week_pct) }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section class="tile" aria-label="Win rate">
+    <h2 class="tile-title">Win rate</h2>
+    {% if view.record.rate is not none %}
+    <p class="figure figure-xl">{{ "%.0f"|format(view.record.rate * 100) }}<span class="unit">%</span></p>
+    <div class="meter" role="img" aria-label="{{ view.record.wins }} wins out of {{ view.record.closed }} closed trades">
+      <span style="width: {{ '%.1f'|format(view.record.rate * 100) }}%"></span>
+    </div>
+    <p class="muted">{{ view.record.wins }} won · {{ view.record.losses }} lost · {{ view.record.closed }} closed trades</p>
+    <p class="muted">Closed-trade result <span class="{{ 'up' if view.record.realized >= 0 else 'down' }}">{{ signed_money(view.record.realized) }}</span></p>
+    {% else %}
+    <p class="figure figure-xl muted">--</p>
+    <p class="muted">No closed trades yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="tile" aria-label="Weekly gain">
+  <div class="tile-head">
+    <h2 class="tile-title">Gain each week</h2>
+    {% if view.weekly %}
+    {% set now = view.weekly[-1] %}
+    <p class="week-now">
+      <span class="muted">This week</span>
+      <span class="figure figure-md {{ 'up' if now.pnl >= 0 else 'down' }}">{{ signed_pct(now.pct) }}</span>
+      <span class="{{ 'up' if now.pnl >= 0 else 'down' }}">{{ signed_money(now.pnl) }}</span>
+    </p>
+    {% endif %}
+  </div>
+  {% if view.weekly %}
+  <div class="chart-box"><canvas id="weeklyChart" aria-label="Percentage gain for each of the last {{ view.weekly|length }} weeks" role="img"></canvas></div>
+  <details class="fine">
+    <summary>Weekly figures</summary>
+    <table class="weeks">
+      <thead><tr><th>Week of</th><th>Gain</th><th>Gain %</th></tr></thead>
+      <tbody>
+        {% for w in view.weekly|reverse %}
+        <tr>
+          <td>{{ w.label }}</td>
+          <td class="{{ 'up' if w.pnl >= 0 else 'down' }}">{{ signed_money(w.pnl) }}</td>
+          <td class="{{ 'up' if w.pnl >= 0 else 'down' }}">{{ signed_pct(w.pct) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  {% else %}
+  <p class="muted">No history yet.</p>
+  {% endif %}
+</section>
+
+<section class="tile" aria-label="Reset capital">
+  <h2 class="tile-title">Reset capital</h2>
+  <p class="muted">Re-bases tracked capital, and the buying ceiling, to the amount you enter. History is kept and the reset is not counted as a gain or loss.</p>
+  <div class="reset-rows">
+    {% for part in view.parts %}
+    <form method="post" class="reset-row" action="{{ url_for('reset_capital', portfolio=part.key) }}"
+          data-label="{{ part.label }}">
+      <input type="hidden" name="next" value="{{ next_target }}">
+      <label for="capital-{{ part.key }}">{{ part.label }}</label>
+      <span class="money-input"><span aria-hidden="true">$</span>
+        <input id="capital-{{ part.key }}" type="number" name="capital" min="0.01" step="0.01" required
+               value="{{ '%.2f'|format(part.reset_value) }}" inputmode="decimal">
+      </span>
+      <button type="submit" class="btn btn-primary">Reset</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="tile" aria-label="Developer notes">
+  <h2 class="tile-title">Developer notes</h2>
+  <ol class="notes">
+    {% for note_date, note in developer_notes %}
+    <li>
+      <details>
+        <summary><time datetime="{{ note_date }}">{{ note_date }}</time><span class="note-text">{{ note }}</span></summary>
+      </details>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if development_log_url %}
+  <a class="text-link" href="{{ development_log_url }}" target="_blank" rel="noopener">Full development journal</a>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block footer_extra %}
+<a class="text-link" href="{{ url_for('dashboard', portfolio=detail_portfolio, view='details') }}">Detail view: positions, manual close, settings</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.reset-row').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      const amount = Number(form.querySelector('input[name="capital"]').value);
+      const text = amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      if (!confirm(`Reset ${form.dataset.label} capital to $${text}?`)) event.preventDefault();
+    });
+  });
+
+  const weeks = {{ (view.weekly or [])|tojson }};
+  const canvas = document.getElementById('weeklyChart');
+  if (canvas && window.Chart && weeks.length) {
+    const money = (v) => `${v >= 0 ? '+' : '−'}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const pct = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
+    Chart.defaults.font.family = "'Titillium Web', sans-serif";
+    new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: weeks.map((w) => w.label),
+        datasets: [{
+          data: weeks.map((w) => w.pct * 100),
+          backgroundColor: weeks.map((w) => (w.pnl >= 0 ? '#FFD200' : '#E8002D')),
+          borderRadius: 4,
+          maxBarThickness: 34,
+          minBarLength: 2,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#000', borderColor: '#3A3A42', borderWidth: 1, displayColors: false,
+            callbacks: {
+              title: (items) => `Week of ${items[0].label}`,
+              label: (ctx) => [pct(ctx.parsed.y), money(weeks[ctx.dataIndex].pnl)],
+            },
+          },
+        },
+        scales: {
+          x: { ticks: { color: '#A2A2AD', maxRotation: 0, autoSkip: true }, grid: { display: false }, border: { display: false } },
+          y: {
+            ticks: { color: '#A2A2AD', maxTicksLimit: 6, callback: (v) => `${v}%` },
+            grid: { color: (ctx) => (ctx.tick.value === 0 ? '#6C6C77' : '#26262D') },
+            border: { display: false },
+          },
+        },
+      },
+    });
+  }
+</script>
+{% endblock %}

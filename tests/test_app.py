@@ -64,7 +64,7 @@ def test_dashboard_renders_with_no_state_present(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Total Capital" in text
@@ -91,7 +91,7 @@ def test_dashboard_shows_monthly_gain_vs_target_for_growth(tmp_path, monkeypatch
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Monthly Gain" in text
@@ -114,7 +114,7 @@ def test_dashboard_shows_auto_paused_symbols(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Auto-paused symbols" in text
@@ -129,7 +129,7 @@ def test_dashboard_shows_developer_notes_panel(monkeypatch):
     monkeypatch.setattr(app_module, "DEVELOPER_NOTES", [("2026-08-15", "A test-only note.")])
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Developer notes" in text
@@ -161,7 +161,7 @@ def test_dashboard_shows_recently_executed_trades_only(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Recently executed trades" in text
@@ -191,7 +191,7 @@ def test_dashboard_shows_sector_rotation_empty_state(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Where money is flowing" in text
@@ -231,7 +231,7 @@ def test_dashboard_shows_ranked_sectors_and_investment_clock(tmp_path, monkeypat
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "#1 Technology" in text
@@ -261,7 +261,7 @@ def test_dashboard_shows_sector_opportunities_with_add_form(tmp_path, monkeypatc
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Sector opportunities (1)" in text
@@ -290,7 +290,7 @@ def test_dashboard_shows_pe_valuation_badge_when_present(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "badge badge-overvalued" in text
@@ -316,7 +316,7 @@ def test_dashboard_shows_approved_additions_with_remove_form(tmp_path, monkeypat
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Approved additions (1)" in text
@@ -346,7 +346,7 @@ def test_dashboard_shows_todays_movers_panel_for_growth(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Today's movers" in text
@@ -377,7 +377,7 @@ def test_dashboard_hides_todays_movers_panel_for_dividend(tmp_path, monkeypatch)
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=dividend")
+    response = client.get("/?portfolio=dividend&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Today's movers" not in text
@@ -404,7 +404,7 @@ def test_dashboard_marks_auto_added_entries_in_approved_additions(tmp_path, monk
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     text = response.get_data(as_text=True)
     assert text.count("auto-added") == 1  # only JPM, not XOM
 
@@ -431,7 +431,7 @@ def test_dashboard_shows_weekly_gain_chart(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "This week's gain" in text
@@ -459,7 +459,7 @@ def test_dashboard_shows_dividends_earned_panel_for_dividend(tmp_path, monkeypat
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=dividend")
+    response = client.get("/?portfolio=dividend&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Dividends Earned (2026)" in text
@@ -487,7 +487,7 @@ def test_dashboard_hides_dividends_earned_panel_for_growth(tmp_path, monkeypatch
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     text = response.get_data(as_text=True)
     assert "Dividends Earned" not in text
 
@@ -498,7 +498,7 @@ def test_home_overview_shows_sector_rotation_panel(monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/")
+    response = client.get("/?view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Where money is flowing" in text
@@ -538,7 +538,7 @@ def test_home_overview_hides_industries_that_only_repeat_their_sector(tmp_path, 
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/")
+    response = client.get("/?view=details")
     text = response.get_data(as_text=True)
     assert "#1 Banks" not in text  # only industry under Financials -- redundant with the sector line, hidden
     assert "Consumer Services" in text  # Consumer Discretionary genuinely splits into two -- both shown
@@ -556,7 +556,7 @@ def test_dashboard_recently_executed_trades_empty_state(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "No trades executed yet" in text
@@ -594,7 +594,7 @@ def test_dashboard_shows_monthly_gain_vs_annual_target_for_dividend(tmp_path, mo
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=dividend")
+    response = client.get("/?portfolio=dividend&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Monthly Gain" in text
@@ -627,7 +627,7 @@ def test_dashboard_shows_live_positions_when_tiger_reachable(tmp_path, monkeypat
     monkeypatch.setattr(app_module, "TradeClient", lambda config: FakeTradeClient())
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "NVDA" in text
@@ -639,7 +639,7 @@ def test_dashboard_shows_live_positions_when_tiger_reachable(tmp_path, monkeypat
 def test_dashboard_dividend_portfolio_shows_inactive_state_when_unfunded(monkeypatch):
     monkeypatch.setattr(app_module.DIVIDEND_PROFILE, "active", False)
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=dividend")
+    response = client.get("/?portfolio=dividend&view=details")
     assert response.status_code == 200
 
 
@@ -652,7 +652,7 @@ def test_bare_root_defaults_to_home_overview_not_growth(monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/")
+    response = client.get("/?view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "Growth Portfolio" in text
@@ -689,7 +689,7 @@ def test_home_overview_shows_a_one_liner_per_position(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "TradeClient", lambda config: FakeTradeClient())
 
     client = app_module.app.test_client()
-    response = client.get("/")
+    response = client.get("/?view=details")
     assert response.status_code == 200
     text = response.get_data(as_text=True)
     assert "NVDA" in text
@@ -1565,7 +1565,7 @@ def test_dashboard_includes_news_summary_context(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "get_client_config", raise_error)
 
     client = app_module.app.test_client()
-    response = client.get("/?portfolio=growth")
+    response = client.get("/?portfolio=growth&view=details")
     assert response.status_code == 200
 
 
@@ -2658,3 +2658,77 @@ def test_the_preopen_check_is_scheduled_at_9am_new_york_on_weekdays(monkeypatch)
 def test_growth_has_the_event_guard_and_dividend_does_not():
     assert app_module.GROWTH_PROFILE.event_guard_path
     assert app_module.DIVIDEND_PROFILE.event_guard_path is None
+
+
+def _isolate_both_profiles(tmp_path, monkeypatch):
+    for profile in (app_module.GROWTH_PROFILE, app_module.DIVIDEND_PROFILE):
+        for attr in ("ledger_path", "snapshot_path", "journal_path", "scan_settings_path"):
+            monkeypatch.setattr(profile, attr, str(tmp_path / f"{profile.name}_{attr}.json"))
+
+    def raise_error():
+        raise RuntimeError("no credentials in test env")
+    monkeypatch.setattr(app_module, "get_client_config", raise_error)
+
+
+def test_the_three_tabs_show_the_five_headline_blocks_and_nothing_else(tmp_path, monkeypatch):
+    _isolate_both_profiles(tmp_path, monkeypatch)
+    client = app_module.app.test_client()
+    for url in ("/", "/?portfolio=growth", "/?portfolio=dividend"):
+        response = client.get(url)
+        assert response.status_code == 200, url
+        text = response.get_data(as_text=True)
+        if "Not Yet Funded" in text:
+            continue
+        for heading in ("Capital", "Gain each week", "Win rate", "Reset capital", "Developer notes"):
+            assert heading in text, (url, heading)
+        for tab in (">Main<", ">Stock<", ">Dividend<"):
+            assert tab in text
+        assert "Pending approvals" not in text and "Scan Now" not in text
+        assert "view=details" in text               # the old screens stay reachable
+
+
+def test_main_tab_adds_the_portfolios_and_warns_when_records_do_not_match_the_broker(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(app_module.DIVIDEND_PROFILE, "active", True)
+    _isolate_both_profiles(tmp_path, monkeypatch)
+    for profile, capital in ((app_module.GROWTH_PROFILE, 4000.0), (app_module.DIVIDEND_PROFILE, 20000.0)):
+        with open(profile.ledger_path, "w") as f:
+            json.dump({"cash_reserve": capital, "history": [{"date": "2026-11-27", "capital": capital}]}, f)
+    with open(app_module.DIVIDEND_PROFILE.journal_path, "w") as f:
+        json.dump([{"symbol": "XOM", "sleeve": "core", "position_type": "long", "quantity": 54, "entry_price": 157.0,
+                    "confidence_pct": 70.0, "reason": "r", "opened_at": "2026-11-23T14:35:00+00:00"}], f)
+    monkeypatch.setattr(app_module, "get_client_config", lambda: object())
+    monkeypatch.setattr(app_module, "TradeClient", lambda config: object())
+    monkeypatch.setattr(app_module, "refresh_snapshot",
+                        lambda *a, **k: {"positions": [], "total_invested": 0.0})
+    text = app_module.app.test_client().get("/").get_data(as_text=True)
+    assert "$24,000.00" in text
+    assert "records do not match the broker" in text and "XOM" in text
+
+
+def test_reset_from_the_dashboard_saves_the_typed_amount_and_returns_to_the_tab(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from scan_settings import load_scan_settings
+    _isolate_both_profiles(tmp_path, monkeypatch)
+    monkeypatch.setattr(app_module, "get_github_config", lambda: object())
+    monkeypatch.setattr(app_module, "get_client_config", lambda: object())
+    monkeypatch.setattr(app_module, "push_state_to_github", lambda path: True)
+    held = SimpleNamespace(contract=SimpleNamespace(symbol="NVDA"), market_value=3000.0)
+    monkeypatch.setattr(app_module, "TradeClient", lambda config: SimpleNamespace(get_positions=lambda: [held]))
+    client = app_module.app.test_client()
+    path = app_module.GROWTH_PROFILE.scan_settings_path
+
+    ok = client.post("/settings/reset-capital?portfolio=growth", data={"capital": "7500", "next": "main"})
+    assert ok.status_code == 302 and "portfolio" not in ok.headers["Location"] and "Capital+reset" in ok.headers["Location"]
+    assert load_scan_settings(path, default_capital=1.0).capital == 7500.0
+
+    # less than what is already invested: refused, and the saved buying ceiling is untouched
+    refused = client.post("/settings/reset-capital?portfolio=growth", data={"capital": "1000", "next": "tab"})
+    assert "Reset+failed" in refused.headers["Location"] and "portfolio=growth" in refused.headers["Location"]
+    assert load_scan_settings(path, default_capital=1.0).capital == 7500.0
+
+    for bad in ("0", "-5", "nan", "abc"):
+        response = client.post("/settings/reset-capital?portfolio=growth", data={"capital": bad, "next": "https://evil.example"})
+        assert "Reset+failed" in response.headers["Location"], bad
+        assert response.headers["Location"].startswith("/?"), bad
+    assert load_scan_settings(path, default_capital=1.0).capital == 7500.0

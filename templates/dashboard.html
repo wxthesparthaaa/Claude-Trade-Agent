@@ -519,8 +519,8 @@
         datasets: [{
           label: 'Gain this week',
           data: weeklyGain.values.map(v => v * 100),
-          borderColor: '#4fd1c5',
-          backgroundColor: 'rgba(79, 209, 197, 0.15)',
+          borderColor: '#FFD200',
+          backgroundColor: 'rgba(255, 210, 0, 0.12)',
           fill: true,
           tension: 0.15,
           pointRadius: 3,
@@ -533,8 +533,8 @@
           tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y >= 0 ? '+' : ''}${ctx.parsed.y.toFixed(2)}%` } },
         },
         scales: {
-          x: { ticks: { color: '#8b96a5' }, grid: { color: '#2a3441' } },
-          y: { ticks: { color: '#8b96a5', callback: (v) => v + '%' }, grid: { color: '#2a3441' } },
+          x: { ticks: { color: '#A2A2AD' }, grid: { color: '#2C2C35' } },
+          y: { ticks: { color: '#A2A2AD', callback: (v) => v + '%' }, grid: { color: '#2C2C35' } },
         },
       },
     });
@@ -548,8 +548,8 @@
       datasets: [{
         label: 'Total capital',
         data: history.map(h => h.capital),
-        borderColor: '#4fd1c5',
-        backgroundColor: 'rgba(79, 209, 197, 0.15)',
+        borderColor: '#FFD200',
+        backgroundColor: 'rgba(255, 210, 0, 0.12)',
         fill: true,
         tension: 0.15,
         pointRadius: 2,
@@ -559,8 +559,8 @@
       responsive: true,
       plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { color: '#8b96a5' }, grid: { color: '#2a3441' } },
-        y: { ticks: { color: '#8b96a5' }, grid: { color: '#2a3441' } },
+        x: { ticks: { color: '#A2A2AD' }, grid: { color: '#2C2C35' } },
+        y: { ticks: { color: '#A2A2AD' }, grid: { color: '#2C2C35' } },
       },
     },
   });

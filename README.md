@@ -490,6 +490,15 @@ Decision (2026-11-29): the bot **stays regular-hours only**.
 - **Check on Monday 7 Dec** (first scan after launch): the decision log shows normal scores and the held prices match Tiger's regular-session
   quotes. If Tiger grants overnight permission, run `get_quote_overnight` once to see its columns before building anything on it.
 
+## Dashboard (2026-12-05)
+
+Three tabs, red / black / yellow racing theme, Titillium Web: **Main** (both portfolios added together), **Stock** (growth) and
+**Dividend**. Each shows capital, win rate (closed journal trades), gain for each of the last 12 weeks (time-weighted, resets not
+counted), a one-step capital reset (sets the ledger and the buying ceiling to the typed amount) and the developer notes. A red
+banner appears when the journal says a position is open but Tiger holds none. Everything else (positions, manual close, settings,
+approvals, sectors, news) is unchanged behind the **Detail view** link in the footer (`?view=details`). Numbers come from
+`src/dashboard_metrics.py`.
+
 ## Local setup
 1. `python3 -m venv venv && source venv/bin/activate`
 2. `pip install -r requirements.txt`

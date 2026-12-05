@@ -41,7 +41,7 @@
     <button type="submit" class="btn btn-approve" onclick="return confirm('Place this order for real?');">
       Confirm &amp; Place Order
     </button>
-    <a href="{{ url_for('dashboard', portfolio=profile.name) }}" class="btn btn-secondary">Cancel</a>
+    <a href="{{ url_for('dashboard', portfolio=profile.name, view='details') }}" class="btn btn-secondary">Cancel</a>
   </form>
 </section>
 

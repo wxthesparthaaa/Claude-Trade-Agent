@@ -67,7 +67,7 @@
 
 {% for entry in overview %}
 <section class="panel">
-  <h2><a href="{{ url_for('dashboard', portfolio=entry.profile.name) }}">{{ entry.profile.name|capitalize }} Portfolio</a></h2>
+  <h2><a href="{{ url_for('dashboard', portfolio=entry.profile.name, view='details') }}">{{ entry.profile.name|capitalize }} Portfolio</a></h2>
 
   {% if not entry.active %}
   <p class="empty">Not yet funded.</p>
@@ -121,7 +121,7 @@
   <p class="empty">No open positions.</p>
   {% endif %}
 
-  <a href="{{ url_for('dashboard', portfolio=entry.profile.name) }}" class="btn btn-secondary btn-small">Open {{ entry.profile.name|capitalize }} dashboard</a>
+  <a href="{{ url_for('dashboard', portfolio=entry.profile.name, view='details') }}" class="btn btn-secondary btn-small">Open {{ entry.profile.name|capitalize }} dashboard</a>
   {% endif %}
 </section>
 {% endfor %}

@@ -29,6 +29,7 @@ see scan_workflow.py's docstring for how shorting fits the existing
 BUY/SELL pipeline with no new order type.
 """
 import dataclasses
+import math
 import json
 import os
 import sys
@@ -82,6 +83,9 @@ from finnhub_adapter import fetch_news_for_universe, fetch_company_news
 from preopen_check import run_preopen_check
 from sec_edgar_adapter import parse_ticker_cik_map, fetch_ticker_cik_map
 from news_analysis import build_daily_news_summary
+from dashboard_metrics import (
+    weekly_gains, combine_weekly, trade_record, combine_records, unbacked_positions,
+)
 from market_hours import all_market_statuses, format_market_status, is_any_market_open
 from scan_settings import ScanSettings, load_scan_settings, save_scan_settings, validate_scan_settings
 from shortlist import load_shortlist, save_shortlist, update_shortlist
@@ -109,6 +113,8 @@ _SHORT_STRATEGY_KEY = "satellite_short"
 # dashboard) -- add one line here per notable change when it ships, and a
 # fuller Problem/Solution entry there.
 DEVELOPER_NOTES = [
+    ("2026-12-05", "Fixed: orders are booked only from Tiger's confirmed fills, at the real price and commission. Before, every trade was booked at the pre-trade estimate with no commission, and two XOM buys that expired unfilled were booked as owned. Anything that does not fill is now reported on Telegram."),
+    ("2026-12-05", "New look: three tabs (Main, Stock, Dividend) showing capital, weekly gain, win rate, capital reset and these notes, in a red, black and yellow racing theme. Positions, manual close and settings moved to the Detail view link at the bottom."),
     ("2026-11-29", "US stocks move to ~23-hour trading from Sun 6 Dec (9pm-8pm ET, limit orders only overnight). The bot stays regular-hours: daily bars are now pinned to the regular session so signals and stops keep what we backtested. No overnight orders (this Tiger account has no overnight permission)."),
     ("2026-11-26", "New: weekday 09:00 New York pre-open check for growth. It refreshes news, writes SEC 8-K event flags (bankruptcy / delisting / debt acceleration / non-reliance filings block NEW buys in that name for 5 days), and sends one Telegram heads-up only if a name you hold has a fresh SEC filing or severe headline. Alert only, nothing is sold. Set FINNHUB_API_KEY on Render to switch on headlines (SEC filings work without it)."),
     ("2026-11-24", "Growth no longer has a drawdown halt (your call): it keeps trading through any drawdown. Dividend keeps its 25% halt. One-line revert: max_drawdown_pct=0.25 in portfolio_profiles.py."),
@@ -947,13 +953,97 @@ def _build_overview_entry(profile):
     }
 
 
+_TAB_LABELS = {"growth": "Stock", "dividend": "Dividend"}
+
+
+def _portfolio_figures(profile):
+    """The numbers the main dashboard shows for one funded profile: live capital (cached figures if Tiger is
+    unreachable), weekly gains, win rate, and any journal position the broker does not actually hold."""
+    ledger = load_or_init_ledger(profile.ledger_path, profile.initial_capital)
+    cash = get_cash_reserve(ledger)
+    stale = False
+    positions = []
+    try:
+        trade_client = TradeClient(get_client_config())
+        snapshot = refresh_snapshot(trade_client, effective_universe(profile), profile.ledger_path, path=profile.snapshot_path)
+        positions = snapshot["positions"]
+        invested = snapshot["total_invested"]
+        capital = cash + invested
+    except Exception as e:
+        print(f"Dashboard snapshot fetch failed for '{profile.name}', showing cached data: {type(e).__name__}: {e}")
+        stale = True
+        try:
+            invested = sum(p["market_value"] for p in load_snapshot(profile.snapshot_path)["positions"])
+        except FileNotFoundError:
+            invested = 0.0
+        capital = latest_capital(ledger)
+
+    history = ledger["history"]
+    if not stale:
+        # today's live figure, in memory only: page views never write to the ledger
+        history = history + [{"date": date.today().isoformat(), "capital": capital}]
+    weekly = weekly_gains(history, date.today())
+    journal = load_journal(profile.journal_path)
+    settings = (load_scan_settings(profile.scan_settings_path, default_capital=profile.initial_capital)
+                if profile.confidence_scale is not None else None)
+    return {
+        "key": profile.name,
+        "label": _TAB_LABELS.get(profile.name, profile.name.capitalize()),
+        "capital": capital, "cash": cash, "invested": invested, "stale": stale,
+        "weekly": weekly,
+        "week_pct": weekly[-1]["pct"] if weekly else 0.0,
+        "record": trade_record(journal),
+        "unbacked": [] if stale else unbacked_positions(journal, positions, since=most_recent_reset_date(ledger)),
+        "autopilot": settings.autopilot if settings else None,
+        "reset_value": settings.capital if settings else profile.initial_capital,
+    }
+
+
+def _dashboard_view(profiles):
+    """One tab's worth of figures: a single portfolio, or all funded ones added together (the Main tab)."""
+    parts = [_portfolio_figures(p) for p in profiles if p.active]
+    if not parts:
+        return {"inactive": True, "autopilot": None, "weekly": []}
+    switches = [p["autopilot"] for p in parts if p["autopilot"] is not None]
+    return {
+        "inactive": False,
+        "parts": parts,
+        "capital": sum(p["capital"] for p in parts),
+        "cash": sum(p["cash"] for p in parts),
+        "invested": sum(p["invested"] for p in parts),
+        "stale": any(p["stale"] for p in parts),
+        "weekly": parts[0]["weekly"] if len(parts) == 1 else combine_weekly(p["weekly"] for p in parts),
+        "record": combine_records(p["record"] for p in parts),
+        "warnings": [{"label": p["label"], "symbols": p["unbacked"]} for p in parts if p["unbacked"]],
+        "autopilot": all(switches) if switches else None,
+    }
+
+
+def _render_overview(portfolio_name):
+    profile = None if portfolio_name is None else get_profile(portfolio_name)
+    view = _dashboard_view(ALL_PROFILES if profile is None else [profile])
+    label = "Main" if profile is None else _TAB_LABELS.get(profile.name, profile.name.capitalize())
+    return render_template(
+        "overview.html",
+        view=view,
+        tab_title=label,
+        next_target="main" if profile is None else "tab",
+        detail_portfolio=None if profile is None else profile.name,
+        message=request.args.get("message"),
+        developer_notes=DEVELOPER_NOTES,
+        development_log_url=github_file_url(DEVELOPMENT_LOG_PATH),
+    )
+
+
 @app.route("/")
 def dashboard():
-    # No ?portfolio= at all -- the combined home overview (both profiles,
-    # one line per position) is the default landing page; growth is no
-    # longer implicitly favored. Any explicit ?portfolio=growth|dividend
-    # link (the switcher, Telegram links, bookmarks) still lands on that
-    # profile's own full dashboard exactly as before.
+    # Three tabs: Main (no ?portfolio=), Stock (?portfolio=growth), Dividend (?portfolio=dividend). The older
+    # everything-on-one-page screens (positions, manual close, settings, sectors, news) live at &view=details.
+    if request.args.get("view") != "details":
+        return _render_overview(request.args.get("portfolio"))
+
+    # --- detail view ---
+    # No ?portfolio= -- the combined overview, one line per position.
     if request.args.get("portfolio") is None:
         overview = [_build_overview_entry(p) for p in ALL_PROFILES]
         return render_template(
@@ -1106,19 +1196,19 @@ def dashboard():
 def scan_now():
     profile = _resolve_profile()
     if not profile.active:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message=f"'{profile.name}' portfolio isn't funded yet."))
 
     relevant_markets = {e.market for e in effective_universe(profile)}
     if not is_any_market_open(relevant_markets, datetime.now(timezone.utc)):
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message="All of this portfolio's markets are closed right now -- "
                                          "no trades can be placed, so the scan was skipped."))
     try:
         _run_and_persist_scan(profile)
     except Exception as e:
-        return redirect(url_for("dashboard", portfolio=profile.name, message=f"Scan failed: {type(e).__name__}: {e}"))
-    return redirect(url_for("dashboard", portfolio=profile.name, message="Scan complete."))
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message=f"Scan failed: {type(e).__name__}: {e}"))
+    return redirect(url_for("dashboard", portfolio=profile.name, view="details", message="Scan complete."))
 
 
 @app.route("/settings", methods=["POST"])
@@ -1128,7 +1218,7 @@ def update_settings():
     server-side too since it's reachable directly."""
     profile = _resolve_profile()
     if profile.confidence_scale is None:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message="Settings aren't available for this portfolio."))
 
     settings = ScanSettings(
@@ -1141,11 +1231,11 @@ def update_settings():
     try:
         validate_scan_settings(settings)
     except ValueError as e:
-        return redirect(url_for("dashboard", portfolio=profile.name, message=f"Settings not saved: {e}"))
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message=f"Settings not saved: {e}"))
 
     save_scan_settings(profile.scan_settings_path, settings)
     push_state_to_github(profile.scan_settings_path)
-    return redirect(url_for("dashboard", portfolio=profile.name, message="Settings saved."))
+    return redirect(url_for("dashboard", portfolio=profile.name, view="details", message="Settings saved."))
 
 
 @app.route("/settings/reset-capital", methods=["POST"])
@@ -1156,21 +1246,41 @@ def reset_capital():
     strategy_ledger.reanchor_capital). Distinct from saving the setting
     itself, which only changes the risk ceiling used going forward."""
     profile = _resolve_profile()
+    target = request.form.get("next")
+
+    def back(message):
+        # fixed destinations only: the Main tab, this portfolio's tab, or its detail view
+        if target == "main":
+            return redirect(url_for("dashboard", message=message))
+        if target == "tab":
+            return redirect(url_for("dashboard", portfolio=profile.name, message=message))
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message=message))
+
     if profile.confidence_scale is None:
-        return redirect(url_for("dashboard", portfolio=profile.name,
-                                 message="Not available for this portfolio."))
+        return back("Not available for this portfolio.")
 
     if get_github_config() is None:
-        return redirect(url_for("dashboard", portfolio=profile.name,
-                                 message="Refusing to reset capital: GITHUB_TOKEN/GITHUB_REPO "
-                                         "aren't set in this environment, so the ledger update "
-                                         "couldn't be synced afterward."))
+        return back("Refusing to reset capital: GITHUB_TOKEN/GITHUB_REPO aren't set in this environment, "
+                    "so the ledger update couldn't be synced afterward.")
 
     settings = load_scan_settings(profile.scan_settings_path, default_capital=profile.initial_capital)
-    client_config = get_client_config()
-    trade_client = TradeClient(client_config)
-    sleeve_by_symbol = {e.symbol: e.sleeve for e in effective_universe(profile)}
-    raw_positions = trade_client.get_positions() or []
+    # The dashboard sends the amount with the reset; without one (the detail view's button) the saved setting is used.
+    typed = request.form.get("capital")
+    if typed is not None:
+        try:
+            settings = dataclasses.replace(settings, capital=float(typed))
+            if not math.isfinite(settings.capital):
+                raise ValueError("capital must be a number")
+            validate_scan_settings(settings)
+        except ValueError as e:
+            return back(f"Reset failed: {e}")
+
+    try:
+        trade_client = TradeClient(get_client_config())
+        sleeve_by_symbol = {e.symbol: e.sleeve for e in effective_universe(profile)}
+        raw_positions = trade_client.get_positions() or []
+    except Exception as e:
+        return back(f"Reset failed: could not read positions from Tiger ({type(e).__name__}).")
     positions_value_now = sum(
         p.market_value for p in raw_positions if p.contract.symbol in sleeve_by_symbol and p.market_value
     )
@@ -1178,11 +1288,14 @@ def reset_capital():
     try:
         reanchor_capital(profile.ledger_path, settings.capital, positions_value_now)
     except ValueError as e:
-        return redirect(url_for("dashboard", portfolio=profile.name, message=f"Reset failed: {e}"))
+        return back(f"Reset failed: {e}")
 
     push_state_to_github(profile.ledger_path)
-    return redirect(url_for("dashboard", portfolio=profile.name,
-                             message=f"Capital reset to ${settings.capital:,.2f}."))
+    if typed is not None:
+        # only after the ledger accepted it, so a refused reset never changes the buying ceiling
+        save_scan_settings(profile.scan_settings_path, settings)
+        push_state_to_github(profile.scan_settings_path)
+    return back(f"{_TAB_LABELS.get(profile.name, profile.name)}: Capital reset to ${settings.capital:,.2f}.")
 
 
 _MARKET_TO_CURRENCY_EXCHANGE = {
@@ -1206,7 +1319,7 @@ def universe_add():
     source_sector = request.form.get("source_sector", "")
 
     if not symbol or market not in _MARKET_TO_CURRENCY_EXCHANGE:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message="Couldn't add that symbol -- missing or unrecognized market."))
 
     # Render's disk is ephemeral -- a local-only write here survives only
@@ -1217,7 +1330,7 @@ def universe_add():
     # have -- confirmed by report: an added symbol "didn't seem to
     # track"). Same refusal /approve already uses for the same reason.
     if get_github_config() is None:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message="Refusing to add: GITHUB_TOKEN/GITHUB_REPO aren't set in this "
                                          "environment, so the addition couldn't be synced and would not "
                                          "have survived a restart."))
@@ -1225,7 +1338,7 @@ def universe_add():
     try:
         validate_new_universe_entry(symbol, profile)
     except ValueError as e:
-        return redirect(url_for("dashboard", portfolio=profile.name, message=f"Couldn't add {symbol}: {e}"))
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message=f"Couldn't add {symbol}: {e}"))
 
     currency, exchange = _MARKET_TO_CURRENCY_EXCHANGE[market]
     sleeve = "core" if profile.name == "dividend" else "satellite"
@@ -1241,11 +1354,11 @@ def universe_add():
         print(f"universe/add GitHub push raised for '{symbol}': {type(e).__name__}: {e}")
 
     if not pushed:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message=f"Added {symbol} locally, but the GitHub sync failed -- it may not "
                                          "survive a restart. Check the logs, then try adding it again."))
 
-    return redirect(url_for("dashboard", portfolio=profile.name,
+    return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                              message=f"Added {symbol} to the {profile.name} universe -- "
                                      "it'll be considered starting with the next scan."))
 
@@ -1258,7 +1371,7 @@ def universe_remove():
     profile = _resolve_profile()
     symbol = request.form.get("symbol", "").strip()
     if not symbol:
-        return redirect(url_for("dashboard", portfolio=profile.name, message="Nothing to remove."))
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message="Nothing to remove."))
 
     remove_entry(profile.extra_universe_path, symbol)
     try:
@@ -1268,10 +1381,10 @@ def universe_remove():
         print(f"universe/remove GitHub push raised for '{symbol}': {type(e).__name__}: {e}")
 
     if not pushed:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message=f"Removed {symbol} locally, but the GitHub sync failed -- "
                                          "it may reappear after a restart. Check the logs."))
-    return redirect(url_for("dashboard", portfolio=profile.name, message=f"Removed {symbol} from the universe."))
+    return redirect(url_for("dashboard", portfolio=profile.name, view="details", message=f"Removed {symbol} from the universe."))
 
 
 @app.route("/review")
@@ -1344,7 +1457,7 @@ def position_close_confirm(symbol):
     trade_client = TradeClient(client_config)
     position = _fetch_current_position(trade_client, sleeve_by_symbol, symbol)
     if position is None:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message=f"No open position for {symbol} -- it may have already been closed."))
 
     requested_quantity = request.args.get("quantity", type=int)
@@ -1369,7 +1482,7 @@ def position_close_execute(symbol):
     profile = _resolve_profile()
 
     if get_github_config() is None:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message="Refusing to place a real order: GITHUB_TOKEN/GITHUB_REPO "
                                          "aren't set in this environment, so the ledger update couldn't "
                                          "be synced afterward. This exact gap already caused a real "
@@ -1383,13 +1496,13 @@ def position_close_execute(symbol):
     # price/quantity may have moved since then.
     position = _fetch_current_position(trade_client, sleeve_by_symbol, symbol)
     if position is None:
-        return redirect(url_for("dashboard", portfolio=profile.name,
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                                  message=f"No open position for {symbol} -- it may have already been closed."))
 
     requested_quantity = request.form.get("quantity", type=int)
     action, trade_qty, price, notional, is_full_close, current_qty = _build_close_instruction(position, requested_quantity)
     if trade_qty <= 0:
-        return redirect(url_for("dashboard", portfolio=profile.name, message=f"Nothing to close for {symbol}."))
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message=f"Nothing to close for {symbol}."))
 
     raw_positions = trade_client.get_positions() or []
     open_positions = [
@@ -1419,20 +1532,23 @@ def position_close_execute(symbol):
         # established for the automated pipeline.
         risk_engine.validate_trade(fresh_state, strategy_key, notional, direction="long")
     except RiskViolation as e:
-        return redirect(url_for("dashboard", portfolio=profile.name, message=f"Close/reduce blocked by risk engine: {e}"))
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message=f"Close/reduce blocked by risk engine: {e}"))
 
     universe_by_symbol = {e.symbol: e for e in effective_universe(profile)}
     reason = "manual full close" if is_full_close else f"manual reduce by {trade_qty} share(s)"
     instr = OrderInstruction(symbol, action, trade_qty, notional, reason)
-    execute_instructions(
+    result = execute_instructions(
         trade_client, client_config, universe_by_symbol, [instr],
         sleeve_by_symbol, latest_capital(ledger), ledger_path=profile.ledger_path,
         journal_path=profile.journal_path,  # no confidence_pct -- this is an ad-hoc manual action, not a scored candidate
         portfolio_label=portfolio_label(profile),
     )
 
+    not_filled = getattr(result, "not_filled", None)
+    if not_filled:
+        return redirect(url_for("dashboard", portfolio=profile.name, view="details", message="; ".join(not_filled)))
     verb = "Closed" if is_full_close else "Reduced"
-    return redirect(url_for("dashboard", portfolio=profile.name,
+    return redirect(url_for("dashboard", portfolio=profile.name, view="details",
                              message=f"{verb} {symbol}: {action} {trade_qty} share(s)."))
 
 
@@ -1503,7 +1619,7 @@ def approve_execute(approval_id):
     confidence_by_symbol = (
         {item["symbol"]: item["confidence_pct"]} if item.get("confidence_pct") is not None else None
     )
-    execute_instructions(
+    result = execute_instructions(
         trade_client, client_config, universe_by_symbol, [instr],
         sleeve_by_symbol, item["capital_at_scan"], ledger_path=profile.ledger_path,
         journal_path=profile.journal_path, confidence_by_symbol=confidence_by_symbol,
@@ -1512,8 +1628,10 @@ def approve_execute(approval_id):
 
     remove_pending_approval(profile.pending_approvals_path, approval_id)
     push_state_to_github(profile.pending_approvals_path)
+    not_filled = getattr(result, "not_filled", None)
     return redirect(url_for("dashboard", portfolio=profile.name,
-                             message=f"Placed {item['action']} {item['quantity']} {item['symbol']}."))
+                             message="; ".join(not_filled) if not_filled
+                             else f"Placed {item['action']} {item['quantity']} {item['symbol']}."))
 
 
 if os.environ.get("RUN_SCHEDULER", "true") == "true":
