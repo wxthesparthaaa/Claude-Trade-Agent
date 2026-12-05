@@ -113,6 +113,7 @@ _SHORT_STRATEGY_KEY = "satellite_short"
 # dashboard) -- add one line here per notable change when it ships, and a
 # fuller Problem/Solution entry there.
 DEVELOPER_NOTES = [
+    ("2026-12-05", "Records corrected from Tiger's real fills: Dividend capital was understated by about $8k (unfilled XOM buys) and had falsely tripped its drawdown halt; Stock was overstated by about $240 (commissions never counted). XOM removed from the Dividend list."),
     ("2026-12-05", "Fixed: orders are booked only from Tiger's confirmed fills, at the real price and commission. Before, every trade was booked at the pre-trade estimate with no commission, and two XOM buys that expired unfilled were booked as owned. Anything that does not fill is now reported on Telegram."),
     ("2026-12-05", "New look: three tabs (Main, Stock, Dividend) showing capital, weekly gain, win rate, capital reset and these notes, in a red, black and yellow racing theme. Positions, manual close and settings moved to the Detail view link at the bottom."),
     ("2026-11-29", "US stocks move to ~23-hour trading from Sun 6 Dec (9pm-8pm ET, limit orders only overnight). The bot stays regular-hours: daily bars are now pinned to the regular session so signals and stops keep what we backtested. No overnight orders (this Tiger account has no overnight permission)."),

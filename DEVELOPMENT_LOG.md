@@ -512,3 +512,10 @@ portfolio's weekly review had nothing to learn from.
   manual-close messages; an order still working after the polls is recorded at the estimate and flagged. Historical ledger and
   journal figures are NOT corrected by this change.
 - Open: XOM is still a dividend target, so the next scans will try it again and report "did NOT fill" until it is paused or removed.
+- **Records corrected (user-approved)** from all 222 filled Tiger orders (they add up exactly to live positions): ledger cash
+  re-derived from each reset's anchor (growth 4,610.98 on 8/12, dividend 30,000 on 8/15) plus real fills and commissions; daily
+  history since the reset rebuilt at closing prices; journals replayed from real fills. Growth cash 167.26 -> -74.85, capital
+  3,890 -> 3,648. Dividend cash 1,366.65 -> 9,391.67, capital 23,234 -> 31,259, drawdown 28.1% -> 1.7% (the false loss had the
+  25% halt active). Win rates: growth 43% -> 41%, dividend 80% -> 40%. Dividend payments are still not in the ledger.
+- **XOM removed** from the dividend universe and shortlist.
+

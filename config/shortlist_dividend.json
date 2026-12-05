@@ -22,17 +22,6 @@
     "reason": "confidence 67.7% -- watching for 70%+ to become a trade proposal"
   },
   {
-    "symbol": "XOM",
-    "sleeve": "core",
-    "first_seen": "2026-12-04",
-    "last_updated": "2026-12-04",
-    "confidence_pct": 67.5,
-    "previous_confidence_pct": null,
-    "score": 0.043863167658695176,
-    "price": 161.335,
-    "reason": "confidence 67.5% -- watching for 70%+ to become a trade proposal"
-  },
-  {
     "symbol": "O",
     "sleeve": "core",
     "first_seen": "2026-11-19",

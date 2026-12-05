@@ -101,7 +101,7 @@ DIVIDEND_UNIVERSE: List[UniverseEntry] = [
     UniverseEntry("JNJ", "US", "USD", "", "core"),    # Johnson & Johnson -- dividend aristocrat
     UniverseEntry("PG", "US", "USD", "", "core"),     # Procter & Gamble -- dividend aristocrat
     UniverseEntry("VZ", "US", "USD", "", "core"),     # Verizon -- high-yield telecom
-    UniverseEntry("XOM", "US", "USD", "", "core"),    # ExxonMobil -- dividend aristocrat, energy
+    # XOM removed 2026-12-05 (user): Tiger refuses to buy it on this account ("This stock can only be closed").
     UniverseEntry("CVX", "US", "USD", "", "core"),    # Chevron -- dividend aristocrat, energy
     UniverseEntry("ABBV", "US", "USD", "", "core"),   # AbbVie -- dividend grower, pharma
     UniverseEntry("MO", "US", "USD", "", "core"),     # Altria -- very high yield
