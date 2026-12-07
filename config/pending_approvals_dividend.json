@@ -1,26 +1,4 @@
 {
   "scan_id": "2026-12-07",
-  "items": [
-    {
-      "id": "2026-12-07-MO-BUY",
-      "symbol": "MO",
-      "action": "BUY",
-      "quantity": 56,
-      "notional": 4439.68,
-      "reason": "increase toward target 14% of capital (core)",
-      "sleeve": "core",
-      "strategy_key": "core_hold",
-      "score": 0.0540025225645577,
-      "currency": "USD",
-      "exchange": "",
-      "price_at_scan": 79.28,
-      "current_position_qty": 0,
-      "target_pct": 0.14285714285714288,
-      "capital_at_scan": 31298.7209,
-      "projected_position_pct": 0.14285714285714288,
-      "projected_total_utilization_pct": 1.0432906966666669,
-      "position_type": "long",
-      "confidence_pct": 71.1
-    }
-  ]
+  "items": []
 }
