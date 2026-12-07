@@ -1,81 +1,51 @@
 [
   {
-    "symbol": "ADBE",
+    "symbol": "AUID",
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; ADBE is a liquid name in it you don't currently track.",
+    "discovered_at": "2026-12-07",
+    "reason": "Software & Services is showing the strongest relative momentum right now; AUID is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
   },
   {
-    "symbol": "AKAM",
+    "symbol": "ATEN",
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; AKAM is a liquid name in it you don't currently track.",
+    "discovered_at": "2026-12-07",
+    "reason": "Software & Services is showing the strongest relative momentum right now; ATEN is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
   },
   {
-    "symbol": "ADSK",
+    "symbol": "ASAN",
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; ADSK is a liquid name in it you don't currently track.",
+    "discovered_at": "2026-12-07",
+    "reason": "Software & Services is showing the strongest relative momentum right now; ASAN is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
   },
   {
-    "symbol": "ACN",
+    "symbol": "AUR",
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; ACN is a liquid name in it you don't currently track.",
+    "discovered_at": "2026-12-07",
+    "reason": "Software & Services is showing the strongest relative momentum right now; AUR is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
   },
   {
-    "symbol": "ADEA",
+    "symbol": "ARQQ",
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; ADEA is a liquid name in it you don't currently track.",
-    "pe_ratio": null,
-    "valuation": "unknown"
-  },
-  {
-    "symbol": "AI",
-    "market": "US",
-    "sector_name": "Software & Services",
-    "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; AI is a liquid name in it you don't currently track.",
-    "pe_ratio": null,
-    "valuation": "unknown"
-  },
-  {
-    "symbol": "ABTS",
-    "market": "US",
-    "sector_name": "Software & Services",
-    "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; ABTS is a liquid name in it you don't currently track.",
-    "pe_ratio": null,
-    "valuation": "unknown"
-  },
-  {
-    "symbol": "ABTC",
-    "market": "US",
-    "sector_name": "Software & Services",
-    "gics_sector_id": "4510",
-    "discovered_at": "2026-12-06",
-    "reason": "Software & Services is showing the strongest relative momentum right now; ABTC is a liquid name in it you don't currently track.",
+    "discovered_at": "2026-12-07",
+    "reason": "Software & Services is showing the strongest relative momentum right now; ARQQ is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
   }
