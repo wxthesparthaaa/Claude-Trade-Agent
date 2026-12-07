@@ -138,5 +138,19 @@
     "closed_at": null,
     "exit_price": null,
     "realized_pnl": 147.46715300158655
+  },
+  {
+    "symbol": "MO",
+    "sleeve": "core",
+    "position_type": "long",
+    "quantity": 58,
+    "entry_price": 79.82000000000001,
+    "confidence_pct": 71.5,
+    "reason": "increase toward target 15% of capital (core)",
+    "opened_at": "2026-12-07T14:35:33.734825+00:00",
+    "status": "OPEN",
+    "closed_at": null,
+    "exit_price": null,
+    "realized_pnl": null
   }
 ]
