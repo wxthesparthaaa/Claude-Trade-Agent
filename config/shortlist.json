@@ -4,22 +4,22 @@
     "sleeve": "satellite",
     "first_seen": "2026-12-04",
     "last_updated": "2026-12-07",
-    "confidence_pct": 69.4,
+    "confidence_pct": 66.6,
     "previous_confidence_pct": 69.4,
-    "score": 0.12281893056855533,
-    "price": 450.0,
-    "reason": "confidence 69.4% -- watching for 70%+ to become a trade proposal"
+    "score": 0.1034087718325234,
+    "price": 457.02,
+    "reason": "confidence 66.6% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "META",
     "sleeve": "satellite",
     "first_seen": "2026-12-07",
     "last_updated": "2026-12-07",
-    "confidence_pct": 68.8,
+    "confidence_pct": 66.2,
     "previous_confidence_pct": 68.8,
-    "score": 0.11844363452899027,
-    "price": 625.7,
-    "reason": "confidence 68.8% -- watching for 70%+ to become a trade proposal"
+    "score": 0.10114469081092217,
+    "price": 654.02,
+    "reason": "confidence 66.2% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "D05.SI",
@@ -29,7 +29,7 @@
     "confidence_pct": 65.8,
     "previous_confidence_pct": 65.8,
     "score": 0.09832069500342269,
-    "price": 66.14,
+    "price": 65.8,
     "reason": "confidence 65.8% -- watching for 70%+ to become a trade proposal"
   },
   {
@@ -37,21 +37,10 @@
     "sleeve": "core",
     "first_seen": "2026-11-30",
     "last_updated": "2026-12-07",
-    "confidence_pct": 63.3,
+    "confidence_pct": 61.0,
     "previous_confidence_pct": 63.3,
-    "score": 0.08148708160768772,
-    "price": 35.71,
-    "reason": "confidence 63.3% -- watching for 70%+ to become a trade proposal"
-  },
-  {
-    "symbol": "AMZN",
-    "sleeve": "satellite",
-    "first_seen": "2026-12-07",
-    "last_updated": "2026-12-07",
-    "confidence_pct": 61.3,
-    "previous_confidence_pct": 61.3,
-    "score": 0.0687745396902816,
-    "price": 254.52,
-    "reason": "confidence 61.3% -- watching for 70%+ to become a trade proposal"
+    "score": 0.06696047683907448,
+    "price": 35.935,
+    "reason": "confidence 61.0% -- watching for 70%+ to become a trade proposal"
   }
 ]
