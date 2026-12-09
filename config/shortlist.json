@@ -1,35 +1,24 @@
 [
   {
-    "symbol": "O39.SI",
-    "sleeve": "core",
-    "first_seen": "2026-12-08",
-    "last_updated": "2026-12-08",
-    "confidence_pct": 69.5,
-    "previous_confidence_pct": 69.5,
-    "score": 0.12355174408238345,
-    "price": 26.34,
-    "reason": "confidence 69.5% -- watching for 70%+ to become a trade proposal"
-  },
-  {
     "symbol": "MSFT",
     "sleeve": "satellite",
     "first_seen": "2026-12-04",
-    "last_updated": "2026-12-08",
+    "last_updated": "2026-12-09",
     "confidence_pct": 64.8,
-    "previous_confidence_pct": 63.6,
-    "score": 0.09156287167315022,
-    "price": 468.495,
+    "previous_confidence_pct": 64.8,
+    "score": 0.09152109977963774,
+    "price": 476.88,
     "reason": "confidence 64.8% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "D05.SI",
     "sleeve": "core",
     "first_seen": "2026-11-25",
-    "last_updated": "2026-12-08",
-    "confidence_pct": 62.3,
+    "last_updated": "2026-12-09",
+    "confidence_pct": 62.2,
     "previous_confidence_pct": 62.3,
-    "score": 0.07539367571116398,
-    "price": 65.5,
-    "reason": "confidence 62.3% -- watching for 70%+ to become a trade proposal"
+    "score": 0.074791695631509,
+    "price": 64.89,
+    "reason": "confidence 62.2% -- watching for 70%+ to become a trade proposal"
   }
 ]
