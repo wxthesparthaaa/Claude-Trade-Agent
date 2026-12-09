@@ -4,7 +4,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is showing the strongest relative momentum right now; CDNS is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -14,7 +14,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is showing the strongest relative momentum right now; AUID is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -24,7 +24,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is showing the strongest relative momentum right now; ATEN is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -34,18 +34,8 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is showing the strongest relative momentum right now; ATDS is a liquid name in it you don't currently track.",
-    "pe_ratio": null,
-    "valuation": "unknown"
-  },
-  {
-    "symbol": "CGAC",
-    "market": "US",
-    "sector_name": "Software & Services",
-    "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
-    "reason": "Software & Services is showing the strongest relative momentum right now; CGAC is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
   },
@@ -54,8 +44,18 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is showing the strongest relative momentum right now; ASAN is a liquid name in it you don't currently track.",
+    "pe_ratio": null,
+    "valuation": "unknown"
+  },
+  {
+    "symbol": "ALKT",
+    "market": "US",
+    "sector_name": "Software & Services",
+    "gics_sector_id": "4510",
+    "discovered_at": "2026-12-09",
+    "reason": "Software & Services is showing the strongest relative momentum right now; ALKT is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
   },
@@ -64,7 +64,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is showing the strongest relative momentum right now; AUR is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -74,7 +74,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is showing the strongest relative momentum right now; ARQQ is a liquid name in it you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -84,7 +84,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is one of today's most actively-traded groups on Tiger's own ranking; MSTR is in it and you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -94,7 +94,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is one of today's most actively-traded groups on Tiger's own ranking; PLTR is in it and you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -104,7 +104,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is one of today's most actively-traded groups on Tiger's own ranking; NBIS is in it and you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -114,7 +114,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is one of today's most actively-traded groups on Tiger's own ranking; CRWV is in it and you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
@@ -124,7 +124,7 @@
     "market": "US",
     "sector_name": "Software & Services",
     "gics_sector_id": "4510",
-    "discovered_at": "2026-12-08",
+    "discovered_at": "2026-12-09",
     "reason": "Software & Services is one of today's most actively-traded groups on Tiger's own ranking; ANT is in it and you don't currently track.",
     "pe_ratio": null,
     "valuation": "unknown"
