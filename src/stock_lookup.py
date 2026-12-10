@@ -529,7 +529,8 @@ def _crumb_opener():
 def _describe(e: Exception) -> str:
     code = getattr(e, "code", None)
     step = f" at the {e.step} step" if isinstance(e, StepError) else ""
-    return f"Yahoo answered HTTP {code}{step}" if code else f"{type(e).__name__}{step}: {str(e)[:120]}"
+    via = ", Chrome-style connection" if _chrome is not None else ", basic connection"
+    return f"Yahoo answered HTTP {code}{step}{via}" if code else f"{type(e).__name__}{step}{via}: {str(e)[:120]}"
 
 
 def fetch_search(text: str) -> dict:
