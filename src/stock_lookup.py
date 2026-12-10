@@ -424,6 +424,7 @@ def readings(a: dict) -> Dict[str, str]:
 
 # ---------------- network ----------------
 _session = {"opener": None, "crumb": None, "at": 0.0}
+last_errors: Dict[str, str] = {}   # symbol -> why the cookie-based data (market cap, P/E, analysts) didn't load, for the page
 _cache: Dict[str, tuple] = {}
 
 
@@ -448,6 +449,11 @@ def _crumb_opener():
     return _session["opener"], _session["crumb"]
 
 
+def _describe(e: Exception) -> str:
+    code = getattr(e, "code", None)
+    return f"Yahoo answered HTTP {code}" if code else f"{type(e).__name__}: {str(e)[:120]}"
+
+
 def fetch_search(text: str) -> dict:
     query = urllib.parse.urlencode({"q": text, "quotesCount": 15, "newsCount": 0})
     return _get(f"{BASE}/v1/finance/search?{query}")
@@ -466,6 +472,8 @@ def fetch_summary(symbol: str) -> Optional[dict]:
                     opener)["quoteSummary"]["result"]
         return rows[0] if rows else None
     except Exception as e:
+        if getattr(e, "code", None) != 404:          # 404 = no coverage (ETFs), not a failure
+            last_errors.setdefault(symbol, _describe(e))
         print(f"Yahoo analyst data unavailable for {symbol}: {type(e).__name__}: {e}")
         return None
 
@@ -479,6 +487,7 @@ def fetch_quote(symbol: str) -> Optional[dict]:
         return rows[0] if rows else None
     except Exception as e:
         _session["opener"] = None
+        last_errors[symbol] = _describe(e)
         print(f"Yahoo quote unavailable for {symbol}: {type(e).__name__}: {e}")
         return None
 
@@ -488,6 +497,8 @@ def analyse(symbol: str) -> dict:
     hit = _cache.get(symbol)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
         return hit[1]
+    last_errors.pop(symbol, None)
     result = build_analysis(fetch_chart(symbol), fetch_quote(symbol), fetch_summary(symbol))
+    result["data_note"] = last_errors.get(symbol)
     _cache[symbol] = (time.time(), result)
     return result

@@ -210,7 +210,8 @@
     </li>
   </ol>
   {% if not a.has_fundamentals %}
-  <p class="muted">Market cap, P/E and dividend data didn't load this time. Price, candles, EMAs and volume are complete.</p>
+  <p class="muted">Market cap, P/E, dividend and analyst data didn't load this time{% if a.data_note %} ({{ a.data_note }}){% endif %}.
+    Price, candles, EMAs and volume are complete.</p>
   {% endif %}
   <p class="muted fine-print">EMAs follow price; they don't predict it. Data from Yahoo Finance. For education only, not financial advice.</p>
 </section>
