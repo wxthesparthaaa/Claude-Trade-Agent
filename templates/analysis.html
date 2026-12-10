@@ -69,24 +69,27 @@
   </dl>
 </section>
 
-{% if a.analyst %}
-{% set an = a.analyst %}
-<section class="tile forecast" aria-label="Analyst forecast">
-  <div class="forecast-grid">
+{% if a.forecast_source %}
+{% set an = a.analyst or {} %}
+<section class="tile forecast" aria-label="12-month forecast">
+  <div class="forecast-grid {{ '' if an.rating else 'forecast-grid-single' }}">
     <div class="forecast-main">
-      <h2 class="tile-title">Price target · 12 months</h2>
-      {% if an.targets.mean %}
-      {% set t = an.targets.mean %}
+      <h2 class="tile-title">{{ 'Price target · 12 months' if a.forecast_source == 'analysts' else 'Our 12-month estimate · from price history' }}</h2>
+      {% set t = a.targets.mean %}
       <p class="quote-price"><span class="figure figure-xl">{{ px(t.price) }}</span>
         <span class="muted">{{ a.currency }}</span>
         <span class="figure figure-md {{ 'up' if t.pct >= 0 else 'down' }}">{{ spct(t.pct) }}</span></p>
-      <p class="muted">The {{ an.analysts }} analysts with a 1-year price target average {{ px(t.price) }}{% if an.targets.high and an.targets.low %},
-        ranging from {{ px(an.targets.low.price) }} to {{ px(an.targets.high.price) }}{% endif %}.</p>
-      <div class="chart-box chart-forecast"><canvas id="forecastChart" role="img"
-        aria-label="Two years of {{ a.symbol }} prices, then the analysts' highest, average and lowest 12-month targets"></canvas></div>
+      {% if a.forecast_source == 'analysts' %}
+      <p class="muted">The {{ an.analysts }} analysts with a 1-year price target average {{ px(t.price) }}{% if a.targets.high and a.targets.low %},
+        ranging from {{ px(a.targets.low.price) }} to {{ px(a.targets.high.price) }}{% endif %}.</p>
       {% else %}
-      <p class="muted">No analyst price targets for this listing.</p>
+      <p class="muted">No analyst targets are available here, so this is our own estimate from {{ '%.0f'|format(a.own.years) }} years of this stock's prices:
+        the middle is its typical 12-month move, and the range ({{ px(a.targets.low.price) }} to {{ px(a.targets.high.price) }}) covers 90% of its past
+        12-month moves. Tested on 21 US, SG, HK and AU stocks, the real price a year later landed inside the range about 3 times in 4;
+        the middle was no better than assuming no change, so read the range, not the middle.</p>
       {% endif %}
+      <div class="chart-box chart-forecast"><canvas id="forecastChart" role="img"
+        aria-label="Two years of {{ a.symbol }} prices, then the 12-month {{ 'analyst targets' if a.forecast_source == 'analysts' else 'estimated range' }}"></canvas></div>
     </div>
     {% if an.rating %}
     {% set r = an.rating %}
@@ -112,7 +115,7 @@
 
   {% if a.reach %}
   <h2 class="tile-title reach-title">When could it get there?</h2>
-  <p class="muted">Analyst targets are 12-month calls. These two checks use this stock's own last {{ '%.0f'|format(a.forecast_years) }} years:
+  <p class="muted">{{ 'Analyst targets are 12-month calls.' if a.forecast_source == 'analysts' else 'The estimate is a 12-month range.' }} These two checks use this stock's own last {{ '%.0f'|format(a.forecast_years) }} years:
     how often a move that size happened within 3, 6 and 12 months, and how long it would take at its average yearly pace.</p>
   <div class="table-scroll">
     <table class="reach">
@@ -341,13 +344,14 @@
   });
 })();
 </script>
-{% if a.analyst and a.analyst.targets %}
+{% if a.forecast_source %}
 <script>
 (() => {
   const el = document.getElementById('forecastChart');
   if (!el || !window.Chart) return;
   const f = {{ a.forecast_chart|tojson }};
-  const t = {{ a.analyst.targets|tojson }};
+  const t = {{ a.targets|tojson }};
+  const own = {{ (a.forecast_source == 'own')|tojson }};
   const price = {{ a.price|tojson }};
   const DAY = 86400000;
   const ts = (iso) => Date.parse(iso + 'T00:00:00Z');
@@ -366,11 +370,11 @@
     { label: 'Current', data: line(price), borderColor: '#A2A2AD', borderWidth: 1, pointRadius: 0, endLabel: `Now ${fmt(price)}`, tag: '#3A3A42' },
   ];
   if (t.high) sets.push({ label: 'Highest', data: line(t.high.price), borderColor: '#FFD200', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0,
-    fill: { target: 1, above: 'rgba(255, 210, 0, 0.12)', below: 'rgba(232, 0, 45, 0.14)' }, endLabel: `Max ${pct(t.high.pct)}  ${fmt(t.high.price)}`, tag: '#8A7200' });
+    fill: { target: 1, above: 'rgba(255, 210, 0, 0.12)', below: 'rgba(232, 0, 45, 0.14)' }, endLabel: `${own ? 'Top' : 'Max'} ${pct(t.high.pct)}  ${fmt(t.high.price)}`, tag: '#8A7200' });
   if (t.mean) sets.push({ label: 'Average', data: line(t.mean.price), borderColor: '#FFD200', borderWidth: 2.5, pointRadius: 0,
-    endLabel: `Avg ${pct(t.mean.pct)}  ${fmt(t.mean.price)}`, tag: '#8A7200' });
+    endLabel: `${own ? 'Mid' : 'Avg'} ${pct(t.mean.pct)}  ${fmt(t.mean.price)}`, tag: '#8A7200' });
   if (t.low) sets.push({ label: 'Lowest', data: line(t.low.price), borderColor: '#FF4D6A', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0,
-    fill: { target: 1, above: 'rgba(255, 210, 0, 0.12)', below: 'rgba(232, 0, 45, 0.14)' }, endLabel: `Min ${pct(t.low.pct)}  ${fmt(t.low.price)}`, tag: '#9E0020' });
+    fill: { target: 1, above: 'rgba(255, 210, 0, 0.12)', below: 'rgba(232, 0, 45, 0.14)' }, endLabel: `${own ? 'Bottom' : 'Min'} ${pct(t.low.pct)}  ${fmt(t.low.price)}`, tag: '#9E0020' });
   const endLabels = {
     id: 'endLabels',
     afterDatasetsDraw(chart) {

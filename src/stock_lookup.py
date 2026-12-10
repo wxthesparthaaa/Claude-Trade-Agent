@@ -159,6 +159,24 @@ def gauge_arcs(radius: float = 80, cx: float = 100, cy: float = 100, gap_deg: fl
     return paths
 
 
+def own_forecast(closes: List[float], price: float, max_years: int = 5) -> Optional[dict]:
+    """A 12-month range from the stock's own history, for when analysts' targets are unavailable: every overlapping
+    12-month return over the last `max_years` years (needs 2+), low / middle / high = the 5th / 50th / 95th percentile.
+    Walk-forward check (research/own_forecast_check.py, 21 US/SG/HK/AU stocks, ~7,000 tests): the real price a year later
+    landed inside the range 75% of the time; the middle was no closer than assuming no change."""
+    hist = closes[-(max_years * 252 + 1):]
+    if len(hist) < 2 * 252 + 1:
+        return None
+    returns = sorted(hist[i + 252] / hist[i] - 1 for i in range(len(hist) - 252))
+
+    def pct(q):
+        k = (len(returns) - 1) * q
+        lo, hi = int(k), min(int(k) + 1, len(returns) - 1)
+        return returns[lo] + (returns[hi] - returns[lo]) * (k - lo)
+    targets = {key: {"price": price * (1 + pct(q)), "pct": pct(q)} for key, q in (("high", 0.95), ("mean", 0.50), ("low", 0.05))}
+    return {"targets": targets, "years": (len(hist) - 1) / 252}
+
+
 def time_to_target(closes: List[float], move: float) -> dict:
     """How often, and how fast, this stock has made a move of `move` (e.g. +0.74 or -0.20) before: for every day in its
     history, did the close later reach that day's close x (1 + move), and after how many trading days. Rates per
@@ -281,10 +299,16 @@ def build_analysis(chart: dict, quote: Optional[dict] = None, summary: Optional[
     a["forecast_chart"] = {"dates": [b["date"] for b in history], "closes": [round(b["close"], 4) for b in history]}
     a["forecast_years"] = len(closes) / 252
     a["analyst"] = analyst_view(summary, price)
+    a["own"] = own_forecast(closes, price)
+    use_analysts = bool(a["analyst"] and a["analyst"]["targets"])
+    a["forecast_source"] = "analysts" if use_analysts else ("own" if a["own"] else None)
+    a["targets"] = a["analyst"]["targets"] if use_analysts else (a["own"]["targets"] if a["own"] else {})
+    labels = ((("high", "Highest target"), ("mean", "Average target"), ("low", "Lowest target")) if use_analysts else
+              (("high", "Top of range"), ("mean", "Middle"), ("low", "Bottom of range")))
     a["reach"] = []
-    if a["analyst"] and a["analyst"]["targets"]:
-        for key, label in (("high", "Highest target"), ("mean", "Average target"), ("low", "Lowest target")):
-            t = a["analyst"]["targets"].get(key)
+    if a["targets"]:
+        for key, label in labels:
+            t = a["targets"].get(key)
             if not t or abs(t["pct"]) < 0.005:
                 continue
             base = time_to_target(closes, t["pct"])

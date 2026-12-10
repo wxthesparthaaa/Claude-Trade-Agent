@@ -150,3 +150,21 @@ def test_build_analysis_adds_the_forecast_block():
     assert [r["key"] for r in a["reach"]] == ["high", "mean", "low"]
     assert len(a["forecast_chart"]["dates"]) == len(a["forecast_chart"]["closes"]) <= sl.FORECAST_HISTORY_DAYS
     assert sl.build_analysis(chart(), None, None)["reach"] == []
+
+
+def test_own_forecast_is_the_5_50_95_percentiles_of_past_12_month_moves():
+    closes = [100.0 * 1.10 ** (i / 252) for i in range(3 * 252 + 1)]   # every 12-month move is exactly +10%
+    f = sl.own_forecast(closes, price=200.0)
+    for key in ("low", "mean", "high"):
+        assert abs(f["targets"][key]["pct"] - 0.10) < 1e-9 and abs(f["targets"][key]["price"] - 220.0) < 1e-6
+    assert abs(f["years"] - 3) < 1e-9
+    assert sl.own_forecast(closes[:400], 100.0) is None                  # under 2 years: no estimate
+
+
+def test_without_analysts_the_page_uses_our_own_range():
+    closes = [100 + 10 * ((i // 60) % 2) + i * 0.05 for i in range(800)]
+    a = sl.build_analysis(bars_chart(closes), None, None)
+    assert a["forecast_source"] == "own" and a["targets"]["low"]["price"] <= a["targets"]["high"]["price"]
+    assert [r["label"] for r in a["reach"]][:1] == ["Top of range"]
+    with_analysts = sl.build_analysis(bars_chart(closes), None, SUMMARY)
+    assert with_analysts["forecast_source"] == "analysts" and with_analysts["targets"]["mean"]["price"] == 120.0

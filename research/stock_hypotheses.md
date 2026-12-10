@@ -1117,3 +1117,13 @@ harness `ma_stack='e2050'` / `stack_exit='e2050'`, current big-bet LIVE, $5k fro
 full +5,346% vs +12,969%. Exit on EMA20<EMA50: static +742% (orders 783 vs 175), full +5,266%. Both: +407% / +3,164%. Helps one universe or
 neither, hurts the full one in every start: not adopted. P/E / fundamentals stay untestable without point-in-time data (backlog #14). The
 method is applied as a display instead: the new Stock analysis tab reads any US/SG/HK/AU stock in the post's nine steps.
+
+### 2026-12-10 (user-requested) — our own 12-month forecast, no analysts
+
+Why: Yahoo answers HTTP 429 to Render at the crumb step (cookie OK; browser UA, retries and curl_cffi Chrome impersonation all
+refused), so analyst targets never reach the live site. `own_forecast_check.py` -> `data/own_forecast_check.txt`: walk-forward, monthly,
+21 US/SG/HK/AU stocks, full daily history, only data up to each date. Middle = median of the past 5 years' overlapping 12-month returns:
+median abs error 15.8% vs 15.8% for "no change" (3-year lookback: 16.6% vs 16.2%) -> no skill at direction. Ranges (share of real
+12-month outcomes inside): 10th-90th pct of past 12-month moves 68% (5y) / 56% (3y), too narrow; 5th-95th pct 75%; volatility band
+(+-1.28 sigma, no drift) 74%. Shipped the 5th-95th band as "Our 12-month estimate" on the Stock analysis tab, shown only when analyst
+targets are unavailable, labelled as a 3-in-4 range whose middle is no better than no change.

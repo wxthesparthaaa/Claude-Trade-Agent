@@ -114,6 +114,7 @@ _SHORT_STRATEGY_KEY = "satellite_short"
 # dashboard) -- add one line here per notable change when it ships, and a
 # fuller Problem/Solution entry there.
 DEVELOPER_NOTES = [
+    ("2026-12-10", "Yahoo blocks the live site from analyst forecasts, so Stock analysis now shows our own 12-month range from each stock's price history when analysts aren't available (tested: the real price a year later fell inside it about 3 times in 4). Its middle is not a prediction."),
     ("2026-12-10", "Stock analysis now shows the analysts' 12-month price targets (average, high, low) on a 2-year chart, the buy/hold/sell rating with a gauge, and 'When could it get there?': how often the stock made a move that size within 3/6/12 months before, the typical time it took, and the time at its 5-year average pace."),
     ("2026-12-10", "New Stock analysis tab: search US, Singapore, Hong Kong and Australian stocks and read any of them the beginner way (price, open/high/low, candles, EMA 20/50, volume, market cap, P/E, 52-week range, dividend). Display only; the bot's trading rules are unchanged."),
     ("2026-12-05", "Records corrected from Tiger's real fills: Dividend capital was understated by about $8k (unfilled XOM buys) and had falsely tripped its drawdown halt; Stock was overstated by about $240 (commissions never counted). XOM removed from the Dividend list."),

@@ -381,3 +381,4 @@ th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
   .forecast-grid { grid-template-columns: minmax(0, 1fr); }
   .forecast-rating { border-left: 0; border-top: 1px solid var(--border); padding: 1rem 0 0; }
 }
+.forecast-grid-single { grid-template-columns: minmax(0, 1fr); }

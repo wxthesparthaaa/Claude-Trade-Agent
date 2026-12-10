@@ -2781,3 +2781,20 @@ def test_stock_analysis_reports_a_failed_lookup(monkeypatch):
     page = app_module.app.test_client().get("/analysis?symbol=ZZZZ").get_data(as_text=True)
     assert "Couldn&#39;t load ZZZZ" in page or "Couldn't load ZZZZ" in page
 
+
+def test_stock_analysis_falls_back_to_our_own_estimate_without_analysts(monkeypatch):
+    import stock_lookup
+    n = 800
+    closes = [100 + 10 * ((i // 60) % 2) + i * 0.05 for i in range(n)]
+    chart = {"chart": {"result": [{"meta": {"symbol": "ABC.AX", "currency": "AUD", "regularMarketPrice": closes[-1], "gmtoffset": 0},
+             "timestamp": [1_600_000_000 + 86400 * i for i in range(n)],
+             "indicators": {"quote": [{"open": closes, "high": [c * 1.01 for c in closes], "low": [c * 0.99 for c in closes],
+                                       "close": closes, "volume": [1000] * n}]}}]}}
+    monkeypatch.setattr(stock_lookup, "fetch_chart", lambda s: chart)
+    monkeypatch.setattr(stock_lookup, "fetch_quote", lambda s: None)
+    monkeypatch.setattr(stock_lookup, "fetch_summary", lambda s: None)
+    stock_lookup._cache.clear(); stock_lookup._slow_cache.clear()
+    page = app_module.app.test_client().get("/analysis?symbol=ABC.AX").get_data(as_text=True)
+    assert "Our 12-month estimate" in page and "3 times in 4" in page and "forecastChart" in page
+    assert "Analyst rating" not in page and "Top of range" in page
+

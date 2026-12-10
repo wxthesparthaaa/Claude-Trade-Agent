@@ -534,3 +534,7 @@ portfolio's weekly review had nothing to learn from.
   12-month calls by definition, so the page adds two checks from the stock's own 5 years of closes -- how often a move of that size
   was reached within 3 / 6 / 12 months and the median days to first reach it (within 2 years), and the months it would take at its
   5-year compound pace. Both are history, not predictions, and the page says so.
+- **Analyst data is blocked on Render:** Yahoo answers HTTP 429 at the crumb step for Render's servers (verified with a browser user
+  agent, retries and curl_cffi Chrome impersonation; the same calls work from the user's PC). The page names the failing step.
+- **Own 12-month estimate** as the fallback (`stock_lookup.own_forecast`): 5th-95th percentile of the stock's past 5 years of 12-month
+  moves, walk-forward tested (research/stock_hypotheses.md 2026-12-10): about 3 in 4 real outcomes inside; the middle has no skill.
