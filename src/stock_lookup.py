@@ -3,7 +3,7 @@ Data for the "Stock analysis" tab: search and a one-stock read-out for US, Singa
 laid out as the beginner cheat sheet (price and % change, open / high / low, candles, EMA 20 / 50, volume, market cap,
 P/E and EPS, 52-week range, dividend yield).
 
-Source: Yahoo Finance's public endpoints (no key). The chart endpoint gives a year of daily bars and works without a
+Source: Yahoo Finance's public endpoints (no key). The chart endpoint gives five years of daily bars and works without a
 session; the quote endpoint (market cap, P/E, EPS, dividend yield, average volume) needs a cookie + crumb, fetched once
 and cached. If the quote call fails the page still shows everything the bars give. Display only: nothing here feeds
 the trading bot. fetch_* functions touch the network; everything else is pure and unit-tested.
@@ -30,6 +30,10 @@ EXCHANGES = {
     "AU": {"ASX"},
 }
 CANDLE_DAYS = 126          # ~6 months of candles on the chart
+FORECAST_HISTORY_DAYS = 504   # ~2 years of closes behind the analyst forecast fan
+HORIZONS = ((63, "3 months"), (126, "6 months"), (252, "12 months"))
+SEARCH_DAYS = 504          # how far ahead the "how long did it take" search looks (~2 years)
+RATING_LABELS = (("strongBuy", "Strong buy"), ("buy", "Buy"), ("hold", "Hold"), ("sell", "Sell"), ("strongSell", "Strong sell"))
 CACHE_SECONDS = 60
 
 
@@ -90,8 +94,113 @@ def _pct(a, b):
     return (a - b) / b if a is not None and b else None
 
 
-def build_analysis(chart: dict, quote: Optional[dict] = None) -> dict:
-    """Pure. Yahoo chart payload (1y of daily bars) + optional quote payload -> everything the page shows."""
+def _raw(v):
+    return v.get("raw") if isinstance(v, dict) else v
+
+
+def analyst_view(summary: Optional[dict], price: float) -> Optional[dict]:
+    """Analysts' 12-month price targets and their buy/hold/sell counts (Yahoo quoteSummary financialData +
+    recommendationTrend). None when there is no coverage (ETFs, small caps)."""
+    if not summary:
+        return None
+    fd = summary.get("financialData") or {}
+    n = _raw(fd.get("numberOfAnalystOpinions"))
+    mean = _raw(fd.get("targetMeanPrice"))
+    out = None
+    if mean and n:
+        targets = {}
+        for key, field_ in (("high", "targetHighPrice"), ("mean", "targetMeanPrice"), ("median", "targetMedianPrice"), ("low", "targetLowPrice")):
+            v = _raw(fd.get(field_))
+            if v:
+                targets[key] = {"price": v, "pct": (v - price) / price}
+        out = {"analysts": int(n), "targets": targets}
+    trend = ((summary.get("recommendationTrend") or {}).get("trend") or [])
+    now = next((t for t in trend if t.get("period") == "0m"), trend[0] if trend else None)
+    if now:
+        counts = [(label, int(now.get(key) or 0)) for key, label in RATING_LABELS]
+        total = sum(c for _, c in counts)
+        if total:
+            score = _raw(fd.get("recommendationMean"))
+            if score is None:
+                score = sum((i + 1) * c for i, (_, c) in enumerate(counts)) / total
+            verdict = ("Strong buy" if score < 1.5 else "Buy" if score < 2.5 else "Hold" if score < 3.5
+                       else "Sell" if score < 4.5 else "Strong sell")
+            out = out or {"analysts": None, "targets": {}}
+            out["rating"] = {"counts": counts, "total": total, "score": score, "verdict": verdict,
+                             "needle": gauge_point(score, 62)}
+    return out
+
+
+def gauge_point(score: float, radius: float, cx: float = 100, cy: float = 100) -> dict:
+    """Needle tip on a half-circle gauge: 5 (strong sell) at the left end, 1 (strong buy) at the right."""
+    import math
+    theta = math.pi * (min(max(score, 1), 5) - 1) / 4
+    return {"x": round(cx + radius * math.cos(theta), 2), "y": round(cy - radius * math.sin(theta), 2)}
+
+
+def gauge_arcs(radius: float = 80, cx: float = 100, cy: float = 100, gap_deg: float = 4) -> List[str]:
+    """SVG path data for the gauge's five segments, left (strong sell) to right (strong buy)."""
+    import math
+    paths = []
+    for i in range(5):
+        a0 = math.radians(180 - i * 36 - gap_deg / 2 * (i > 0))
+        a1 = math.radians(180 - (i + 1) * 36 + gap_deg / 2 * (i < 4))
+        x0, y0 = cx + radius * math.cos(a0), cy - radius * math.sin(a0)
+        x1, y1 = cx + radius * math.cos(a1), cy - radius * math.sin(a1)
+        paths.append(f"M {x0:.2f} {y0:.2f} A {radius} {radius} 0 0 1 {x1:.2f} {y1:.2f}")
+    return paths
+
+
+def time_to_target(closes: List[float], move: float) -> dict:
+    """How often, and how fast, this stock has made a move of `move` (e.g. +0.74 or -0.20) before: for every day in its
+    history, did the close later reach that day's close x (1 + move), and after how many trading days. Rates per
+    horizon only count start days with that much history after them. Past behaviour, not a prediction."""
+    n = len(closes)
+    first_hit = []
+    for i in range(n - 1):
+        level = closes[i] * (1 + move)
+        hit = None
+        for j in range(i + 1, min(n, i + 1 + SEARCH_DAYS)):
+            if (closes[j] >= level) if move >= 0 else (closes[j] <= level):
+                hit = j - i
+                break
+        first_hit.append(hit)
+    rates = []
+    for days, label in HORIZONS:
+        eligible = [h for i, h in enumerate(first_hit) if i + days < n]
+        rates.append({"days": days, "label": label, "starts": len(eligible),
+                      "rate": (sum(1 for h in eligible if h is not None and h <= days) / len(eligible)) if eligible else None})
+    hits = sorted(h for h in first_hit if h is not None)
+    median_days = hits[len(hits) // 2] if hits else None
+    return {"move": move, "rates": rates, "median_days": median_days, "hits": len(hits), "starts": len(first_hit)}
+
+
+def pace_estimate(closes: List[float], move: float) -> Optional[dict]:
+    """Months to make `move` at the stock's own average pace over the history given (compound annual rate). None when the
+    pace runs the other way (a rising target on a stock that has fallen over the period, or vice versa)."""
+    if len(closes) < 252 or closes[0] <= 0:
+        return None
+    years = (len(closes) - 1) / 252
+    cagr = (closes[-1] / closes[0]) ** (1 / years) - 1
+    if move == 0 or cagr == 0 or (move > 0) != (cagr > 0) or 1 + move <= 0:
+        return {"cagr": cagr, "years": years, "months": None}
+    import math
+    months = 12 * math.log(1 + move) / math.log(1 + cagr)
+    return {"cagr": cagr, "years": years, "months": months}
+
+
+def months_label(m: Optional[float]) -> str:
+    if m is None:
+        return "--"
+    if m < 1:
+        return "under a month"
+    if m < 24:
+        return f"about {round(m)} month{'s' if round(m) != 1 else ''}"
+    return f"about {m / 12:.1f} years"
+
+
+def build_analysis(chart: dict, quote: Optional[dict] = None, summary: Optional[dict] = None) -> dict:
+    """Pure. Yahoo chart payload (daily bars, up to 5y) + optional quote and quoteSummary payloads -> everything the page shows."""
     result = chart["chart"]["result"][0]
     meta = result["meta"]
     q = result["indicators"]["quote"][0]
@@ -117,8 +226,9 @@ def build_analysis(chart: dict, quote: Optional[dict] = None) -> dict:
     volume = meta.get("regularMarketVolume") or last["volume"]
     recent = [b["volume"] for b in bars[-64:-1]] or [volume]
     avg_volume = quote.get("averageDailyVolume3Month") or sum(recent) / len(recent)
-    hi52 = meta.get("fiftyTwoWeekHigh") or max(b["high"] for b in bars)
-    lo52 = meta.get("fiftyTwoWeekLow") or min(b["low"] for b in bars)
+    year = bars[-252:]
+    hi52 = meta.get("fiftyTwoWeekHigh") or max(b["high"] for b in year)
+    lo52 = meta.get("fiftyTwoWeekLow") or min(b["low"] for b in year)
     eps = quote.get("epsTrailingTwelveMonths")
     pe = quote.get("trailingPE")
     if pe is None and eps and eps > 0:
@@ -159,6 +269,20 @@ def build_analysis(chart: dict, quote: Optional[dict] = None) -> dict:
             "avg_volume": avg_volume,
         },
     }
+    history = bars[-FORECAST_HISTORY_DAYS:]
+    a["forecast_chart"] = {"dates": [b["date"] for b in history], "closes": [round(b["close"], 4) for b in history]}
+    a["forecast_years"] = len(closes) / 252
+    a["analyst"] = analyst_view(summary, price)
+    a["reach"] = []
+    if a["analyst"] and a["analyst"]["targets"]:
+        for key, label in (("high", "Highest target"), ("mean", "Average target"), ("low", "Lowest target")):
+            t = a["analyst"]["targets"].get(key)
+            if not t or abs(t["pct"]) < 0.005:
+                continue
+            base = time_to_target(closes, t["pct"])
+            a["reach"].append({"key": key, "label": label, "price": t["price"], "pct": t["pct"],
+                               "history": base, "pace": pace_estimate(closes, t["pct"]),
+                               "reading": reach_reading(t["pct"], base, pace_estimate(closes, t["pct"]), len(closes))})
     a["candle"] = _candle_read(last if last["date"] == a["as_of"] else bars[-1])
     a["trend"], a["cross"] = _trend_read(price, e20, e50)
     a["readings"] = readings(a)
@@ -200,6 +324,28 @@ def _trend_read(price, e20, e50):
             cross = {"direction": "down", "days_ago": i - 1}
             break
     return trend, cross
+
+
+def reach_reading(move: float, base: dict, pace: Optional[dict], n_days: int) -> str:
+    """One plain-English line on when a target has historically been reachable."""
+    years = n_days / 252
+    within = next((r for r in base["rates"] if r["days"] == 252), None)
+    direction = "rise" if move >= 0 else "fall"
+    size = f"{abs(move) * 100:.0f}%"
+    if within is None or within["rate"] is None:
+        return f"Not enough history ({years:.1f} years) to judge how long a {size} {direction} takes."
+    parts = []
+    if within["rate"] == 0:
+        parts.append(f"In the last {years:.1f} years this stock never made a {size} {direction} within 12 months")
+    else:
+        typical = months_label(base["median_days"] / 21) if base["median_days"] else "--"
+        parts.append(f"In the last {years:.1f} years a {size} {direction} came within 12 months "
+                     f"{within['rate'] * 100:.0f}% of the time; when it happened (within 2 years), it typically took {typical}")
+    if pace and pace["months"] is not None:
+        parts.append(f"at its {pace['years']:.0f}-year average pace ({pace['cagr'] * 100:+.0f}% a year) it would take {months_label(pace['months'])}")
+    elif pace:
+        parts.append(f"its {pace['years']:.0f}-year average pace ({pace['cagr'] * 100:+.0f}% a year) runs the other way")
+    return "; ".join(parts) + "."
 
 
 def _num(v, digits=2):
@@ -308,7 +454,20 @@ def fetch_search(text: str) -> dict:
 
 
 def fetch_chart(symbol: str) -> dict:
-    return _get(f"{BASE}/v8/finance/chart/{urllib.parse.quote(symbol)}?range=1y&interval=1d")
+    return _get(f"{BASE}/v8/finance/chart/{urllib.parse.quote(symbol)}?range=5y&interval=1d")
+
+
+def fetch_summary(symbol: str) -> Optional[dict]:
+    """Analyst price targets and ratings. None when Yahoo has none (ETFs answer 404) or refuses."""
+    try:
+        opener, crumb = _crumb_opener()
+        query = urllib.parse.urlencode({"modules": "financialData,recommendationTrend", "crumb": crumb})
+        rows = _get(f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{urllib.parse.quote(symbol)}?{query}",
+                    opener)["quoteSummary"]["result"]
+        return rows[0] if rows else None
+    except Exception as e:
+        print(f"Yahoo analyst data unavailable for {symbol}: {type(e).__name__}: {e}")
+        return None
 
 
 def fetch_quote(symbol: str) -> Optional[dict]:
@@ -329,6 +488,6 @@ def analyse(symbol: str) -> dict:
     hit = _cache.get(symbol)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
         return hit[1]
-    result = build_analysis(fetch_chart(symbol), fetch_quote(symbol))
+    result = build_analysis(fetch_chart(symbol), fetch_quote(symbol), fetch_summary(symbol))
     _cache[symbol] = (time.time(), result)
     return result

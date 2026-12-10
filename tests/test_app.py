@@ -2745,6 +2745,10 @@ def test_stock_analysis_tab_search_suggest_and_a_result(monkeypatch):
     monkeypatch.setattr(stock_lookup, "fetch_search", lambda q: payload)
     monkeypatch.setattr(stock_lookup, "fetch_chart", lambda s: ko)
     monkeypatch.setattr(stock_lookup, "fetch_quote", lambda s: None)
+    monkeypatch.setattr(stock_lookup, "fetch_summary", lambda s: {
+        "financialData": {"targetMeanPrice": {"raw": 80.0}, "targetHighPrice": {"raw": 90.0}, "targetLowPrice": {"raw": 60.0},
+                          "numberOfAnalystOpinions": {"raw": 20}, "recommendationMean": {"raw": 2.1}},
+        "recommendationTrend": {"trend": [{"period": "0m", "strongBuy": 5, "buy": 8, "hold": 6, "sell": 1, "strongSell": 0}]}})
     stock_lookup._cache.clear()
     client = app_module.app.test_client()
 
@@ -2762,6 +2766,8 @@ def test_stock_analysis_tab_search_suggest_and_a_result(monkeypatch):
                     "P/E · EPS", "52-week range", "Dividend yield"):
         assert heading in page, heading
     assert "not financial advice" in page
+    for text in ("Price target · 12 months", "The 20 analysts", "Analyst rating", "When could it get there?", "forecastChart", "Strong buy"):
+        assert text in page, text
 
 
 def test_stock_analysis_reports_a_failed_lookup(monkeypatch):

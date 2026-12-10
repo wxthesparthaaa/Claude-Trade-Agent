@@ -97,3 +97,56 @@ def test_loss_making_company_has_no_pe_and_volume_reading_flags_a_big_move():
 
 def test_big_number():
     assert sl.big_number(3.35e12) == "3.35T" and sl.big_number(184.4e9) == "184.40B" and sl.big_number(None) == "--"
+
+
+SUMMARY = {
+    "financialData": {"targetMeanPrice": {"raw": 120.0}, "targetMedianPrice": {"raw": 118.0}, "targetHighPrice": {"raw": 150.0},
+                      "targetLowPrice": {"raw": 90.0}, "numberOfAnalystOpinions": {"raw": 30}, "recommendationMean": {"raw": 1.9}},
+    "recommendationTrend": {"trend": [{"period": "-1m", "strongBuy": 1, "buy": 1, "hold": 1, "sell": 1, "strongSell": 1},
+                                      {"period": "0m", "strongBuy": 10, "buy": 12, "hold": 6, "sell": 2, "strongSell": 0}]},
+}
+
+
+def test_analyst_view_reads_targets_and_this_months_ratings():
+    v = sl.analyst_view(SUMMARY, price=100.0)
+    assert v["analysts"] == 30
+    assert v["targets"]["mean"]["price"] == 120.0 and abs(v["targets"]["mean"]["pct"] - 0.20) < 1e-12
+    assert abs(v["targets"]["low"]["pct"] + 0.10) < 1e-12
+    r = v["rating"]
+    assert r["total"] == 30 and r["counts"][0] == ("Strong buy", 10) and r["verdict"] == "Buy"
+    assert sl.analyst_view(None, 100.0) is None
+    assert sl.analyst_view({"financialData": {}}, 100.0) is None          # an ETF: no coverage
+
+
+def test_gauge_needle_points_right_for_strong_buy_and_left_for_strong_sell():
+    assert sl.gauge_point(1, 50) == {"x": 150.0, "y": 100.0}
+    assert sl.gauge_point(5, 50)["x"] == 50.0
+    assert sl.gauge_point(3, 50) == {"x": 100.0, "y": 50.0}
+    assert len(sl.gauge_arcs()) == 5
+
+
+def test_time_to_target_counts_how_often_and_how_fast_a_move_happened():
+    closes = [100.0 * 1.001 ** i for i in range(800)]           # +0.1% a day, steadily
+    up = sl.time_to_target(closes, 0.10)                         # +10% takes ln(1.1)/ln(1.001) = 96 days
+    rates = {r["days"]: r["rate"] for r in up["rates"]}
+    assert rates[63] == 0 and rates[126] == 1 and rates[252] == 1
+    assert up["median_days"] == 96
+    down = sl.time_to_target(closes, -0.05)
+    assert all(r["rate"] == 0 for r in down["rates"]) and down["median_days"] is None
+
+
+def test_pace_estimate_and_its_reading():
+    closes = [100.0 * 1.10 ** (i / 252) for i in range(1261)]   # exactly +10% a year for 5 years
+    pace = sl.pace_estimate(closes, 0.21)
+    assert abs(pace["cagr"] - 0.10) < 1e-9 and abs(pace["months"] - 24) < 1e-6
+    assert sl.pace_estimate(closes, -0.10)["months"] is None      # a falling target against a rising pace
+    text = sl.reach_reading(0.21, sl.time_to_target(closes, 0.21), pace, len(closes))
+    assert "never made a 21% rise within 12 months" in text and "about 24 months" in text
+
+
+def test_build_analysis_adds_the_forecast_block():
+    a = sl.build_analysis(chart(), None, SUMMARY)
+    assert a["analyst"]["analysts"] == 30
+    assert [r["key"] for r in a["reach"]] == ["high", "mean", "low"]
+    assert len(a["forecast_chart"]["dates"]) == len(a["forecast_chart"]["closes"]) <= sl.FORECAST_HISTORY_DAYS
+    assert sl.build_analysis(chart(), None, None)["reach"] == []

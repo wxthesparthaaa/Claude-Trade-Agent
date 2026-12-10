@@ -69,6 +69,75 @@
   </dl>
 </section>
 
+{% if a.analyst %}
+{% set an = a.analyst %}
+<section class="tile forecast" aria-label="Analyst forecast">
+  <div class="forecast-grid">
+    <div class="forecast-main">
+      <h2 class="tile-title">Price target · 12 months</h2>
+      {% if an.targets.mean %}
+      {% set t = an.targets.mean %}
+      <p class="quote-price"><span class="figure figure-xl">{{ px(t.price) }}</span>
+        <span class="muted">{{ a.currency }}</span>
+        <span class="figure figure-md {{ 'up' if t.pct >= 0 else 'down' }}">{{ spct(t.pct) }}</span></p>
+      <p class="muted">The {{ an.analysts }} analysts with a 1-year price target average {{ px(t.price) }}{% if an.targets.high and an.targets.low %},
+        ranging from {{ px(an.targets.low.price) }} to {{ px(an.targets.high.price) }}{% endif %}.</p>
+      <div class="chart-box chart-forecast"><canvas id="forecastChart" role="img"
+        aria-label="Two years of {{ a.symbol }} prices, then the analysts' highest, average and lowest 12-month targets"></canvas></div>
+      {% else %}
+      <p class="muted">No analyst price targets for this listing.</p>
+      {% endif %}
+    </div>
+    {% if an.rating %}
+    {% set r = an.rating %}
+    <div class="forecast-rating">
+      <h2 class="tile-title">Analyst rating</h2>
+      <p class="muted">{{ r.total }} analysts rating it this month.</p>
+      <svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Consensus {{ r.verdict }}, score {{ '%.2f'|format(r.score) }} on a 1 (strong buy) to 5 (strong sell) scale">
+        {% for d in gauge_arcs %}<path d="{{ d }}" class="gauge-arc gauge-{{ loop.index }}"/>{% endfor %}
+        <line x1="100" y1="100" x2="{{ r.needle.x }}" y2="{{ r.needle.y }}" class="gauge-needle"/>
+        <circle cx="100" cy="100" r="6" class="gauge-hub"/>
+      </svg>
+      <p class="gauge-verdict {{ 'up' if r.score < 2.5 else ('down' if r.score >= 3.5 else '') }}">{{ r.verdict }}</p>
+      <ul class="rating-bars">
+        {% for label, count in r.counts %}
+        <li><span>{{ label }}</span>
+          <span class="rating-track"><span class="rating-fill rating-{{ loop.index }}" style="width: {{ '%.1f'|format(count / r.total * 100) }}%"></span></span>
+          <span class="rating-count">{{ count }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if a.reach %}
+  <h2 class="tile-title reach-title">When could it get there?</h2>
+  <p class="muted">Analyst targets are 12-month calls. These two checks use this stock's own last {{ '%.0f'|format(a.forecast_years) }} years:
+    how often a move that size happened within 3, 6 and 12 months, and how long it would take at its average yearly pace.</p>
+  <div class="table-scroll">
+    <table class="reach">
+      <thead><tr><th>Target</th><th>Move</th><th>Within 3 mo</th><th>6 mo</th><th>12 mo</th><th>Typical time</th><th>At avg pace</th></tr></thead>
+      <tbody>
+        {% for t in a.reach %}
+        <tr>
+          <td><span class="reach-key reach-{{ t.key }}"></span>{{ t.label }} <span class="muted">{{ px(t.price) }}</span></td>
+          <td class="{{ 'up' if t.pct >= 0 else 'down' }}">{{ spct(t.pct) }}</td>
+          {% for x in t.history.rates %}<td>{{ '--' if x.rate is none else '%.0f'|format(x.rate * 100) ~ '%' }}</td>{% endfor %}
+          <td>{{ months(t.history.median_days / 21 if t.history.median_days else none) if t.history.hits else 'not in 2 yrs' }}</td>
+          <td>{{ months(t.pace.months) if t.pace and t.pace.months is not none else 'n/a' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <ul class="reach-notes">
+    {% for t in a.reach %}<li><b>{{ t.label }}:</b> {{ t.reading }}</li>{% endfor %}
+  </ul>
+  <p class="muted fine-print">Past behaviour, not a prediction. "Typical time" is the median time to first reach the level, counting only the times it got there within 2 years.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="tile" aria-label="Chart">
   <div class="tile-head">
     <h2 class="tile-title">Candles · EMA 20 / 50 · 6 months</h2>
@@ -271,5 +340,94 @@
   });
 })();
 </script>
+{% if a.analyst and a.analyst.targets %}
+<script>
+(() => {
+  const el = document.getElementById('forecastChart');
+  if (!el || !window.Chart) return;
+  const f = {{ a.forecast_chart|tojson }};
+  const t = {{ a.analyst.targets|tojson }};
+  const price = {{ a.price|tojson }};
+  const DAY = 86400000;
+  const ts = (iso) => Date.parse(iso + 'T00:00:00Z');
+  const last = ts(f.dates[f.dates.length - 1]), end = last + 365 * DAY;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)}%`;
+  const line = (target) => [{ x: last, y: price }, { x: end, y: target }];
+  const values = f.closes.concat([price], Object.values(t).map((x) => x.price));
+  const lo = Math.min(...values), hi = Math.max(...values);
+  const raw = (hi - lo) / 5, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+  const decimals = [0, 1, 2, 3, 4].find((d) => Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) < 1e-6) ?? 4;
+  const sets = [
+    { label: 'Price', data: f.dates.map((d, i) => ({ x: ts(d), y: f.closes[i] })), borderColor: '#F5F5F7', borderWidth: 2, pointRadius: 0, tension: 0.1 },
+    { label: 'Current', data: line(price), borderColor: '#A2A2AD', borderWidth: 1, pointRadius: 0, endLabel: `Now ${fmt(price)}`, tag: '#3A3A42' },
+  ];
+  if (t.high) sets.push({ label: 'Highest', data: line(t.high.price), borderColor: '#FFD200', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0,
+    fill: { target: 1, above: 'rgba(255, 210, 0, 0.12)', below: 'rgba(232, 0, 45, 0.14)' }, endLabel: `Max ${pct(t.high.pct)}  ${fmt(t.high.price)}`, tag: '#8A7200' });
+  if (t.mean) sets.push({ label: 'Average', data: line(t.mean.price), borderColor: '#FFD200', borderWidth: 2.5, pointRadius: 0,
+    endLabel: `Avg ${pct(t.mean.pct)}  ${fmt(t.mean.price)}`, tag: '#8A7200' });
+  if (t.low) sets.push({ label: 'Lowest', data: line(t.low.price), borderColor: '#FF4D6A', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0,
+    fill: { target: 1, above: 'rgba(255, 210, 0, 0.12)', below: 'rgba(232, 0, 45, 0.14)' }, endLabel: `Min ${pct(t.low.pct)}  ${fmt(t.low.price)}`, tag: '#9E0020' });
+  const endLabels = {
+    id: 'endLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const placed = [];
+      chart.data.datasets.forEach((ds, i) => {
+        if (!ds.endLabel) return;
+        const pt = chart.getDatasetMeta(i).data[1];
+        let y = pt.y;
+        for (const p of placed) if (Math.abs(p - y) < 18) y = p + (y >= p ? 18 : -18);
+        placed.push(y);
+        ctx.save();
+        ctx.font = "600 11px 'Titillium Web', sans-serif";
+        const w = ctx.measureText(ds.endLabel).width + 10;
+        ctx.fillStyle = ds.tag;
+        ctx.fillRect(pt.x - w, y - 9, w, 18);
+        ctx.fillStyle = '#fff';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ds.endLabel, pt.x - w + 5, y + 1);
+        ctx.restore();
+      });
+    },
+  };
+  new Chart(el, {
+    type: 'line',
+    data: { datasets: sets },
+    plugins: [endLabels],
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      layout: { padding: { right: 4 } },
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#000', borderColor: '#3A3A42', borderWidth: 1, displayColors: false,
+          filter: (item) => item.datasetIndex === 0 || item.dataIndex === 1,
+          callbacks: {
+            title: (items) => { const d = new Date(items[0].parsed.x); return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`; },
+            label: (ctx) => `${ctx.dataset.label} ${fmt(ctx.parsed.y)}`,
+          } },
+      },
+      scales: {
+        x: { type: 'linear', min: ts(f.dates[0]), max: end, grid: { display: false }, border: { display: false },
+          afterBuildTicks: (scale) => {
+            const out = [], d = new Date(scale.min); d.setUTCDate(1); d.setUTCMonth(Math.ceil((d.getUTCMonth() + 1) / 6) * 6 - 0);
+            for (let x = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); x <= scale.max; ) {
+              out.push({ value: x }); const n = new Date(x); x = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 6, 1);
+            }
+            scale.ticks = out;
+          },
+          ticks: { color: '#A2A2AD', maxRotation: 0, callback: (v) => { const d = new Date(v); return `${months[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`; } } },
+        y: { position: 'left', min: Math.floor(lo / step) * step, max: Math.ceil(hi / step) * step,
+          ticks: { color: '#A2A2AD', stepSize: step, callback: (v) => v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) },
+          grid: { color: '#26262D' }, border: { display: false } },
+      },
+    },
+  });
+})();
+</script>
+{% endif %}
 {% endif %}
 {% endblock %}

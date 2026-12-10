@@ -114,6 +114,7 @@ _SHORT_STRATEGY_KEY = "satellite_short"
 # dashboard) -- add one line here per notable change when it ships, and a
 # fuller Problem/Solution entry there.
 DEVELOPER_NOTES = [
+    ("2026-12-10", "Stock analysis now shows the analysts' 12-month price targets (average, high, low) on a 2-year chart, the buy/hold/sell rating with a gauge, and 'When could it get there?': how often the stock made a move that size within 3/6/12 months before, the typical time it took, and the time at its 5-year average pace."),
     ("2026-12-10", "New Stock analysis tab: search US, Singapore, Hong Kong and Australian stocks and read any of them the beginner way (price, open/high/low, candles, EMA 20/50, volume, market cap, P/E, 52-week range, dividend). Display only; the bot's trading rules are unchanged."),
     ("2026-12-05", "Records corrected from Tiger's real fills: Dividend capital was understated by about $8k (unfilled XOM buys) and had falsely tripped its drawdown halt; Stock was overstated by about $240 (commissions never counted). XOM removed from the Dividend list."),
     ("2026-12-05", "Fixed: orders are booked only from Tiger's confirmed fills, at the real price and commission. Before, every trade was booked at the pre-trade estimate with no commission, and two XOM buys that expired unfilled were booked as owned. Anything that does not fill is now reported on Telegram."),
@@ -1236,7 +1237,8 @@ def analysis():
             if any(e.symbol == tiger_symbol for e in effective_universe(profile)):
                 in_portfolio = _TAB_LABELS.get(profile.name, profile.name)
     return render_template("analysis.html", a=a, matches=matches, error=error, query=query or (symbol if not a else ""),
-                           market=market, in_portfolio=in_portfolio, big=stock_lookup.big_number)
+                           market=market, in_portfolio=in_portfolio, big=stock_lookup.big_number,
+                           months=stock_lookup.months_label, gauge_arcs=stock_lookup.gauge_arcs())
 
 
 @app.route("/analysis/suggest")

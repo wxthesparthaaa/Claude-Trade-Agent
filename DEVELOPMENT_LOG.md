@@ -527,3 +527,10 @@ portfolio's weekly review had nothing to learn from.
   Yahoo Finance's public endpoints (`src/stock_lookup.py`; the quote endpoint needs a cookie + crumb, and if it fails the page still
   shows everything the daily bars give). Display only: nothing feeds the bot. Untested on Render: Yahoo sometimes blocks cloud IPs.
 - **Research:** EMA 20/50 entry/exit rules backtested against the live config and rejected (see research/stock_hypotheses.md 2026-12-10).
+- **Analyst forecast on Stock analysis** (user request, TradingView-style): Yahoo quoteSummary `financialData` + `recommendationTrend`
+  give 12-month price targets (mean / median / high / low, analyst count) and this month's strong-buy..strong-sell counts for US, SG,
+  HK and AU stocks (ETFs have none: the section is hidden). Shown as a 2-year price line with the high / average / low fan to 12 months
+  ahead, a rating gauge and bars. **"When could it get there?"** (the user asked for an estimated period): analysts' targets are
+  12-month calls by definition, so the page adds two checks from the stock's own 5 years of closes -- how often a move of that size
+  was reached within 3 / 6 / 12 months and the median days to first reach it (within 2 years), and the months it would take at its
+  5-year compound pace. Both are history, not predictions, and the page says so.
