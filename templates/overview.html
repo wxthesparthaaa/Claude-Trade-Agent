@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ tab_title }} · Trading Agent{% endblock %}
 
-{% macro money(v) %}${{ "{:,.2f}".format(v) }}{% endmacro %}
+{% macro money(v) %}{{ '−' if v < 0 else '' }}${{ "{:,.2f}".format(v|abs) }}{% endmacro %}
 {% macro signed_money(v) %}{{ '+' if v >= 0 else '−' }}${{ "{:,.2f}".format(v|abs) }}{% endmacro %}
 {% macro signed_pct(v) %}{{ '+' if v >= 0 else '−' }}{{ "%.2f"|format((v|abs) * 100) }}%{% endmacro %}
 

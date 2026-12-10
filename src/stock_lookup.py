@@ -12,13 +12,20 @@ import http.cookiejar
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
 BASE = "https://query1.finance.yahoo.com"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; trading-dashboard)"}
+# A normal browser identity: Yahoo answers HTTP 429 to the cookie/crumb endpoints for non-browser user agents from cloud hosts
+# (seen on Render 2026-12-10), while the plain chart endpoint is lenient.
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json,text/html;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 MARKETS = {"US": "United States", "SG": "Singapore", "HK": "Hong Kong", "AU": "Australia"}
 SUFFIX = {"SG": ".SI", "HK": ".HK", "AU": ".AX"}
@@ -35,6 +42,7 @@ HORIZONS = ((63, "3 months"), (126, "6 months"), (252, "12 months"))
 SEARCH_DAYS = 504          # how far ahead the "how long did it take" search looks (~2 years)
 RATING_LABELS = (("strongBuy", "Strong buy"), ("buy", "Buy"), ("hold", "Hold"), ("sell", "Sell"), ("strongSell", "Strong sell"))
 CACHE_SECONDS = 60
+SLOW_CACHE_SECONDS = 6 * 3600   # analyst targets / market cap change slowly: ask Yahoo for them at most every 6 hours per symbol
 
 
 def market_of(symbol: str) -> str:
@@ -434,24 +442,51 @@ def _get(url: str, opener=None, timeout: int = 12) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
+class StepError(Exception):
+    """Which part of Yahoo's cookie -> crumb -> data sequence failed, for the page's note."""
+    def __init__(self, step: str, cause: Exception):
+        super().__init__(f"{step}: {cause}")
+        self.step, self.code = step, getattr(cause, "code", None)
+
+
+def _with_retry(fn, attempts: int = 2, pause: float = 1.5):
+    for i in range(attempts):
+        try:
+            return fn()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or i == attempts - 1:
+                raise
+            time.sleep(pause)
+
+
 def _crumb_opener():
     if _session["opener"] is None or time.time() - _session["at"] > 3600:
         jar = http.cookiejar.CookieJar()
         opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
         try:
             opener.open(urllib.request.Request("https://fc.yahoo.com", headers=HEADERS), timeout=10)
-        except Exception:
-            pass   # the cookie is set even though this answers 404
-        req = urllib.request.Request(f"{BASE}/v1/test/getcrumb", headers=HEADERS)
-        with opener.open(req, timeout=10) as r:
-            crumb = r.read().decode("utf-8").strip()
-        _session.update(opener=opener, crumb=crumb, at=time.time())
+        except urllib.error.HTTPError:
+            pass   # answers 404, but the cookie is set
+        except Exception as e:
+            raise StepError("cookie", e)
+        if not any(c.name.startswith("A") for c in jar):
+            raise StepError("cookie", Exception("Yahoo set no session cookie"))
+
+        def crumb():
+            with opener.open(urllib.request.Request(f"{BASE}/v1/test/getcrumb", headers=HEADERS), timeout=10) as r:
+                return r.read().decode("utf-8").strip()
+        try:
+            value = _with_retry(crumb)
+        except Exception as e:
+            raise StepError("crumb", e)
+        _session.update(opener=opener, crumb=value, at=time.time())
     return _session["opener"], _session["crumb"]
 
 
 def _describe(e: Exception) -> str:
     code = getattr(e, "code", None)
-    return f"Yahoo answered HTTP {code}" if code else f"{type(e).__name__}: {str(e)[:120]}"
+    step = f" at the {e.step} step" if isinstance(e, StepError) else ""
+    return f"Yahoo answered HTTP {code}{step}" if code else f"{type(e).__name__}{step}: {str(e)[:120]}"
 
 
 def fetch_search(text: str) -> dict:
@@ -468,8 +503,8 @@ def fetch_summary(symbol: str) -> Optional[dict]:
     try:
         opener, crumb = _crumb_opener()
         query = urllib.parse.urlencode({"modules": "financialData,recommendationTrend", "crumb": crumb})
-        rows = _get(f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{urllib.parse.quote(symbol)}?{query}",
-                    opener)["quoteSummary"]["result"]
+        rows = _with_retry(lambda: _get(f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{urllib.parse.quote(symbol)}?{query}",
+                                        opener))["quoteSummary"]["result"]
         return rows[0] if rows else None
     except Exception as e:
         if getattr(e, "code", None) != 404:          # 404 = no coverage (ETFs), not a failure
@@ -483,7 +518,7 @@ def fetch_quote(symbol: str) -> Optional[dict]:
     try:
         opener, crumb = _crumb_opener()
         query = urllib.parse.urlencode({"symbols": symbol, "crumb": crumb})
-        rows = _get(f"{BASE}/v7/finance/quote?{query}", opener)["quoteResponse"]["result"]
+        rows = _with_retry(lambda: _get(f"{BASE}/v7/finance/quote?{query}", opener))["quoteResponse"]["result"]
         return rows[0] if rows else None
     except Exception as e:
         _session["opener"] = None
@@ -492,13 +527,28 @@ def fetch_quote(symbol: str) -> Optional[dict]:
         return None
 
 
+_slow_cache: Dict[str, tuple] = {}
+
+
+def _slow_data(symbol: str):
+    """Quote + analyst payloads, cached for SLOW_CACHE_SECONDS once they load (failures are not cached)."""
+    hit = _slow_cache.get(symbol)
+    if hit and time.time() - hit[0] < SLOW_CACHE_SECONDS:
+        return hit[1], hit[2]
+    quote, summary = fetch_quote(symbol), fetch_summary(symbol)
+    if quote is not None or summary is not None:
+        _slow_cache[symbol] = (time.time(), quote, summary)
+    return quote, summary
+
+
 def analyse(symbol: str) -> dict:
     """Network + build, cached for a minute so a refresh doesn't hammer Yahoo."""
     hit = _cache.get(symbol)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
         return hit[1]
     last_errors.pop(symbol, None)
-    result = build_analysis(fetch_chart(symbol), fetch_quote(symbol), fetch_summary(symbol))
+    quote, summary = _slow_data(symbol)
+    result = build_analysis(fetch_chart(symbol), quote, summary)
     result["data_note"] = last_errors.get(symbol)
     _cache[symbol] = (time.time(), result)
     return result

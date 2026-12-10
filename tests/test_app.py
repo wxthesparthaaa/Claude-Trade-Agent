@@ -2749,7 +2749,7 @@ def test_stock_analysis_tab_search_suggest_and_a_result(monkeypatch):
         "financialData": {"targetMeanPrice": {"raw": 80.0}, "targetHighPrice": {"raw": 90.0}, "targetLowPrice": {"raw": 60.0},
                           "numberOfAnalystOpinions": {"raw": 20}, "recommendationMean": {"raw": 2.1}},
         "recommendationTrend": {"trend": [{"period": "0m", "strongBuy": 5, "buy": 8, "hold": 6, "sell": 1, "strongSell": 0}]}})
-    stock_lookup._cache.clear()
+    stock_lookup._cache.clear(); stock_lookup._slow_cache.clear()
     client = app_module.app.test_client()
 
     home = client.get("/analysis").get_data(as_text=True)
@@ -2777,7 +2777,7 @@ def test_stock_analysis_reports_a_failed_lookup(monkeypatch):
         raise RuntimeError("yahoo down")
     monkeypatch.setattr(stock_lookup, "fetch_search", boom)
     monkeypatch.setattr(stock_lookup, "fetch_chart", boom)
-    stock_lookup._cache.clear()
+    stock_lookup._cache.clear(); stock_lookup._slow_cache.clear()
     page = app_module.app.test_client().get("/analysis?symbol=ZZZZ").get_data(as_text=True)
     assert "Couldn&#39;t load ZZZZ" in page or "Couldn't load ZZZZ" in page
 
