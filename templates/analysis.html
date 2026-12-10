@@ -209,7 +209,18 @@
   const x = { ticks: { color: TICK, maxRotation: 0, autoSkip: true, maxTicksLimit: 7, callback: (v, i) => label(c.dates[i]) }, grid: { display: false }, border: { display: false } };
   const lows = c.ohlc.map((b) => b[2]).concat(c.ema50.filter((v) => v != null));
   const highs = c.ohlc.map((b) => b[1]).concat(c.ema50.filter((v) => v != null));
-  const lo = Math.min(...lows), hi = Math.max(...highs), pad = (hi - lo) * 0.06 || hi * 0.02;
+  const lo = Math.min(...lows), hi = Math.max(...highs);
+  // Round axis: a 1 / 2 / 2.5 / 5 x 10^n step giving about five gaps, with the ends snapped to multiples of it.
+  const niceAxis = (min, max, gaps = 5) => {
+    const raw = (max - min || Math.abs(max) * 0.1 || 1) / gaps;
+    const mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+    return { min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step, step };
+  };
+  const axis = niceAxis(lo, hi);
+  const decimals = [0, 1, 2, 3, 4].find((d) => Math.abs(axis.step * 10 ** d - Math.round(axis.step * 10 ** d)) < 1e-6) ?? 4;
+  const tickFmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const volAxis = niceAxis(0, Math.max(...c.volume, c.avg_volume || 0), 2);
   const tip = { backgroundColor: '#000', borderColor: '#3A3A42', borderWidth: 1, displayColors: false };
   new Chart(document.getElementById('priceChart'), {
     data: {
@@ -237,7 +248,7 @@
           },
         } },
       },
-      scales: { x, y: { position: 'right', beginAtZero: false, suggestedMin: lo - pad, suggestedMax: hi + pad, ticks: { color: TICK, maxTicksLimit: 6, callback: (v) => fmt(v) }, grid: { color: GRID }, border: { display: false } } },
+      scales: { x, y: { position: 'right', min: axis.min, max: axis.max, ticks: { color: TICK, stepSize: axis.step, callback: (v) => tickFmt(v) }, grid: { color: GRID }, border: { display: false } } },
     },
   });
   new Chart(document.getElementById('volumeChart'), {
@@ -254,7 +265,7 @@
       plugins: { legend: { display: false }, tooltip: { ...tip, callbacks: { title: (items) => label(items[0].label), label: (ctx) => `${ctx.dataset.label} ${Math.round(ctx.parsed.y).toLocaleString('en-US')}` } } },
       scales: {
         x: { ...x, ticks: { display: false } },
-        y: { position: 'right', ticks: { color: TICK, maxTicksLimit: 3, callback: (v) => Intl.NumberFormat('en-US', { notation: 'compact' }).format(v) }, grid: { color: GRID }, border: { display: false } },
+        y: { position: 'right', min: 0, max: volAxis.max, ticks: { color: TICK, stepSize: volAxis.step, callback: (v) => Intl.NumberFormat('en-US', { notation: 'compact' }).format(v) }, grid: { color: GRID }, border: { display: false } },
       },
     },
   });
