@@ -436,7 +436,24 @@ last_errors: Dict[str, str] = {}   # symbol -> why the cookie-based data (market
 _cache: Dict[str, tuple] = {}
 
 
+try:   # connects like a real Chrome (TLS + HTTP/2): Yahoo rate-limits plain Python clients on cloud hosts such as Render
+    from curl_cffi import requests as _chrome
+except ImportError:    # pragma: no cover - the urllib path below still works from home connections
+    _chrome = None
+
+
+class HttpStatus(Exception):
+    def __init__(self, code: int, url: str):
+        super().__init__(f"HTTP {code} for {url.split('?')[0]}")
+        self.code = code
+
+
 def _get(url: str, opener=None, timeout: int = 12) -> dict:
+    if _chrome is not None and isinstance(opener, _chrome.Session):
+        r = opener.get(url, timeout=timeout)
+        if r.status_code >= 400:
+            raise HttpStatus(r.status_code, url)
+        return r.json()
     req = urllib.request.Request(url, headers=HEADERS)
     with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
@@ -453,14 +470,40 @@ def _with_retry(fn, attempts: int = 2, pause: float = 1.5):
     for i in range(attempts):
         try:
             return fn()
-        except urllib.error.HTTPError as e:
+        except (urllib.error.HTTPError, HttpStatus) as e:
             if e.code != 429 or i == attempts - 1:
                 raise
             time.sleep(pause)
 
 
+def _chrome_session():
+    """Cookie + crumb through curl_cffi's Chrome impersonation."""
+    session = _chrome.Session(impersonate="chrome")
+    try:
+        session.get("https://fc.yahoo.com", timeout=10)          # answers 404, but sets the cookie
+    except Exception as e:
+        raise StepError("cookie", e)
+
+    def crumb():
+        r = session.get(f"{BASE}/v1/test/getcrumb", timeout=10)
+        if r.status_code >= 400:
+            raise HttpStatus(r.status_code, f"{BASE}/v1/test/getcrumb")
+        return r.text.strip()
+    try:
+        value = _with_retry(crumb)
+    except Exception as e:
+        raise StepError("crumb", e)
+    if not value or "<" in value:
+        raise StepError("crumb", Exception("Yahoo returned no crumb"))
+    return session, value
+
+
 def _crumb_opener():
     if _session["opener"] is None or time.time() - _session["at"] > 3600:
+        if _chrome is not None:
+            session, value = _chrome_session()
+            _session.update(opener=session, crumb=value, at=time.time())
+            return session, value
         jar = http.cookiejar.CookieJar()
         opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
         try:

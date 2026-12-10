@@ -6,3 +6,4 @@ APScheduler>=3.11.0
 gunicorn>=26.0.0
 tzdata>=2024.1
 openpyxl>=3.1.0
+curl_cffi>=0.7
