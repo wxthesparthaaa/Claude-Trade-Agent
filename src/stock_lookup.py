@@ -195,7 +195,7 @@ def bot_confidence(closes: List[float], div_yield: Optional[float]) -> Optional[
         return None
     momentum = closes[-22] / closes[-127] - 1
     score = 0.6 * momentum + 0.3 * (div_yield or 0.0)
-    confidence = 100 / (1 + math.exp(-score / BOT_SCALE))
+    confidence = round(100 / (1 + math.exp(-score / BOT_SCALE)), 1)   # rounded like confidence.score_to_confidence, before the thresholds
     label, meaning = next((lab, why) for cut, lab, why in CONFIDENCE_LEVELS if confidence >= cut)
     return {"confidence": confidence, "momentum": momentum, "verdict": label, "meaning": meaning,
             "needle": gauge_point(5 - 4 * confidence / 100, 62)}

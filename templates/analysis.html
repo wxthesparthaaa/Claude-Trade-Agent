@@ -176,8 +176,8 @@
       {% if a.bot %}
       {% set b = a.bot %}
       <h2 class="tile-title">Bot confidence</h2>
-      <p class="muted">The trading bot's own score for this stock: {{ '%.0f'|format(b.confidence) }}% ({{ b.meaning }}).</p>
-      <svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Bot confidence {{ '%.0f'|format(b.confidence) }}%, {{ b.verdict }}">
+      <p class="muted">The trading bot's own score for this stock: {{ '%.1f'|format(b.confidence) }}% ({{ b.meaning }}).</p>
+      <svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Bot confidence {{ '%.1f'|format(b.confidence) }}%, {{ b.verdict }}">
         {% for d in gauge_arcs %}<path d="{{ d }}" class="gauge-arc gauge-{{ loop.index }}"/>{% endfor %}
         <line x1="100" y1="100" x2="{{ b.needle.x }}" y2="{{ b.needle.y }}" class="gauge-needle"/>
         <circle cx="100" cy="100" r="6" class="gauge-hub"/>

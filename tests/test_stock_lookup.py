@@ -213,7 +213,7 @@ def test_bot_confidence_uses_the_bots_formula_and_thresholds():
     rising = [100.0] * 60 + [100.0 + i for i in range(140)]          # momentum = closes[-22] / closes[-127] - 1
     b = sl.bot_confidence(rising, None)
     m = rising[-22] / rising[-127] - 1
-    assert abs(b["confidence"] - 100 / (1 + math.exp(-0.6 * m / 0.15))) < 1e-9
+    assert b["confidence"] == round(100 / (1 + math.exp(-0.6 * m / 0.15)), 1)
     assert b["verdict"] == "Strong buy" and b["needle"]["x"] > 100      # needle on the buy (right) side
     falling = [300.0 - i for i in range(200)]
     assert sl.bot_confidence(falling, None)["verdict"] in ("Sell", "Strong sell")
