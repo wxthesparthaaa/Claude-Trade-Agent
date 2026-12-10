@@ -2797,4 +2797,6 @@ def test_stock_analysis_falls_back_to_our_own_estimate_without_analysts(monkeypa
     page = app_module.app.test_client().get("/analysis?symbol=ABC.AX").get_data(as_text=True)
     assert "Our 12-month estimate" in page and "3 times in 4" in page and "forecastChart" in page
     assert "Analyst rating" not in page and "Top of range" in page
+    assert "Bot confidence" in page and "it buys at 70%+" in page
+    assert page.index("Reading it, step by step") < page.index("Our 12-month estimate")     # forecast sits at the bottom
 

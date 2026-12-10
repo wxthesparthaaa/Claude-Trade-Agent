@@ -69,77 +69,6 @@
   </dl>
 </section>
 
-{% if a.forecast_source %}
-{% set an = a.analyst or {} %}
-<section class="tile forecast" aria-label="12-month forecast">
-  <div class="forecast-grid {{ '' if an.rating else 'forecast-grid-single' }}">
-    <div class="forecast-main">
-      <h2 class="tile-title">{{ 'Price target · 12 months' if a.forecast_source == 'analysts' else 'Our 12-month estimate · from price history' }}</h2>
-      {% set t = a.targets.mean %}
-      <p class="quote-price"><span class="figure figure-xl">{{ px(t.price) }}</span>
-        <span class="muted">{{ a.currency }}</span>
-        <span class="figure figure-md {{ 'up' if t.pct >= 0 else 'down' }}">{{ spct(t.pct) }}</span></p>
-      {% if a.forecast_source == 'analysts' %}
-      <p class="muted">The {{ an.analysts }} analysts with a 1-year price target average {{ px(t.price) }}{% if a.targets.high and a.targets.low %},
-        ranging from {{ px(a.targets.low.price) }} to {{ px(a.targets.high.price) }}{% endif %}.</p>
-      {% else %}
-      <p class="muted">No analyst targets are available here, so this is our own estimate from {{ '%.0f'|format(a.own.years) }} years of this stock's prices:
-        the middle is its typical 12-month move, and the range ({{ px(a.targets.low.price) }} to {{ px(a.targets.high.price) }}) covers 90% of its past
-        12-month moves. Tested on 21 US, SG, HK and AU stocks, the real price a year later landed inside the range about 3 times in 4;
-        the middle was no better than assuming no change, so read the range, not the middle.</p>
-      {% endif %}
-      <div class="chart-box chart-forecast"><canvas id="forecastChart" role="img"
-        aria-label="Two years of {{ a.symbol }} prices, then the 12-month {{ 'analyst targets' if a.forecast_source == 'analysts' else 'estimated range' }}"></canvas></div>
-    </div>
-    {% if an.rating %}
-    {% set r = an.rating %}
-    <div class="forecast-rating">
-      <h2 class="tile-title">Analyst rating</h2>
-      <p class="muted">{{ r.total }} analysts rating it this month{% if a.data_source == 'Finnhub' %} (via Finnhub){% endif %}.</p>
-      <svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Consensus {{ r.verdict }}, score {{ '%.2f'|format(r.score) }} on a 1 (strong buy) to 5 (strong sell) scale">
-        {% for d in gauge_arcs %}<path d="{{ d }}" class="gauge-arc gauge-{{ loop.index }}"/>{% endfor %}
-        <line x1="100" y1="100" x2="{{ r.needle.x }}" y2="{{ r.needle.y }}" class="gauge-needle"/>
-        <circle cx="100" cy="100" r="6" class="gauge-hub"/>
-      </svg>
-      <p class="gauge-verdict {{ 'up' if r.score < 2.5 else ('down' if r.score >= 3.5 else '') }}">{{ r.verdict }}</p>
-      <ul class="rating-bars">
-        {% for label, count in r.counts %}
-        <li><span>{{ label }}</span>
-          <span class="rating-track"><span class="rating-fill rating-{{ loop.index }}" style="width: {{ '%.1f'|format(count / r.total * 100) }}%"></span></span>
-          <span class="rating-count">{{ count }}</span></li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endif %}
-  </div>
-
-  {% if a.reach %}
-  <h2 class="tile-title reach-title">When could it get there?</h2>
-  <p class="muted">{{ 'Analyst targets are 12-month calls.' if a.forecast_source == 'analysts' else 'The estimate is a 12-month range.' }} These two checks use this stock's own last {{ '%.0f'|format(a.forecast_years) }} years:
-    how often a move that size happened within 3, 6 and 12 months, and how long it would take at its average yearly pace.</p>
-  <div class="table-scroll">
-    <table class="reach">
-      <thead><tr><th>Target</th><th>Move</th><th>Within 3 mo</th><th>6 mo</th><th>12 mo</th><th>Typical time</th><th>At avg pace</th></tr></thead>
-      <tbody>
-        {% for t in a.reach %}
-        <tr>
-          <td><span class="reach-key reach-{{ t.key }}"></span>{{ t.label }} <span class="muted">{{ px(t.price) }}</span></td>
-          <td class="{{ 'up' if t.pct >= 0 else 'down' }}">{{ spct(t.pct) }}</td>
-          {% for x in t.history.rates %}<td>{{ '--' if x.rate is none else '%.0f'|format(x.rate * 100) ~ '%' }}</td>{% endfor %}
-          <td>{{ months(t.history.median_days / 21 if t.history.median_days else none) if t.history.hits else 'not in 2 yrs' }}</td>
-          <td>{{ months(t.pace.months) if t.pace and t.pace.months is not none else 'n/a' }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <ul class="reach-notes">
-    {% for t in a.reach %}<li><b>{{ t.label }}:</b> {{ t.reading }}</li>{% endfor %}
-  </ul>
-  <p class="muted fine-print">Past behaviour, not a prediction. "Typical time" is the median time to first reach the level, counting only the times it got there within 2 years.</p>
-  {% endif %}
-</section>
-{% endif %}
 
 <section class="tile" aria-label="Chart">
   <div class="tile-head">
@@ -218,6 +147,98 @@
   {% endif %}
   <p class="muted fine-print">EMAs follow price; they don't predict it. Prices from Yahoo Finance{% if a.data_source == 'Finnhub' %}; ratings, market cap, P/E and dividend from Finnhub{% endif %}. For education only, not financial advice.</p>
 </section>
+
+{% if a.forecast_source or a.bot %}
+{% set an = a.analyst or {} %}
+<section class="tile forecast" aria-label="12-month forecast">
+  <div class="forecast-grid {{ '' if (an.rating or a.bot) else 'forecast-grid-single' }}">
+    {% if a.forecast_source %}
+    <div class="forecast-main">
+      <h2 class="tile-title">{{ 'Price target · 12 months' if a.forecast_source == 'analysts' else 'Our 12-month estimate · from price history' }}</h2>
+      {% set t = a.targets.mean %}
+      <p class="quote-price"><span class="figure figure-xl">{{ px(t.price) }}</span>
+        <span class="muted">{{ a.currency }}</span>
+        <span class="figure figure-md {{ 'up' if t.pct >= 0 else 'down' }}">{{ spct(t.pct) }}</span></p>
+      {% if a.forecast_source == 'analysts' %}
+      <p class="muted">The {{ an.analysts }} analysts with a 1-year price target average {{ px(t.price) }}{% if a.targets.high and a.targets.low %},
+        ranging from {{ px(a.targets.low.price) }} to {{ px(a.targets.high.price) }}{% endif %}.</p>
+      {% else %}
+      <p class="muted">No analyst targets are available here, so this is our own estimate from {{ '%.0f'|format(a.own.years) }} years of this stock's prices:
+        the middle is its typical 12-month move, and the range ({{ px(a.targets.low.price) }} to {{ px(a.targets.high.price) }}) covers 90% of its past
+        12-month moves. Tested on 21 US, SG, HK and AU stocks, the real price a year later landed inside the range about 3 times in 4;
+        the middle was no better than assuming no change, so read the range, not the middle.</p>
+      {% endif %}
+      <div class="chart-box chart-forecast"><canvas id="forecastChart" role="img"
+        aria-label="Two years of {{ a.symbol }} prices, then the 12-month {{ 'analyst targets' if a.forecast_source == 'analysts' else 'estimated range' }}"></canvas></div>
+    </div>
+    {% endif %}
+    <div class="forecast-rating">
+      {% if a.bot %}
+      {% set b = a.bot %}
+      <h2 class="tile-title">Bot confidence</h2>
+      <p class="muted">The trading bot's own score for this stock: {{ '%.0f'|format(b.confidence) }}% ({{ b.meaning }}).</p>
+      <svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Bot confidence {{ '%.0f'|format(b.confidence) }}%, {{ b.verdict }}">
+        {% for d in gauge_arcs %}<path d="{{ d }}" class="gauge-arc gauge-{{ loop.index }}"/>{% endfor %}
+        <line x1="100" y1="100" x2="{{ b.needle.x }}" y2="{{ b.needle.y }}" class="gauge-needle"/>
+        <circle cx="100" cy="100" r="6" class="gauge-hub"/>
+      </svg>
+      <p class="gauge-verdict {{ 'up' if b.confidence >= 60 else ('down' if b.confidence < 40 else '') }}">{{ b.verdict }}</p>
+      <ul class="confidence-scale">
+        {% for cut, label, why in levels %}
+        <li class="{{ 'current' if label == b.verdict else '' }}"><span>{{ label }}</span><span class="muted">{{ {0: '70%+', 1: '60–70%', 2: '40–60%', 3: '30–40%', 4: 'under 30%'}[loop.index0] }}</span></li>
+        {% endfor %}
+      </ul>
+      <p class="muted fine-print">From 6-month momentum (skipping the last month){% if a.div_yield %} and dividend yield{% endif %}, the same formula as the
+        bot's buy gate (it buys at 70%+). A trend signal, not a price forecast.</p>
+      {% endif %}
+      {% if an.rating %}
+      {% set r = an.rating %}
+      <h2 class="tile-title analyst-title">Analyst rating</h2>
+      <p class="muted">{{ r.total }} analysts rating it this month{% if a.data_source == 'Finnhub' %} (via Finnhub){% endif %}.</p>
+      <svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Consensus {{ r.verdict }}, score {{ '%.2f'|format(r.score) }} on a 1 (strong buy) to 5 (strong sell) scale">
+        {% for d in gauge_arcs %}<path d="{{ d }}" class="gauge-arc gauge-{{ loop.index }}"/>{% endfor %}
+        <line x1="100" y1="100" x2="{{ r.needle.x }}" y2="{{ r.needle.y }}" class="gauge-needle"/>
+        <circle cx="100" cy="100" r="6" class="gauge-hub"/>
+      </svg>
+      <p class="gauge-verdict {{ 'up' if r.score < 2.5 else ('down' if r.score >= 3.5 else '') }}">{{ r.verdict }}</p>
+      <ul class="rating-bars">
+        {% for label, count in r.counts %}
+        <li><span>{{ label }}</span>
+          <span class="rating-track"><span class="rating-fill rating-{{ loop.index }}" style="width: {{ '%.1f'|format(count / r.total * 100) }}%"></span></span>
+          <span class="rating-count">{{ count }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if a.reach %}
+  <h2 class="tile-title reach-title">When could it get there?</h2>
+  <p class="muted">{{ 'Analyst targets are 12-month calls.' if a.forecast_source == 'analysts' else 'The estimate is a 12-month range.' }} These two checks use this stock's own last {{ '%.0f'|format(a.forecast_years) }} years:
+    how often a move that size happened within 3, 6 and 12 months, and how long it would take at its average yearly pace.</p>
+  <div class="table-scroll">
+    <table class="reach">
+      <thead><tr><th>Target</th><th>Move</th><th>Within 3 mo</th><th>6 mo</th><th>12 mo</th><th>Typical time</th><th>At avg pace</th></tr></thead>
+      <tbody>
+        {% for t in a.reach %}
+        <tr>
+          <td><span class="reach-key reach-{{ t.key }}"></span>{{ t.label }} <span class="muted">{{ px(t.price) }}</span></td>
+          <td class="{{ 'up' if t.pct >= 0 else 'down' }}">{{ spct(t.pct) }}</td>
+          {% for x in t.history.rates %}<td>{{ '--' if x.rate is none else '%.0f'|format(x.rate * 100) ~ '%' }}</td>{% endfor %}
+          <td>{{ months(t.history.median_days / 21 if t.history.median_days else none) if t.history.hits else 'not in 2 yrs' }}</td>
+          <td>{{ months(t.pace.months) if t.pace and t.pace.months is not none else 'n/a' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <ul class="reach-notes">
+    {% for t in a.reach %}<li><b>{{ t.label }}:</b> {{ t.reading }}</li>{% endfor %}
+  </ul>
+  <p class="muted fine-print">Past behaviour, not a prediction. "Typical time" is the median time to first reach the level, counting only the times it got there within 2 years.</p>
+  {% endif %}
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}
 

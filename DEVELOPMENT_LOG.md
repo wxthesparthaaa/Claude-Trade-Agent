@@ -543,3 +543,6 @@ portfolio's weekly review had nothing to learn from.
   /stock/price-target is tried and used if the key allows it, else our own range stays. Reads `FINNHUB_STOCK_ANALYSIS_KEY`, falling back
   to `FINNHUB_API_KEY` -- the dedicated one exists because FINNHUB_API_KEY also turns on the scan's news tilt (weight 0.1, never
   backtested) and pre-open headlines. Built against Finnhub's documented replies; untested against the live API (no key yet).
+- **Bot confidence on Stock analysis** (`stock_lookup.bot_confidence`): the growth bot's gate formula for any stock (0.6 x 126/21 momentum
+  + 0.3 x dividend yield, sigmoid / 0.15; sector and news tilts left out) mapped to strong buy 70%+ (would buy), buy 60-70 (watch list),
+  hold 40-60, sell 30-40, strong sell under 30. Shown on every stock (works on Render); the forecast/rating section moved below the charts.

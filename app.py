@@ -114,6 +114,7 @@ _SHORT_STRATEGY_KEY = "satellite_short"
 # dashboard) -- add one line here per notable change when it ships, and a
 # fuller Problem/Solution entry there.
 DEVELOPER_NOTES = [
+    ("2026-12-10", "Stock analysis: new Bot confidence gauge (strong sell to strong buy) for every stock, using the bot's own buy-gate formula (it buys at 70%+); the forecast and ratings section moved to the bottom of the page."),
     ("2026-12-10", "Stock analysis can use a free Finnhub key for US stocks (analyst rating gauge, market cap, P/E, EPS, dividend) where Yahoo is blocked. Put it in FINNHUB_STOCK_ANALYSIS_KEY on Render; FINNHUB_API_KEY would also switch on the bot's news tilt."),
     ("2026-12-10", "Yahoo blocks the live site from analyst forecasts, so Stock analysis now shows our own 12-month range from each stock's price history when analysts aren't available (tested: the real price a year later fell inside it about 3 times in 4). Its middle is not a prediction."),
     ("2026-12-10", "Stock analysis now shows the analysts' 12-month price targets (average, high, low) on a 2-year chart, the buy/hold/sell rating with a gauge, and 'When could it get there?': how often the stock made a move that size within 3/6/12 months before, the typical time it took, and the time at its 5-year average pace."),
@@ -1240,7 +1241,8 @@ def analysis():
                 in_portfolio = _TAB_LABELS.get(profile.name, profile.name)
     return render_template("analysis.html", a=a, matches=matches, error=error, query=query or (symbol if not a else ""),
                            market=market, in_portfolio=in_portfolio, big=stock_lookup.big_number,
-                           months=stock_lookup.months_label, gauge_arcs=stock_lookup.gauge_arcs())
+                           months=stock_lookup.months_label, gauge_arcs=stock_lookup.gauge_arcs(),
+                           levels=stock_lookup.CONFIDENCE_LEVELS)
 
 
 @app.route("/analysis/suggest")

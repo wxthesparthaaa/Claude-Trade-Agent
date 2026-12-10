@@ -178,6 +178,29 @@ def own_forecast(closes: List[float], price: float, max_years: int = 5) -> Optio
     return {"targets": targets, "years": (len(hist) - 1) / 252}
 
 
+# The growth bot's own gate (portfolio_profiles.GROWTH_PROFILE + stock_signal.composite_score defaults): score = 0.6 x momentum
+# (126 trading days, skipping the last 21) + 0.3 x trailing dividend yield, confidence = sigmoid(score / 0.15). It buys at 70%+
+# and watches at 60-70% (config/scan_settings.json). Sector and news tilts (+-0.1 each, universe names only) are left out here.
+BOT_SCALE, BOT_BUY, BOT_WATCH = 0.15, 70.0, 60.0
+CONFIDENCE_LEVELS = ((BOT_BUY, "Strong buy", "the bot would buy it"), (BOT_WATCH, "Buy", "on the bot's watch list"),
+                     (100 - BOT_WATCH, "Hold", "no strong signal either way"), (100 - BOT_BUY, "Sell", "momentum is fading"),
+                     (-1, "Strong sell", "momentum is clearly down"))
+
+
+def bot_confidence(closes: List[float], div_yield: Optional[float]) -> Optional[dict]:
+    """The bot's 0-100% confidence for this stock, mapped to strong sell .. strong buy with its own 70 / 60 thresholds
+    (mirrored at 40 / 30 below). None without 127 closes."""
+    import math
+    if len(closes) < 127 or closes[-127] <= 0:
+        return None
+    momentum = closes[-22] / closes[-127] - 1
+    score = 0.6 * momentum + 0.3 * (div_yield or 0.0)
+    confidence = 100 / (1 + math.exp(-score / BOT_SCALE))
+    label, meaning = next((lab, why) for cut, lab, why in CONFIDENCE_LEVELS if confidence >= cut)
+    return {"confidence": confidence, "momentum": momentum, "verdict": label, "meaning": meaning,
+            "needle": gauge_point(5 - 4 * confidence / 100, 62)}
+
+
 def time_to_target(closes: List[float], move: float) -> dict:
     """How often, and how fast, this stock has made a move of `move` (e.g. +0.74 or -0.20) before: for every day in its
     history, did the close later reach that day's close x (1 + move), and after how many trading days. Rates per
@@ -300,6 +323,7 @@ def build_analysis(chart: dict, quote: Optional[dict] = None, summary: Optional[
     a["forecast_chart"] = {"dates": [b["date"] for b in history], "closes": [round(b["close"], 4) for b in history]}
     a["forecast_years"] = len(closes) / 252
     a["analyst"] = analyst_view(summary, price)
+    a["bot"] = bot_confidence(closes, div_yield)
     a["own"] = own_forecast(closes, price)
     use_analysts = bool(a["analyst"] and a["analyst"]["targets"])
     a["forecast_source"] = "analysts" if use_analysts else ("own" if a["own"] else None)

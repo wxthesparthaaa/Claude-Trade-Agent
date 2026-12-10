@@ -203,3 +203,21 @@ def test_finnhub_is_only_asked_for_us_stocks_and_only_with_a_key(monkeypatch):
     monkeypatch.setenv("FINNHUB_STOCK_ANALYSIS_KEY", "k")
     assert sl._slow_data("D05.SI") == (None, None) and calls == []
     assert sl._slow_data("NVDA") == ({"trailingPE": 10.0}, None) and calls == ["NVDA"] and sl._sources["NVDA"] == "Finnhub"
+
+
+def test_bot_confidence_uses_the_bots_formula_and_thresholds():
+    import math
+    flat = [100.0] * 200
+    b = sl.bot_confidence(flat, None)
+    assert abs(b["confidence"] - 50) < 1e-9 and b["verdict"] == "Hold"
+    rising = [100.0] * 60 + [100.0 + i for i in range(140)]          # momentum = closes[-22] / closes[-127] - 1
+    b = sl.bot_confidence(rising, None)
+    m = rising[-22] / rising[-127] - 1
+    assert abs(b["confidence"] - 100 / (1 + math.exp(-0.6 * m / 0.15))) < 1e-9
+    assert b["verdict"] == "Strong buy" and b["needle"]["x"] > 100      # needle on the buy (right) side
+    falling = [300.0 - i for i in range(200)]
+    assert sl.bot_confidence(falling, None)["verdict"] in ("Sell", "Strong sell")
+    assert sl.bot_confidence([100.0] * 100, None) is None
+    # 60-70% is "Buy", the bot's watch band
+    for conf, label in ((75, "Strong buy"), (65, "Buy"), (50, "Hold"), (35, "Sell"), (20, "Strong sell")):
+        assert next(lab for cut, lab, _ in sl.CONFIDENCE_LEVELS if conf >= cut) == label
