@@ -42,6 +42,8 @@ def test_no_unexpected_routes_exist():
         "/approve/<approval_id>",
         "/universe/add",
         "/universe/remove",
+        "/analysis",
+        "/analysis/suggest",
     }
 
 
@@ -2732,3 +2734,44 @@ def test_reset_from_the_dashboard_saves_the_typed_amount_and_returns_to_the_tab(
         assert "Reset+failed" in response.headers["Location"], bad
         assert response.headers["Location"].startswith("/?"), bad
     assert load_scan_settings(path, default_capital=1.0).capital == 7500.0
+
+
+def test_stock_analysis_tab_search_suggest_and_a_result(monkeypatch):
+    import json, os, stock_lookup
+    with open(os.path.join(os.path.dirname(__file__), "fixtures", "yahoo_chart_ko.json")) as f:
+        ko = json.load(f)
+    payload = {"quotes": [{"symbol": "KO", "exchange": "NYQ", "shortname": "Coca-Cola", "quoteType": "EQUITY", "exchDisp": "NYSE"},
+                          {"symbol": "KOF", "exchange": "NYQ", "shortname": "Coca-Cola FEMSA", "quoteType": "EQUITY"}]}
+    monkeypatch.setattr(stock_lookup, "fetch_search", lambda q: payload)
+    monkeypatch.setattr(stock_lookup, "fetch_chart", lambda s: ko)
+    monkeypatch.setattr(stock_lookup, "fetch_quote", lambda s: None)
+    stock_lookup._cache.clear()
+    client = app_module.app.test_client()
+
+    home = client.get("/analysis").get_data(as_text=True)
+    assert "Stock analysis" in home and 'name="q"' in home and "Australia" in home
+
+    assert [m["symbol"] for m in client.get("/analysis/suggest?q=coca").get_json()] == ["KO", "KOF"]
+    assert client.get("/analysis/suggest?q=").get_json() == []
+
+    listing = client.get("/analysis?q=coca").get_data(as_text=True)
+    assert "2 matches" in listing and "KOF" in listing
+
+    page = client.get("/analysis?q=ko").get_data(as_text=True)          # exact ticker match goes straight to the read-out
+    for heading in ("Price &amp; % change", "Open · High · Low", "Candles", "EMA 20 / 50", "Volume", "Market cap",
+                    "P/E · EPS", "52-week range", "Dividend yield"):
+        assert heading in page, heading
+    assert "not financial advice" in page
+
+
+def test_stock_analysis_reports_a_failed_lookup(monkeypatch):
+    import stock_lookup
+
+    def boom(*a, **k):
+        raise RuntimeError("yahoo down")
+    monkeypatch.setattr(stock_lookup, "fetch_search", boom)
+    monkeypatch.setattr(stock_lookup, "fetch_chart", boom)
+    stock_lookup._cache.clear()
+    page = app_module.app.test_client().get("/analysis?symbol=ZZZZ").get_data(as_text=True)
+    assert "Couldn&#39;t load ZZZZ" in page or "Couldn't load ZZZZ" in page
+

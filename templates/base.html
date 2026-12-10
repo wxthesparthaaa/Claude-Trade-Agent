@@ -23,6 +23,7 @@
       <a href="{{ url_for('dashboard') }}" class="{{ 'active' if on_dashboard and current_portfolio is none else '' }}"><span>Main</span></a>
       <a href="{{ url_for('dashboard', portfolio='growth') }}" class="{{ 'active' if on_dashboard and current_portfolio == 'growth' else '' }}"><span>Stock</span></a>
       <a href="{{ url_for('dashboard', portfolio='dividend') }}" class="{{ 'active' if on_dashboard and current_portfolio == 'dividend' else '' }}"><span>Dividend</span></a>
+      <a href="{{ url_for('analysis') }}" class="{{ 'active' if request.endpoint == 'analysis' else '' }}"><span>Stock analysis</span></a>
     </nav>
   </header>
   <main>

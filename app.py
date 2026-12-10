@@ -38,7 +38,7 @@ from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 
-from flask import Flask, render_template, redirect, url_for, request
+from flask import Flask, render_template, redirect, url_for, request, jsonify
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -83,6 +83,7 @@ from finnhub_adapter import fetch_news_for_universe, fetch_company_news
 from preopen_check import run_preopen_check
 from sec_edgar_adapter import parse_ticker_cik_map, fetch_ticker_cik_map
 from news_analysis import build_daily_news_summary
+import stock_lookup
 from dashboard_metrics import (
     weekly_gains, combine_weekly, trade_record, combine_records, unbacked_positions,
 )
@@ -113,6 +114,7 @@ _SHORT_STRATEGY_KEY = "satellite_short"
 # dashboard) -- add one line here per notable change when it ships, and a
 # fuller Problem/Solution entry there.
 DEVELOPER_NOTES = [
+    ("2026-12-10", "New Stock analysis tab: search US, Singapore, Hong Kong and Australian stocks and read any of them the beginner way (price, open/high/low, candles, EMA 20/50, volume, market cap, P/E, 52-week range, dividend). Display only; the bot's trading rules are unchanged."),
     ("2026-12-05", "Records corrected from Tiger's real fills: Dividend capital was understated by about $8k (unfilled XOM buys) and had falsely tripped its drawdown halt; Stock was overstated by about $240 (commissions never counted). XOM removed from the Dividend list."),
     ("2026-12-05", "Fixed: orders are booked only from Tiger's confirmed fills, at the real price and commission. Before, every trade was booked at the pre-trade estimate with no commission, and two XOM buys that expired unfilled were booked as owned. Anything that does not fill is now reported on Telegram."),
     ("2026-12-05", "New look: three tabs (Main, Stock, Dividend) showing capital, weekly gain, win rate, capital reset and these notes, in a red, black and yellow racing theme. Positions, manual close and settings moved to the Detail view link at the bottom."),
@@ -1191,6 +1193,65 @@ def dashboard():
         developer_notes=DEVELOPER_NOTES,
         development_log_url=github_file_url(DEVELOPMENT_LOG_PATH),
     )
+
+
+@app.route("/analysis")
+def analysis():
+    """Stock analysis tab: a search box for US / SG / HK / AU listings and a beginner cheat-sheet read-out of one stock.
+    Display only, from Yahoo Finance (stock_lookup.py); it never touches the bot or the broker."""
+    query = (request.args.get("q") or "").strip()[:60]
+    market = request.args.get("market") or ""
+    market = market if market in stock_lookup.MARKETS else ""
+    symbol = (request.args.get("symbol") or "").strip()[:20]
+    a, matches, error = None, [], None
+
+    if not symbol and query:
+        guess = stock_lookup.normalize_symbol(query, market or None)
+        try:
+            matches = stock_lookup.parse_search(stock_lookup.fetch_search(query), market or None)
+        except Exception as e:
+            print(f"Stock search failed for {query!r}: {type(e).__name__}: {e}")
+        exact = [m for m in matches if guess and m["symbol"].upper() == guess]
+        if exact or (guess and not matches):
+            symbol = exact[0]["symbol"] if exact else guess
+        elif len(matches) == 1:
+            symbol = matches[0]["symbol"]
+        elif not matches:
+            error = f"No US, Singapore, Hong Kong or Australian listing found for “{query}”."
+    if symbol:
+        try:
+            a = stock_lookup.analyse(stock_lookup.normalize_symbol(symbol) or symbol)
+            matches = []
+        except Exception as e:
+            print(f"Stock analysis failed for {symbol!r}: {type(e).__name__}: {e}")
+            a, error = None, (f"Couldn't load {symbol}. Check the ticker, or Yahoo Finance may be unavailable right now."
+                              if not matches else None)
+
+    in_portfolio = None
+    if a:
+        tiger_symbol = a["symbol"]
+        if a["market"] == "HK":
+            tiger_symbol = tiger_symbol.split(".")[0].zfill(5)
+        for profile in ALL_PROFILES:
+            if any(e.symbol == tiger_symbol for e in effective_universe(profile)):
+                in_portfolio = _TAB_LABELS.get(profile.name, profile.name)
+    return render_template("analysis.html", a=a, matches=matches, error=error, query=query or (symbol if not a else ""),
+                           market=market, in_portfolio=in_portfolio, big=stock_lookup.big_number)
+
+
+@app.route("/analysis/suggest")
+def analysis_suggest():
+    """Search-as-you-type for the Stock analysis box: JSON list of up to 8 listings in the four markets."""
+    query = (request.args.get("q") or "").strip()[:60]
+    market = request.args.get("market") or None
+    if not query:
+        return jsonify([])
+    try:
+        return jsonify(stock_lookup.parse_search(stock_lookup.fetch_search(query),
+                                                 market if market in stock_lookup.MARKETS else None))
+    except Exception as e:
+        print(f"Stock suggest failed for {query!r}: {type(e).__name__}: {e}")
+        return jsonify([])
 
 
 @app.route("/scan", methods=["POST"])

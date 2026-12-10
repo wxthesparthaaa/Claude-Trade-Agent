@@ -238,9 +238,9 @@ class Params:
     sat_max_vol: Optional[float] = None  # no NEW satellite entry when its 63d annualised vol > this
     sat_rs: Optional[float] = None     # no NEW satellite entry unless its 126/21 momentum beats QQQ's by this much
     # --- added 2026-11-24 (the "scan / trend / relative strength" checklist; off by default, LIVE unchanged) ---
-    ma_stack: Optional[str] = None     # NEW satellite entry needs 'full': close>EMA9>EMA21>SMA50>SMA200 | 'half': close>EMA21>SMA50>SMA200 | '200': close>SMA200
+    ma_stack: Optional[str] = None     # NEW satellite entry needs 'full': close>EMA9>EMA21>SMA50>SMA200 | 'half': close>EMA21>SMA50>SMA200 | '200': close>SMA200 | 'e2050': close>EMA20>EMA50
     adr_min: Optional[float] = None    # NEW satellite entry needs the 20d average daily range (high/low-1) >= this
-    stack_exit: Optional[str] = None   # held satellite exits ('stop_stack') when its prior close < SMA200 ('200') or EMA21<SMA50 ('2150'); cooldown applies
+    stack_exit: Optional[str] = None   # held satellite exits ('stop_stack') when its prior close < SMA200 ('200'), EMA21<SMA50 ('2150') or EMA20<EMA50 ('e2050'); cooldown applies
     csw_band: float = 0.0              # core_switch hysteresis: risk-on above SMA*(1+b), risk-off below SMA*(1-b), else keep the last state
     # --- added 2026-11-28 (all off by default; LIVE unchanged) ---
     sat_exclude: tuple = ()            # symbols that can never be satellite targets (a held one is sold as not_target)
@@ -369,8 +369,9 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
         Cd = pd.DataFrame(C)
         e9, e21 = Cd.ewm(span=9, adjust=False).mean().values, Cd.ewm(span=21, adjust=False).mean().values
         m50, m200 = Cd.rolling(50).mean().values, Cd.rolling(200).mean().values
+        e20, e50 = Cd.ewm(span=20, adjust=False).mean().values, Cd.ewm(span=50, adjust=False).mean().values
         STACK = {'full': (C > e9) & (e9 > e21) & (e21 > m50) & (m50 > m200), 'half': (C > e21) & (e21 > m50) & (m50 > m200),
-                 '200': C > m200}.get(p.ma_stack)
+                 '200': C > m200, 'e2050': (C > e20) & (e20 > e50)}.get(p.ma_stack)
     if p.adr_min is not None:
         ADR = pd.DataFrame(H / L - 1).rolling(20).mean().values
     csw_sma = None
@@ -514,7 +515,8 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     exits[i] = 'stop_sma'
                     continue
                 if p.stack_exit and sleeve[i] == 'satellite' and not np.isnan(m200[t - 1, i]) and (
-                        C[t - 1, i] < m200[t - 1, i] if p.stack_exit == '200' else e21[t - 1, i] < m50[t - 1, i]):
+                        C[t - 1, i] < m200[t - 1, i] if p.stack_exit == '200' else
+                        (e20[t - 1, i] < e50[t - 1, i] if p.stack_exit == 'e2050' else e21[t - 1, i] < m50[t - 1, i])):
                     exits[i] = 'stop_stack'
                     continue
                 if p.crash_exit:

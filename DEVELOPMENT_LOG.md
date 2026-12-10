@@ -519,3 +519,11 @@ portfolio's weekly review had nothing to learn from.
   25% halt active). Win rates: growth 43% -> 41%, dividend 80% -> 40%. Dividend payments are still not in the ledger.
 - **XOM removed** from the dividend universe and shortlist.
 
+## 2026-12-10
+
+- **Stock analysis tab** (user request): a search-engine style page (search-as-you-type, market filter for US / Singapore / Hong Kong /
+  Australia) that reads one stock in the "how to read a stock" order: price and % change, open/high/low, candles, EMA 20/50, volume vs
+  its 3-month average, market cap, P/E and EPS, 52-week range, dividend yield, each with a one-line plain-English reading. Data from
+  Yahoo Finance's public endpoints (`src/stock_lookup.py`; the quote endpoint needs a cookie + crumb, and if it fails the page still
+  shows everything the daily bars give). Display only: nothing feeds the bot. Untested on Render: Yahoo sometimes blocks cloud IPs.
+- **Research:** EMA 20/50 entry/exit rules backtested against the live config and rejected (see research/stock_hypotheses.md 2026-12-10).

@@ -1108,3 +1108,12 @@ that cut drawdown (a1 tq_accel static MDD 41.6 vs 57.6, b2 46.1) cost the A+ tra
 universe only (IS 2020-03..2023-03). Needs the user's call (it would sell USO, ~50% of growth, at the next scan) or a shadow log. 2) m2 no
 USO/UNG (11/28) — same WF failure, weaker windows (2/4 full) and jackknife (16/20). 3) a3 frog-in-the-pan gate — 3/4 windows, static ok,
 lower MDD on both universes, but jackknife 4/20 and nudges fail: needs a broader universe to judge, not shippable.
+
+### 2026-12-10 (user-requested) — "How to read a stock" cheat sheet (price, candles, EMA 20/50, volume, market cap, P/E, 52-week, yield)
+
+The bot already trades on daily OHLC bars (fills at the open) with a smoother trend measure (trend quality); the post's other rules were
+mostly tested before: volume ratio ✗, 52-week high ✗✗, moving-average stacks ✗. New here: EMA 20/50 (`exp_1210.py` -> `data/exp_1210.txt`,
+harness `ma_stack='e2050'` / `stack_exit='e2050'`, current big-bet LIVE, $5k from 2020). Entry gate close>EMA20>EMA50: static +542% vs +658%,
+full +5,346% vs +12,969%. Exit on EMA20<EMA50: static +742% (orders 783 vs 175), full +5,266%. Both: +407% / +3,164%. Helps one universe or
+neither, hurts the full one in every start: not adopted. P/E / fundamentals stay untestable without point-in-time data (backlog #14). The
+method is applied as a display instead: the new Stock analysis tab reads any US/SG/HK/AU stock in the post's nine steps.

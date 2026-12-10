@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}{{ (a.symbol ~ ' · ') if a else '' }}Stock analysis · Trading Agent{% endblock %}
+
+{% macro search_form(compact) %}
+<form class="search {{ 'search-compact' if compact else '' }}" method="get" action="{{ url_for('analysis') }}" role="search" autocomplete="off">
+  <div class="search-box">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search a stock or ticker: NVDA, DBS, 0700, BHP"
+           aria-label="Search stocks" aria-autocomplete="list" aria-controls="suggest" autofocus>
+    <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+  </div>
+  <div class="market-chips" role="radiogroup" aria-label="Market">
+    {% for code, label in [('', 'All markets'), ('US', 'US'), ('SG', 'Singapore'), ('HK', 'Hong Kong'), ('AU', 'Australia')] %}
+    <label class="market-chip"><input type="radio" name="market" value="{{ code }}" {{ 'checked' if market == code else '' }}><span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+  {% if not compact %}<button class="btn btn-primary search-go" type="submit">Analyse</button>{% endif %}
+</form>
+{% endmacro %}
+
+{% macro px(v) %}{{ '--' if v is none else '{:,.2f}'.format(v) }}{% endmacro %}
+{% macro spct(v) %}{{ '--' if v is none else ('+' if v >= 0 else '−') ~ '%.2f'|format((v|abs) * 100) ~ '%' }}{% endmacro %}
+
+{% block content %}
+{% if not a and not matches and not error %}
+<section class="search-home">
+  <h1 class="search-logo"><span class="brand-mark" aria-hidden="true"></span>Stock analysis</h1>
+  {{ search_form(False) }}
+  <p class="muted search-hint">US, Singapore, Hong Kong and Australian listings. Each result reads the stock the beginner way:
+    price, the day's range, candles, EMA 20 / 50, volume, market cap, P/E, 52-week range and dividend.</p>
+</section>
+{% else %}
+{{ search_form(True) }}
+{% endif %}
+
+{% if error %}
+<div class="banner banner-alert" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if matches %}
+<section class="results" aria-label="Search results">
+  <p class="muted">{{ matches|length }} match{{ 'es' if matches|length != 1 else '' }} for “{{ query }}”</p>
+  {% for m in matches %}
+  <a class="result" href="{{ url_for('analysis', symbol=m.symbol) }}">
+    <span class="result-symbol">{{ m.symbol }}</span>
+    <span class="result-name">{{ m.name }}</span>
+    <span class="result-meta">{{ m.exchange }} · {{ m.type|lower }}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if a %}
+{% set up = (a.change or 0) >= 0 %}
+<section class="tile quote-head" aria-label="Price">
+  <div class="quote-title">
+    <h1>{{ a.symbol }}</h1>
+    <p class="muted">{{ a.name }} · {{ a.exchange }} · {{ a.currency }}</p>
+    {% if in_portfolio %}<span class="chip chip-on">In your {{ in_portfolio }} list</span>{% endif %}
+  </div>
+  <p class="quote-price"><span class="figure figure-xl">{{ px(a.price) }}</span>
+    <span class="figure figure-md {{ 'up' if up else 'down' }}">{{ ('+' if up else '−') ~ px(a.change|abs if a.change is not none else none) }} ({{ spct(a.change_pct) }})</span></p>
+  <p class="muted">Close of {{ a.as_of }} or latest trade · may be delayed</p>
+  <dl class="ohlc">
+    <div><dt>Open</dt><dd>{{ px(a.open) }}</dd></div>
+    <div><dt>High</dt><dd>{{ px(a.high) }}</dd></div>
+    <div><dt>Low</dt><dd>{{ px(a.low) }}</dd></div>
+    <div><dt>Prev close</dt><dd>{{ px(a.prev_close) }}</dd></div>
+  </dl>
+</section>
+
+<section class="tile" aria-label="Chart">
+  <div class="tile-head">
+    <h2 class="tile-title">Candles · EMA 20 / 50 · 6 months</h2>
+    <ul class="legend" aria-hidden="true">
+      <li><span class="key key-up"></span>Closed higher</li>
+      <li><span class="key key-down"></span>Closed lower</li>
+      <li><span class="key key-e20"></span>EMA 20 {{ px(a.ema20) }}</li>
+      <li><span class="key key-e50"></span>EMA 50 {{ px(a.ema50) }}</li>
+    </ul>
+  </div>
+  <div class="chart-box chart-price"><canvas id="priceChart" role="img" aria-label="Daily candles with EMA 20 and EMA 50 for {{ a.symbol }}"></canvas></div>
+  <h3 class="tile-subtitle">Volume <span class="muted">· dashed line = 3-month average</span></h3>
+  <div class="chart-box chart-volume"><canvas id="volumeChart" role="img" aria-label="Daily volume for {{ a.symbol }}"></canvas></div>
+</section>
+
+<section class="tile" aria-label="Reading the stock">
+  <h2 class="tile-title">Reading it, step by step</h2>
+  <ol class="sheet">
+    <li>
+      <h3>Price &amp; % change</h3>
+      <p class="sheet-figure {{ 'up' if up else 'down' }}">{{ spct(a.change_pct) }}</p>
+      <p>{{ a.readings.price or 'No previous close available.' }}</p>
+    </li>
+    <li>
+      <h3>Open · High · Low</h3>
+      <div class="range-bar" role="img" aria-label="Today's range {{ px(a.low) }} to {{ px(a.high) }}, now {{ px(a.price) }}">
+        <span class="range-dot range-open" style="left: {{ '%.1f'|format(a.day_pos_open * 100) }}%" title="Open"></span>
+        <span class="range-dot range-now" style="left: {{ '%.1f'|format(a.day_pos_now * 100) }}%" title="Now"></span>
+      </div>
+      <p class="range-ends"><span>Low {{ px(a.low) }}</span><span class="range-key">○ open · ● now</span><span>High {{ px(a.high) }}</span></p>
+      <p>{{ a.readings.range or '' }}</p>
+    </li>
+    <li>
+      <h3>Candles</h3>
+      <p class="sheet-figure {{ 'up' if a.candle.colour == 'green' else 'down' }}">{{ 'Closed higher' if a.candle.colour == 'green' else 'Closed lower' }}</p>
+      <p>{{ a.readings.candles }}</p>
+    </li>
+    <li>
+      <h3>EMA 20 / 50</h3>
+      <p class="sheet-figure {{ 'up' if a.trend == 'up' else ('down' if a.trend == 'down' else '') }}">{{ {'up': 'Uptrend', 'down': 'Downtrend', 'mixed': 'No clear trend', 'unknown': '--'}[a.trend] }}</p>
+      <p>{{ a.readings.ema }}</p>
+    </li>
+    <li>
+      <h3>Volume</h3>
+      <p class="sheet-figure">{{ '%.1f'|format(a.volume_ratio) ~ '× avg' if a.volume_ratio else '--' }}</p>
+      <p>{{ a.readings.volume or '' }}</p>
+    </li>
+    <li>
+      <h3>Market cap</h3>
+      <p class="sheet-figure">{{ big(a.market_cap) }}</p>
+      <p>{{ a.readings.market_cap or 'Not available for this listing.' }}</p>
+    </li>
+    <li>
+      <h3>P/E · EPS</h3>
+      <p class="sheet-figure">{{ '%.1f'|format(a.pe) if a.pe else '--' }} <span class="muted">· EPS {{ px(a.eps) }}</span></p>
+      <p>{{ a.readings.pe or 'Not available for this listing.' }}</p>
+    </li>
+    <li>
+      <h3>52-week range</h3>
+      <div class="range-bar range-52" role="img" aria-label="52-week range {{ px(a.low_52w) }} to {{ px(a.high_52w) }}">
+        {% if a.range_52w_pos is not none %}<span class="range-dot range-now" style="left: {{ '%.1f'|format(a.range_52w_pos * 100) }}%"></span>{% endif %}
+      </div>
+      <p class="range-ends"><span>{{ px(a.low_52w) }}</span><span>{{ px(a.high_52w) }}</span></p>
+      <p>{{ a.readings.range_52w or '' }}</p>
+    </li>
+    <li>
+      <h3>Dividend yield</h3>
+      <p class="sheet-figure">{{ '%.2f'|format(a.div_yield * 100) ~ '%' if a.div_yield else ('0%' if a.has_fundamentals else '--') }}</p>
+      <p>{{ a.readings.dividend or 'Not available right now.' }}</p>
+    </li>
+  </ol>
+  {% if not a.has_fundamentals %}
+  <p class="muted">Market cap, P/E and dividend data didn't load this time. Price, candles, EMAs and volume are complete.</p>
+  {% endif %}
+  <p class="muted fine-print">EMAs follow price; they don't predict it. Data from Yahoo Finance. For education only, not financial advice.</p>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const input = document.getElementById('q');
+  const list = document.getElementById('suggest');
+  if (!input) return;
+  let timer, active = -1, items = [];
+  const market = () => (document.querySelector('input[name="market"]:checked') || {}).value || '';
+  const render = () => {
+    list.innerHTML = '';
+    items.forEach((m, i) => {
+      const li = document.createElement('li');
+      li.role = 'option'; li.id = `opt-${i}`; li.className = i === active ? 'active' : '';
+      li.innerHTML = `<b></b><span></span><em></em>`;
+      li.querySelector('b').textContent = m.symbol;
+      li.querySelector('span').textContent = m.name;
+      li.querySelector('em').textContent = m.exchange;
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); go(m.symbol); });
+      list.appendChild(li);
+    });
+    list.hidden = items.length === 0;
+    input.setAttribute('aria-activedescendant', active >= 0 ? `opt-${active}` : '');
+  };
+  const go = (symbol) => { window.location = `{{ url_for('analysis') }}?symbol=${encodeURIComponent(symbol)}`; };
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 1) { items = []; render(); return; }
+    timer = setTimeout(async () => {
+      try {
+        const r = await fetch(`{{ url_for('analysis_suggest') }}?q=${encodeURIComponent(q)}&market=${market()}`);
+        items = r.ok ? await r.json() : [];
+      } catch (e) { items = []; }
+      active = -1; render();
+    }, 200);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (list.hidden) return;
+    if (e.key === 'ArrowDown') { active = Math.min(active + 1, items.length - 1); render(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { active = Math.max(active - 1, -1); render(); e.preventDefault(); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); go(items[active].symbol); }
+    else if (e.key === 'Escape') { items = []; render(); }
+  });
+  input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 100));
+  document.querySelectorAll('input[name="market"]').forEach((r) => r.addEventListener('change', () => input.dispatchEvent(new Event('input'))));
+})();
+</script>
+{% if a %}
+<script>
+(() => {
+  if (!window.Chart) return;
+  const c = {{ a.chart|tojson }};
+  const UP = '#FFD200', DOWN = '#E8002D', GRID = '#26262D', TICK = '#A2A2AD';
+  Chart.defaults.font.family = "'Titillium Web', sans-serif";
+  const fmt = (v) => v == null ? '--' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const colour = c.ohlc.map(([o, , , cl]) => (cl >= o ? UP : DOWN));
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const label = (iso) => `${Number(iso.slice(8, 10))} ${months[Number(iso.slice(5, 7)) - 1]}`;
+  const x = { ticks: { color: TICK, maxRotation: 0, autoSkip: true, maxTicksLimit: 7, callback: (v, i) => label(c.dates[i]) }, grid: { display: false }, border: { display: false } };
+  const lows = c.ohlc.map((b) => b[2]).concat(c.ema50.filter((v) => v != null));
+  const highs = c.ohlc.map((b) => b[1]).concat(c.ema50.filter((v) => v != null));
+  const lo = Math.min(...lows), hi = Math.max(...highs), pad = (hi - lo) * 0.06 || hi * 0.02;
+  const tip = { backgroundColor: '#000', borderColor: '#3A3A42', borderWidth: 1, displayColors: false };
+  new Chart(document.getElementById('priceChart'), {
+    data: {
+      labels: c.dates,
+      datasets: [
+        { type: 'bar', label: 'Range', data: c.ohlc.map(([, h, l]) => [l, h]), backgroundColor: colour, barThickness: 1, grouped: false, order: 3 },
+        { type: 'bar', label: 'Body', data: c.ohlc.map(([o, , , cl]) => (Math.abs(cl - o) < 1e-9 ? [o - 1e-6, cl + 1e-6] : [o, cl])),
+          backgroundColor: colour, grouped: false, maxBarThickness: 7, minBarLength: 1, order: 2 },
+        { type: 'line', label: 'EMA 20', data: c.ema20, borderColor: '#F5F5F7', borderWidth: 2, pointRadius: 0, tension: 0.2, order: 1 },
+        { type: 'line', label: 'EMA 50', data: c.ema50, borderColor: '#9A9AA5', borderWidth: 2, borderDash: [5, 4], pointRadius: 0, tension: 0.2, order: 0 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...tip, callbacks: {
+          title: (items) => label(items[0].label),
+          label: (ctx) => {
+            const [o, h, l, cl] = c.ohlc[ctx.dataIndex];
+            if (ctx.datasetIndex === 0) return [`Open ${fmt(o)}  High ${fmt(h)}`, `Low ${fmt(l)}  Close ${fmt(cl)}`];
+            if (ctx.datasetIndex === 1) return null;
+            return `${ctx.dataset.label} ${fmt(ctx.parsed.y)}`;
+          },
+        } },
+      },
+      scales: { x, y: { position: 'right', beginAtZero: false, suggestedMin: lo - pad, suggestedMax: hi + pad, ticks: { color: TICK, maxTicksLimit: 6, callback: (v) => fmt(v) }, grid: { color: GRID }, border: { display: false } } },
+    },
+  });
+  new Chart(document.getElementById('volumeChart'), {
+    data: {
+      labels: c.dates,
+      datasets: [
+        { type: 'bar', label: 'Volume', data: c.volume, backgroundColor: colour.map((v) => v + 'B3'), maxBarThickness: 7, order: 1 },
+        { type: 'line', label: '3-month average', data: c.dates.map(() => c.avg_volume), borderColor: '#F5F5F7', borderWidth: 1, borderDash: [4, 4], pointRadius: 0, order: 0 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { ...tip, callbacks: { title: (items) => label(items[0].label), label: (ctx) => `${ctx.dataset.label} ${Math.round(ctx.parsed.y).toLocaleString('en-US')}` } } },
+      scales: {
+        x: { ...x, ticks: { display: false } },
+        y: { position: 'right', ticks: { color: TICK, maxTicksLimit: 3, callback: (v) => Intl.NumberFormat('en-US', { notation: 'compact' }).format(v) }, grid: { color: GRID }, border: { display: false } },
+      },
+    },
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
