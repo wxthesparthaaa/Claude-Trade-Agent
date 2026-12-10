@@ -241,6 +241,7 @@ class Params:
     ma_stack: Optional[str] = None     # NEW satellite entry needs 'full': close>EMA9>EMA21>SMA50>SMA200 | 'half': close>EMA21>SMA50>SMA200 | '200': close>SMA200 | 'e2050': close>EMA20>EMA50
     adr_min: Optional[float] = None    # NEW satellite entry needs the 20d average daily range (high/low-1) >= this
     stack_exit: Optional[str] = None   # held satellite exits ('stop_stack') when its prior close < SMA200 ('200'), EMA21<SMA50 ('2150') or EMA20<EMA50 ('e2050'); cooldown applies
+    pullback_max: Optional[float] = None  # 2026-12-10: NEW satellite entry only while the prior close is at most this far above its EMA21 (buy the dip to the 21)
     csw_band: float = 0.0              # core_switch hysteresis: risk-on above SMA*(1+b), risk-off below SMA*(1-b), else keep the last state
     # --- added 2026-11-28 (all off by default; LIVE unchanged) ---
     sat_exclude: tuple = ()            # symbols that can never be satellite targets (a held one is sold as not_target)
@@ -365,7 +366,7 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
         STILT = np.where(np.abs(STILT) >= p.tilt_tail - 1e-9, STILT, 0.0)
     if p.min_dvol is not None:
         DV = pd.DataFrame(_volumes(syms, idx) * C).rolling(20).mean().values
-    if p.ma_stack or p.stack_exit:
+    if p.ma_stack or p.stack_exit or p.pullback_max is not None:
         Cd = pd.DataFrame(C)
         e9, e21 = Cd.ewm(span=9, adjust=False).mean().values, Cd.ewm(span=21, adjust=False).mean().values
         m50, m200 = Cd.rolling(50).mean().values, Cd.rolling(200).mean().values
@@ -516,7 +517,9 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     continue
                 if p.stack_exit and sleeve[i] == 'satellite' and not np.isnan(m200[t - 1, i]) and (
                         C[t - 1, i] < m200[t - 1, i] if p.stack_exit == '200' else
-                        (e20[t - 1, i] < e50[t - 1, i] if p.stack_exit == 'e2050' else e21[t - 1, i] < m50[t - 1, i])):
+                        (e20[t - 1, i] < e50[t - 1, i] if p.stack_exit == 'e2050' else
+                         (C[t - 1, i] < e21[t - 1, i] if p.stack_exit == 'e21' else
+                          (C[t - 1, i] < e9[t - 1, i] if p.stack_exit == 'e9' else e21[t - 1, i] < m50[t - 1, i])))):
                     exits[i] = 'stop_stack'
                     continue
                 if p.crash_exit:
@@ -692,6 +695,9 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     eligible |= (sleeve == 'core') & is_w & valid_now
             if p.ma_stack:
                 eligible &= held | (sleeve != 'satellite') | np.nan_to_num(STACK[t - 1], nan=False).astype(bool)
+            if p.pullback_max is not None:
+                ext = C[t - 1] / e21[t - 1] - 1
+                eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(ext, nan=9.0) <= p.pullback_max)
             if p.adr_min is not None:
                 eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(ADR[t - 1], nan=0.0) >= p.adr_min)
             if p.sat_max_vol is not None:

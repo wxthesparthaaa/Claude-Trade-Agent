@@ -1127,3 +1127,13 @@ median abs error 15.8% vs 15.8% for "no change" (3-year lookback: 16.6% vs 16.2%
 12-month outcomes inside): 10th-90th pct of past 12-month moves 68% (5y) / 56% (3y), too narrow; 5th-95th pct 75%; volatility band
 (+-1.28 sigma, no drift) 74%. Shipped the 5th-95th band as "Our 12-month estimate" on the Stock analysis tab, shown only when analyst
 targets are unavailable, labelled as a 3-in-4 range whose middle is no better than no change.
+
+### 2026-12-10 (user-requested) — reel: "focus on clean charts that surf the 9 / 21-day moving averages"
+
+The idea: trade only stocks whose price rides its 9- and 21-day averages (short when a bounce fails at them, buy when a dip holds),
+skip choppy ones. "Clean trend" is what live growth already ranks by (trend quality = 126d slope x R^2), so the testable new parts were
+MA timing. `exp_1210b.py` (harness `pullback_max`, `stack_exit='e21'/'e9'`, big-bet LIVE, $5k, to 2026-11-20): selling on a close below
+EMA21 / EMA9 -> orders x12-15, full +2,049% / +1,382% vs +12,969%, negative from some starts ✗✗. Buying only when the close is within
+2% / 5% / 10% of EMA21: static +1,056% / +694% / +722% vs +658%, full +14,680% / +16,935% / +13,772% vs +12,969% (promising). Ship bar
+(`exp_1210c.py`, centre 2%, grid 1-3%): windows 1/4 (W1-W3 -40 / -41 / -56 pts, W4 +591), jackknife 10/20 FAIL; static 1,202% vs 755%,
+nudges and walk-forward ok. The gain is all in 2024-26: not shipped. Shorting clean downtrends is not modelled by the harness.

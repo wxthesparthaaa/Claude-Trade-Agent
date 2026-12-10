@@ -1,0 +1,20 @@
+
+=== static universe, to 2026-11-20 ===
+config                             |      $5k   MDD orders |          $4k/$5k/$6k |           starts 2020/21/22/23 |    min
+LIVE                               |     658%  57.6    175 |    608    658    646 |     658     138      58     124 |     58
+buy only on a dip: close <= 2% above EMA21 |    1056%  52.8    169 |   1001   1056   1028 |    1056     164      82     142 |     82
+buy only on a dip: close <= 5% above EMA21 |     694%  52.1    176 |    692    694    696 |     694     115      48     113 |     48
+buy only on a dip: close <= 10% above EMA21 |     722%  54.3    173 |    744    722    716 |     722     153      70     142 |     70
+sell on a close below EMA21        |     572%  42.6   2088 |    491    572    633 |     572     100      47     124 |     47
+sell on a close below EMA9         |     472%  44.9   2543 |    336    472    532 |     472       3      14     181 |      3
+dip to 5% + sell below EMA21       |     372%  46.5   2165 |    302    372    414 |     372     -31     -17      51 |    -31
+
+=== full universe, to 2026-11-20 ===
+config                             |      $5k   MDD orders |          $4k/$5k/$6k |           starts 2020/21/22/23 |    min
+LIVE                               |   12969%  62.3    272 |  12231  12969  13039 |   12969    3820    1293    2022 |   1293
+buy only on a dip: close <= 2% above EMA21 |   14680%  59.1    266 |  14585  14680  14365 |   14680    3626    1934    2994 |   1934
+buy only on a dip: close <= 5% above EMA21 |   16935%  58.4    259 |  16756  16935  17023 |   16935    4953    1744    2556 |   1744
+buy only on a dip: close <= 10% above EMA21 |   13772%  61.0    280 |  12995  13772  13841 |   13772    3872    1334    2100 |   1334
+sell on a close below EMA21        |    2049%  71.2   2302 |   1851   2049   2175 |    2049     422     -35     256 |    -35
+sell on a close below EMA9         |    1382%  70.7   2846 |   1151   1382   1518 |    1382     130     -99     287 |    -99
+dip to 5% + sell below EMA21       |    1092%  70.7   2349 |    942   1092   1181 |    1092     109     -96      74 |    -96
