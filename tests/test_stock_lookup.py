@@ -168,3 +168,38 @@ def test_without_analysts_the_page_uses_our_own_range():
     assert [r["label"] for r in a["reach"]][:1] == ["Top of range"]
     with_analysts = sl.build_analysis(bars_chart(closes), None, SUMMARY)
     assert with_analysts["forecast_source"] == "analysts" and with_analysts["targets"]["mean"]["price"] == 120.0
+
+
+def test_finnhub_replies_become_the_yahoo_shapes_the_page_reads():
+    recs = [{"period": "2026-11-01", "strongBuy": 1, "buy": 1, "hold": 1, "sell": 0, "strongSell": 0},
+            {"period": "2026-12-01", "strongBuy": 11, "buy": 40, "hold": 12, "sell": 2, "strongSell": 0}]
+    metric = {"metric": {"marketCapitalization": 3207204.7, "peTTM": 13.9, "epsTTM": 9.52, "currentDividendYieldTTM": 0.77}}
+    quote, summary = sl.finnhub_to_yahoo(recs, metric, None)
+    assert abs(quote["marketCap"] - 3.2072047e12) < 1e3 and quote["trailingPE"] == 13.9 and quote["dividendYield"] == 0.77
+    assert summary["recommendationTrend"]["trend"][0]["buy"] == 40 and "financialData" not in summary
+    a = sl.build_analysis(chart(), quote, summary)
+    assert a["analyst"]["rating"]["total"] == 65 and a["analyst"]["rating"]["verdict"] == "Buy"
+    assert abs(a["div_yield"] - 0.0077) < 1e-12 and a["pe"] == 13.9
+
+
+def test_finnhub_paid_price_target_is_used_when_present_and_empty_replies_give_nothing():
+    _, summary = sl.finnhub_to_yahoo([{"period": "2026-12-01", "buy": 5}], None,
+                                     {"targetMean": 230.0, "targetHigh": 369.0, "targetLow": 64.6, "targetMedian": 228.0})
+    v = sl.analyst_view(summary, 132.82)
+    assert v["analysts"] == 5 and v["targets"]["high"]["price"] == 369.0
+    assert sl.finnhub_to_yahoo(None, None, None) == (None, None)
+    assert sl.finnhub_to_yahoo([], {"metric": {}}, {}) == (None, None)
+
+
+def test_finnhub_is_only_asked_for_us_stocks_and_only_with_a_key(monkeypatch):
+    calls = []
+    monkeypatch.setattr(sl, "fetch_quote", lambda s: None)
+    monkeypatch.setattr(sl, "fetch_summary", lambda s: None)
+    monkeypatch.setattr(sl, "fetch_finnhub", lambda s, k: calls.append(s) or ({"trailingPE": 10.0}, None))
+    sl._slow_cache.clear(); sl._sources.clear()
+    monkeypatch.delenv("FINNHUB_API_KEY", raising=False)
+    monkeypatch.delenv("FINNHUB_STOCK_ANALYSIS_KEY", raising=False)
+    assert sl._slow_data("NVDA") == (None, None) and calls == []
+    monkeypatch.setenv("FINNHUB_STOCK_ANALYSIS_KEY", "k")
+    assert sl._slow_data("D05.SI") == (None, None) and calls == []
+    assert sl._slow_data("NVDA") == ({"trailingPE": 10.0}, None) and calls == ["NVDA"] and sl._sources["NVDA"] == "Finnhub"

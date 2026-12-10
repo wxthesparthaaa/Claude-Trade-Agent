@@ -10,6 +10,7 @@ the trading bot. fetch_* functions touch the network; everything else is pure an
 """
 import http.cookiejar
 import json
+import os
 import re
 import time
 import urllib.error
@@ -595,7 +596,61 @@ def fetch_quote(symbol: str) -> Optional[dict]:
         return None
 
 
+FINNHUB = "https://finnhub.io/api/v1"
+
+
+def finnhub_to_yahoo(recommendations: Optional[list], metric: Optional[dict], target: Optional[dict]):
+    """Pure. Finnhub's free /stock/recommendation and /stock/metric replies (and /stock/price-target, a paid feature that
+    may be missing) reshaped into the Yahoo quote / quoteSummary shapes build_analysis already reads. Returns (quote, summary);
+    either may be None. Finnhub reports market cap in millions and yields in percent; there is no analyst count for targets,
+    so the latest month's number of ratings stands in for it."""
+    m = (metric or {}).get("metric") or {}
+    quote = {}
+    if m.get("marketCapitalization"):
+        quote["marketCap"] = m["marketCapitalization"] * 1e6
+    pe = m.get("peTTM") or m.get("peBasicExclExtraTTM")
+    if pe:
+        quote["trailingPE"] = pe
+    eps = m.get("epsTTM") if m.get("epsTTM") is not None else m.get("epsBasicExclExtraItemsTTM")
+    if eps is not None:
+        quote["epsTrailingTwelveMonths"] = eps
+    dy = m.get("currentDividendYieldTTM") if m.get("currentDividendYieldTTM") is not None else m.get("dividendYieldIndicatedAnnual")
+    if dy is not None:
+        quote["dividendYield"] = dy
+    summary = {}
+    latest = max(recommendations or [], key=lambda r: r.get("period") or "", default=None)
+    total = 0
+    if latest:
+        row = {k: int(latest.get(k) or 0) for k in ("strongBuy", "buy", "hold", "sell", "strongSell")}
+        total = sum(row.values())
+        if total:
+            summary["recommendationTrend"] = {"trend": [{"period": "0m", **row}]}
+    if target and target.get("targetMean"):
+        summary["financialData"] = {
+            "targetMeanPrice": target["targetMean"], "targetMedianPrice": target.get("targetMedian"),
+            "targetHighPrice": target.get("targetHigh"), "targetLowPrice": target.get("targetLow"),
+            "numberOfAnalystOpinions": total or None,
+        }
+    return (quote or None), (summary or None)
+
+
+def fetch_finnhub(symbol: str, api_key: str):
+    """US listings only. Each call is independent: a refused paid endpoint (price targets on a free key) doesn't lose the rest."""
+    def get(path):
+        url = f"{FINNHUB}/{path}&token={urllib.parse.quote(api_key)}"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "options-agent"}), timeout=12) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:      # never log the URL: it carries the key
+            print(f"Finnhub {path.split('?')[0]} unavailable for {symbol}: {type(e).__name__} {getattr(e, 'code', '')}")
+            return None
+    q = urllib.parse.quote(symbol)
+    return finnhub_to_yahoo(get(f"stock/recommendation?symbol={q}"), get(f"stock/metric?symbol={q}&metric=all"),
+                            get(f"stock/price-target?symbol={q}"))
+
+
 _slow_cache: Dict[str, tuple] = {}
+_sources: Dict[str, str] = {}   # symbol -> "Finnhub" when it filled what Yahoo refused
 
 
 def _slow_data(symbol: str):
@@ -604,6 +659,13 @@ def _slow_data(symbol: str):
     if hit and time.time() - hit[0] < SLOW_CACHE_SECONDS:
         return hit[1], hit[2]
     quote, summary = fetch_quote(symbol), fetch_summary(symbol)
+    # Its own variable first: FINNHUB_API_KEY also switches on the bot's news tilt (10% of scores, never backtested)
+    key = os.environ.get("FINNHUB_STOCK_ANALYSIS_KEY") or os.environ.get("FINNHUB_API_KEY")
+    if key and market_of(symbol) == "US" and (quote is None or summary is None):
+        f_quote, f_summary = fetch_finnhub(symbol, key)
+        if (quote is None and f_quote) or (summary is None and f_summary):
+            _sources[symbol] = "Finnhub"
+        quote, summary = quote or f_quote, summary or f_summary
     if quote is not None or summary is not None:
         _slow_cache[symbol] = (time.time(), quote, summary)
     return quote, summary
@@ -617,6 +679,7 @@ def analyse(symbol: str) -> dict:
     last_errors.pop(symbol, None)
     quote, summary = _slow_data(symbol)
     result = build_analysis(fetch_chart(symbol), quote, summary)
-    result["data_note"] = last_errors.get(symbol)
+    result["data_source"] = _sources.get(symbol, "Yahoo Finance")
+    result["data_note"] = None if (quote and summary) or result["data_source"] == "Finnhub" else last_errors.get(symbol)
     _cache[symbol] = (time.time(), result)
     return result

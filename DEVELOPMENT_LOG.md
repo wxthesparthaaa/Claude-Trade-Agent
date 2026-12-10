@@ -538,3 +538,8 @@ portfolio's weekly review had nothing to learn from.
   agent, retries and curl_cffi Chrome impersonation; the same calls work from the user's PC). The page names the failing step.
 - **Own 12-month estimate** as the fallback (`stock_lookup.own_forecast`): 5th-95th percentile of the stock's past 5 years of 12-month
   moves, walk-forward tested (research/stock_hypotheses.md 2026-12-10): about 3 in 4 real outcomes inside; the middle has no skill.
+- **Finnhub route for US stocks** on Stock analysis (`stock_lookup.fetch_finnhub` / `finnhub_to_yahoo`): when Yahoo's cookie data is
+  refused, the free /stock/recommendation (rating counts) and /stock/metric (market cap, P/E, EPS, dividend yield) fill in; the paid
+  /stock/price-target is tried and used if the key allows it, else our own range stays. Reads `FINNHUB_STOCK_ANALYSIS_KEY`, falling back
+  to `FINNHUB_API_KEY` -- the dedicated one exists because FINNHUB_API_KEY also turns on the scan's news tilt (weight 0.1, never
+  backtested) and pre-open headlines. Built against Finnhub's documented replies; untested against the live API (no key yet).

@@ -95,7 +95,7 @@
     {% set r = an.rating %}
     <div class="forecast-rating">
       <h2 class="tile-title">Analyst rating</h2>
-      <p class="muted">{{ r.total }} analysts rating it this month.</p>
+      <p class="muted">{{ r.total }} analysts rating it this month{% if a.data_source == 'Finnhub' %} (via Finnhub){% endif %}.</p>
       <svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Consensus {{ r.verdict }}, score {{ '%.2f'|format(r.score) }} on a 1 (strong buy) to 5 (strong sell) scale">
         {% for d in gauge_arcs %}<path d="{{ d }}" class="gauge-arc gauge-{{ loop.index }}"/>{% endfor %}
         <line x1="100" y1="100" x2="{{ r.needle.x }}" y2="{{ r.needle.y }}" class="gauge-needle"/>
@@ -216,7 +216,7 @@
   <p class="muted">Market cap, P/E, dividend and analyst data didn't load this time{% if a.data_note %} ({{ a.data_note }}){% endif %}.
     Price, candles, EMAs and volume are complete.</p>
   {% endif %}
-  <p class="muted fine-print">EMAs follow price; they don't predict it. Data from Yahoo Finance. For education only, not financial advice.</p>
+  <p class="muted fine-print">EMAs follow price; they don't predict it. Prices from Yahoo Finance{% if a.data_source == 'Finnhub' %}; ratings, market cap, P/E and dividend from Finnhub{% endif %}. For education only, not financial advice.</p>
 </section>
 {% endif %}
 {% endblock %}

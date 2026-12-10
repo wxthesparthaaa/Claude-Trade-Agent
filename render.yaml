@@ -50,5 +50,8 @@ services:
         sync: false
       - key: FINNHUB_API_KEY
         sync: false
+      # Stock analysis tab only (US ratings, market cap, P/E, dividend): does NOT switch on the news tilt like FINNHUB_API_KEY
+      - key: FINNHUB_STOCK_ANALYSIS_KEY
+        sync: false
       - key: DIVIDEND_PORTFOLIO_CAPITAL
         sync: false
