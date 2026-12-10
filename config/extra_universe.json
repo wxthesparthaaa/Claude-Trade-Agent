@@ -158,5 +158,15 @@
     "added_at": "2026-09-06",
     "source_sector": "Semiconductors & Semiconductor Equipment",
     "auto_added": true
+  },
+  {
+    "symbol": "S68.SI",
+    "market": "SG",
+    "currency": "SGD",
+    "exchange": "SGX",
+    "sleeve": "satellite",
+    "added_at": "2026-12-10",
+    "source_sector": "manual (user request)",
+    "auto_added": false
   }
 ]
