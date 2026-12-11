@@ -7,395 +7,6 @@
         "action": "reject",
         "symbol": "VOO",
         "sleeve": "core",
-        "reason": "confidence 53.4% -- below the 60% shortlist threshold",
-        "score": 0.020388787792372347
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "QQQ",
-        "sleeve": "core",
-        "reason": "confidence 51.5% -- below the 60% shortlist threshold",
-        "score": 0.008983404654437883
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "SCHD",
-        "sleeve": "core",
-        "reason": "confidence 57.4% -- below the 60% shortlist threshold",
-        "score": 0.0448390161162428
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "VYM",
-        "sleeve": "core",
-        "reason": "confidence 52.3% -- below the 60% shortlist threshold",
-        "score": 0.013623072850718227
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "AGG",
-        "sleeve": "core",
-        "reason": "confidence 48.2% -- below the 60% shortlist threshold",
-        "score": -0.010692213261030592
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "TLT",
-        "sleeve": "core",
-        "reason": "confidence 45.4% -- below the 60% shortlist threshold",
-        "score": -0.027892939243428318
-      },
-      {
-        "date": "2026-11-13",
-        "action": "hold",
-        "symbol": "IWM",
-        "sleeve": "core",
-        "reason": "top core pick this period (trend quality -0.024)",
-        "score": -0.02464864991506931
-      },
-      {
-        "date": "2026-11-13",
-        "action": "hold",
-        "symbol": "XLK",
-        "sleeve": "core",
-        "reason": "top core pick this period (trend quality 0.000)",
-        "score": 0.03797626913428776
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "DIA",
-        "sleeve": "core",
-        "reason": "confidence 53.6% -- below the 60% shortlist threshold",
-        "score": 0.021893253742315526
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "NVDA",
-        "sleeve": "satellite",
-        "reason": "confidence 28.8% -- below the 60% shortlist threshold",
-        "score": -0.1358136696505582
-      },
-      {
-        "date": "2026-11-13",
-        "action": "hold",
-        "symbol": "AMD",
-        "sleeve": "satellite",
-        "reason": "top satellite pick this period (trend quality 0.031)",
-        "score": 0.06160106737825222
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "META",
-        "sleeve": "satellite",
-        "reason": "confidence 56.1% -- below the 60% shortlist threshold",
-        "score": 0.03657061740477291
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "AVGO",
-        "sleeve": "satellite",
-        "reason": "confidence 18.2% -- below the 60% shortlist threshold",
-        "score": -0.2254747129022155
-      },
-      {
-        "date": "2026-11-13",
-        "action": "shortlist",
-        "symbol": "MSFT",
-        "sleeve": "satellite",
-        "reason": "confidence 63.7% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.08418501587969923
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "AAPL",
-        "sleeve": "satellite",
-        "reason": "confidence 48.5% -- below the 60% shortlist threshold",
-        "score": -0.009058246799078212
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "GOOGL",
-        "sleeve": "satellite",
-        "reason": "confidence 25.7% -- below the 60% shortlist threshold",
-        "score": -0.1590674411967405
-      },
-      {
-        "date": "2026-11-13",
-        "action": "shortlist",
-        "symbol": "AMZN",
-        "sleeve": "satellite",
-        "reason": "confidence 61.5% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.07049622034278868
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "TSLA",
-        "sleeve": "satellite",
-        "reason": "confidence 49.5% -- below the 60% shortlist threshold",
-        "score": -0.0030543649898488318
-      },
-      {
-        "date": "2026-11-13",
-        "action": "buy",
-        "symbol": "CRM",
-        "sleeve": "satellite",
-        "reason": "increase toward target 21% of capital (satellite)",
-        "score": 0.1471842601664996
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "GLD",
-        "sleeve": "satellite",
-        "reason": "confidence 38.2% -- below the 60% shortlist threshold",
-        "score": -0.07193651833992645
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "SLV",
-        "sleeve": "satellite",
-        "reason": "confidence 20.8% -- below the 60% shortlist threshold",
-        "score": -0.20095351609058407
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "USO",
-        "sleeve": "satellite",
-        "reason": "confidence 57.3% -- below the 60% shortlist threshold",
-        "score": 0.04430769230769232
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "DBC",
-        "sleeve": "satellite",
-        "reason": "confidence 58.1% -- below the 60% shortlist threshold",
-        "score": 0.048828429869143285
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "CPER",
-        "sleeve": "satellite",
-        "reason": "confidence 49.1% -- below the 60% shortlist threshold",
-        "score": -0.005397301349325434
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "UNG",
-        "sleeve": "satellite",
-        "reason": "confidence 50.5% -- below the 60% shortlist threshold",
-        "score": 0.00322580645161293
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "00700",
-        "sleeve": "satellite",
-        "reason": "confidence 43.8% -- below the 60% shortlist threshold",
-        "score": -0.037476932355282086
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "00005",
-        "sleeve": "satellite",
-        "reason": "confidence 56.1% -- below the 60% shortlist threshold",
-        "score": 0.03671667428798745
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "09988",
-        "sleeve": "satellite",
-        "reason": "confidence 31.8% -- below the 60% shortlist threshold",
-        "score": -0.11453025111638941
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "03690",
-        "sleeve": "satellite",
-        "reason": "confidence 40.1% -- below the 60% shortlist threshold",
-        "score": -0.060210035005834356
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "D05.SI",
-        "sleeve": "core",
-        "reason": "board lot unaffordable at current equity $4,491",
-        "score": 0.14885901048008682
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "O39.SI",
-        "sleeve": "core",
-        "reason": "board lot unaffordable at current equity $4,491",
-        "score": 0.17021822849807441
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "Z74.SI",
-        "sleeve": "core",
-        "reason": "confidence 38.1% -- below the 60% shortlist threshold",
-        "score": -0.07279055947024367
-      },
-      {
-        "date": "2026-11-13",
-        "action": "shortlist",
-        "symbol": "U11.SI",
-        "sleeve": "core",
-        "reason": "confidence 62.2% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.07468718077924788
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "AXTI",
-        "sleeve": "satellite",
-        "reason": "confidence 7.4% -- below the 60% shortlist threshold",
-        "score": -0.3786049747782223
-      },
-      {
-        "date": "2026-11-13",
-        "action": "buy",
-        "symbol": "ASX",
-        "sleeve": "satellite",
-        "reason": "increase toward target 21% of capital (satellite)",
-        "score": 0.05800117440476535
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "CRDO",
-        "sleeve": "satellite",
-        "reason": "confidence 31.4% -- below the 60% shortlist threshold",
-        "score": -0.11728080632925111
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "AEHR",
-        "sleeve": "satellite",
-        "reason": "confidence 12.2% -- below the 60% shortlist threshold",
-        "score": -0.2966334399097236
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "ADI",
-        "sleeve": "satellite",
-        "reason": "confidence 29.7% -- below the 60% shortlist threshold",
-        "score": -0.1294992192422508
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "ACMR",
-        "sleeve": "satellite",
-        "reason": "confidence 31.1% -- below the 60% shortlist threshold",
-        "score": -0.11965500870390886
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "INTC",
-        "sleeve": "satellite",
-        "reason": "confidence 21.7% -- below the 60% shortlist threshold",
-        "score": -0.19217631329250412
-      },
-      {
-        "date": "2026-11-13",
-        "action": "shortlist",
-        "symbol": "MRVL",
-        "sleeve": "satellite",
-        "reason": "confidence 67.0% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.10648448752236483
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "MU",
-        "sleeve": "satellite",
-        "reason": "confidence 51.2% -- below the 60% shortlist threshold",
-        "score": 0.007004727205254024
-      },
-      {
-        "date": "2026-11-13",
-        "action": "shortlist",
-        "symbol": "ALAB",
-        "sleeve": "satellite",
-        "reason": "confidence 64.3% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.087998600419874
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "00902",
-        "sleeve": "satellite",
-        "reason": "confidence 56.4% -- below the 60% shortlist threshold",
-        "score": 0.038843080175178325
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "TSM",
-        "sleeve": "satellite",
-        "reason": "confidence 37.0% -- below the 60% shortlist threshold",
-        "score": -0.0798589543400483
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "ASML",
-        "sleeve": "satellite",
-        "reason": "confidence 38.0% -- below the 60% shortlist threshold",
-        "score": -0.07333394161978724
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "ALGM",
-        "sleeve": "satellite",
-        "reason": "confidence 14.2% -- below the 60% shortlist threshold",
-        "score": -0.27011340893929286
-      },
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "ARM",
-        "sleeve": "satellite",
-        "reason": "confidence 37.7% -- below the 60% shortlist threshold",
-        "score": -0.07502844638949675
-      }
-    ]
-  },
-  {
-    "date": "2026-11-13",
-    "decisions": [
-      {
-        "date": "2026-11-13",
-        "action": "reject",
-        "symbol": "VOO",
-        "sleeve": "core",
         "reason": "confidence 54.9% -- below the 60% shortlist threshold",
         "score": 0.02968033270600132
       },
@@ -23312,6 +22923,403 @@
         "sleeve": "satellite",
         "reason": "confidence 49.6% -- below the 60% shortlist threshold",
         "score": -0.002272979261875332
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "TSM",
+        "sleeve": "satellite",
+        "reason": "confidence 29.5% -- below the 60% shortlist threshold",
+        "score": -0.13052845592702486
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "ASML",
+        "sleeve": "satellite",
+        "reason": "confidence 18.6% -- below the 60% shortlist threshold",
+        "score": -0.22191769457739202
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "ALGM",
+        "sleeve": "satellite",
+        "reason": "confidence 10.8% -- below the 60% shortlist threshold",
+        "score": -0.315929941618015
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "ARM",
+        "sleeve": "satellite",
+        "reason": "confidence 7.3% -- below the 60% shortlist threshold",
+        "score": -0.38181047833328463
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "S68.SI",
+        "sleeve": "satellite",
+        "reason": "confidence 37.2% -- below the 60% shortlist threshold",
+        "score": -0.07881275655194192
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "decisions": [
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "VOO",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": 0.013415803846669584
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "QQQ",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": -0.03397552299618964
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "SCHD",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": 0.07251667375898896
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "VYM",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": 0.023637943597213835
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "AGG",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": -0.005727839161708227
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "TLT",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": -0.021190882317177327
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "IWM",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": -0.017208421046090622
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "XLK",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": -0.04520711572546402
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "DIA",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": 0.01893809469544721
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "NVDA",
+        "sleeve": "satellite",
+        "reason": "confidence 20.5% -- below the 60% shortlist threshold",
+        "score": -0.20355841938298339
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "AMD",
+        "sleeve": "satellite",
+        "reason": "confidence 39.0% -- below the 60% shortlist threshold",
+        "score": -0.06712867233084241
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "META",
+        "sleeve": "satellite",
+        "reason": "ranked below the satellite sleeve's position cap (trend quality 0.039)",
+        "score": 0.17798233701704214
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "AVGO",
+        "sleeve": "satellite",
+        "reason": "confidence 23.0% -- below the 60% shortlist threshold",
+        "score": -0.18097601221937976
+      },
+      {
+        "date": "2026-12-11",
+        "action": "shortlist",
+        "symbol": "MSFT",
+        "sleeve": "satellite",
+        "reason": "confidence 69.3% -- below the 70% execute threshold, shortlisted for re-scoring",
+        "score": 0.12205207075604099
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "AAPL",
+        "sleeve": "satellite",
+        "reason": "confidence 51.4% -- below the 60% shortlist threshold",
+        "score": 0.00826350679867821
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "GOOGL",
+        "sleeve": "satellite",
+        "reason": "confidence 47.2% -- below the 60% shortlist threshold",
+        "score": -0.017088278489260075
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "AMZN",
+        "sleeve": "satellite",
+        "reason": "confidence 55.5% -- below the 60% shortlist threshold",
+        "score": 0.032941079044346025
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "TSLA",
+        "sleeve": "satellite",
+        "reason": "confidence 38.7% -- below the 60% shortlist threshold",
+        "score": -0.06911687335588125
+      },
+      {
+        "date": "2026-12-11",
+        "action": "hold",
+        "symbol": "CRM",
+        "sleeve": "satellite",
+        "reason": "top satellite pick this period (trend quality 0.157)",
+        "score": 0.07260240413824717
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "GLD",
+        "sleeve": "satellite",
+        "reason": "confidence 45.6% -- below the 60% shortlist threshold",
+        "score": -0.02634085732035615
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "SLV",
+        "sleeve": "satellite",
+        "reason": "confidence 28.0% -- below the 60% shortlist threshold",
+        "score": -0.14146662282144035
+      },
+      {
+        "date": "2026-12-11",
+        "action": "hold",
+        "symbol": "USO",
+        "sleeve": "satellite",
+        "reason": "top satellite pick this period (trend quality 0.340)",
+        "score": 0.05877513001630043
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "DBC",
+        "sleeve": "satellite",
+        "reason": "confidence 57.8% -- below the 60% shortlist threshold",
+        "score": 0.047340308552513706
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "CPER",
+        "sleeve": "satellite",
+        "reason": "confidence 46.9% -- below the 60% shortlist threshold",
+        "score": -0.018489984591679443
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "UNG",
+        "sleeve": "satellite",
+        "reason": "confidence 43.4% -- below the 60% shortlist threshold",
+        "score": -0.03978494623655915
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "00700",
+        "sleeve": "satellite",
+        "reason": "confidence 37.1% -- below the 60% shortlist threshold",
+        "score": -0.07921627840092035
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "00005",
+        "sleeve": "satellite",
+        "reason": "confidence 49.9% -- below the 60% shortlist threshold",
+        "score": -0.0006777028815201198
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "09988",
+        "sleeve": "satellite",
+        "reason": "confidence 35.6% -- below the 60% shortlist threshold",
+        "score": -0.088817226164075
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "03690",
+        "sleeve": "satellite",
+        "reason": "confidence 42.6% -- below the 60% shortlist threshold",
+        "score": -0.0446726572528884
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "D05.SI",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": 0.07559893351813884
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "O39.SI",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": 0.1197098065795585
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "Z74.SI",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": -0.007609514322505409
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "U11.SI",
+        "sleeve": "core",
+        "reason": "core switch: QQQ is below its 200d SMA band -- the core sleeve stays in cash",
+        "score": -0.006426062563352987
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "AXTI",
+        "sleeve": "satellite",
+        "reason": "confidence 5.3% -- below the 60% shortlist threshold",
+        "score": -0.43300882952230024
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "ASX",
+        "sleeve": "satellite",
+        "reason": "confidence 31.4% -- below the 60% shortlist threshold",
+        "score": -0.11751381792607861
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "CRDO",
+        "sleeve": "satellite",
+        "reason": "confidence 6.3% -- below the 60% shortlist threshold",
+        "score": -0.40584680465327083
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "AEHR",
+        "sleeve": "satellite",
+        "reason": "confidence 8.7% -- below the 60% shortlist threshold",
+        "score": -0.35309133262156656
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "ADI",
+        "sleeve": "satellite",
+        "reason": "confidence 30.5% -- below the 60% shortlist threshold",
+        "score": -0.1233879398097193
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "ACMR",
+        "sleeve": "satellite",
+        "reason": "confidence 7.3% -- below the 60% shortlist threshold",
+        "score": -0.3815485278080698
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "INTC",
+        "sleeve": "satellite",
+        "reason": "confidence 6.4% -- below the 60% shortlist threshold",
+        "score": -0.4017954856361149
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "MRVL",
+        "sleeve": "satellite",
+        "reason": "confidence 7.8% -- below the 60% shortlist threshold",
+        "score": -0.3695050984768209
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "MU",
+        "sleeve": "satellite",
+        "reason": "confidence 14.8% -- below the 60% shortlist threshold",
+        "score": -0.26289091601214665
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "ALAB",
+        "sleeve": "satellite",
+        "reason": "confidence 9.0% -- below the 60% shortlist threshold",
+        "score": -0.3470242468772961
+      },
+      {
+        "date": "2026-12-11",
+        "action": "reject",
+        "symbol": "00902",
+        "sleeve": "satellite",
+        "reason": "confidence 49.6% -- below the 60% shortlist threshold",
+        "score": -0.002137078257320034
       },
       {
         "date": "2026-12-11",
