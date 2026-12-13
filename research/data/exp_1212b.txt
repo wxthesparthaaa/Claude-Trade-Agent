@@ -1,0 +1,15 @@
+x=  30 full  12180.2% mdd 62.4 ord 280  static  588.9% mdd 57.6 ord 179
+x=  40 full  11588.2% mdd 62.4 ord 278  static  550.7% mdd 57.5 ord 174
+x=  44 full  13385.2% mdd 62.4 ord 279  static  659.8% mdd 55.2 ord 180
+x=  48 full  15476.2% mdd 63.0 ord 285  static  670.8% mdd 54.3 ord 182
+x=  50 full  15377.8% mdd 63.0 ord 284  static  651.2% mdd 54.6 ord 177
+x=  55 full  13753.1% mdd 61.4 ord 296  static  785.3% mdd 54.2 ord 188
+x=  60 full  14008.3% mdd 60.9 ord 309  static  810.9% mdd 52.1 ord 205
+x=  66 full  16137.0% mdd 62.0 ord 361  static 1120.3% mdd 49.0 ord 257
+x=  70 full  16205.5% mdd 63.1 ord 419  static 1099.4% mdd 41.9 ord 348
+     d1_center_55               full 13753.1% vs 12077.8% mdd 61.4 vs 62.3 ord 296 vs 276 | win 2/4 [np.float64(0.0), np.float64(16.3), np.float64(-23.2), np.float64(73.4)] dMDD [0.0, -3.8, 0.8, -1.0] [FAIL] | jack 13/20 [ok] | static 785% vs 589% mdd 54.2 vs 57.6 [ok] | nudge [np.float64(1307.4), np.float64(4059.3)] [ok] | wf pick 2 OOS 1187.4% vs 1137.9% mdd 61.6 vs 62.4 [ok]
+     d1_center_60               full 14008.3% vs 12077.8% mdd 60.9 vs 62.3 ord 309 vs 276 | win 1/4 [np.float64(0.0), np.float64(-5.0), np.float64(-6.6), np.float64(109.6)] dMDD [0.0, -1.3, 0.0, 0.7] [FAIL] | jack 9/20 [FAIL] | static 811% vs 589% mdd 52.1 vs 57.6 [ok] | nudge [np.float64(3398.5), np.float64(4127.8)] [ok] | wf pick 1 OOS 1239.2% vs 1137.9% mdd 63.0 vs 62.4 [ok]
+x=50 full: capital paths win 22/22; starts [('2020', 15378, 12078), ('2020', 15378, 12078), ('2021', 4511, 3553), ('2022', 1465, 1198), ('2023', 2046, 1878)]
+x=50 static: capital paths win 22/22; starts [('2020', 651, 589), ('2020', 651, 589), ('2021', 163, 116), ('2022', 73, 43), ('2023', 120, 104)]
+x=60 full: capital paths win 22/22; starts [('2020', 14008, 12078), ('2020', 14008, 12078), ('2021', 4076, 3553), ('2022', 1280, 1198), ('2023', 2370, 1878)]
+x=60 static: capital paths win 22/22; starts [('2020', 811, 589), ('2020', 811, 589), ('2021', 203, 116), ('2022', 106, 43), ('2023', 174, 104)]

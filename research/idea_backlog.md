@@ -77,7 +77,22 @@ measured against a baseline that overstated live.
 | 58 | Regime (new 12/05, published) | ~~Volatility-managed satellites: budget × min(1, 20%/SPY 20d vol)~~ (b7; Moreira & Muir 2017) | Cut exposure in high-vol regimes | **Tested 12/05: ✗✗** 0/4, jack 0/20 |
 | 59 | Signals (new 12/05) | Earnings-week size cut for a held 50% bet (sell half 1 session before the report, re-buy after) | CRM −9% on earnings this week = −4.4% of growth. 11/01 says holding through earnings is the profit engine, so expect ✗; costs 2 orders | untested |
 | 60 | Universe (new 12/05) | Rule-based satellite pool (#11) under big-bet: the top-N US names by 6-month dollar volume each quarter | The only lever left is the universe; make it hindsight-free | untested, needs bars for ~100 names |
+| 61 | Selection (new 12/12) | **d1: a HELD satellite must keep confidence ≥ 55%** (held names skip the 70% entry gate today) | Retires decayed 50% bets before the 20% stop. 12/12: WF ok, jack 13/20 (15/20 at 50), static 785% vs 589%, nudges ok, 22/22 capitals + 4/4 starts on BOTH universes at 50 and 60; **fails windows 2/4** (W1 tie, W3 −23 pts) | **candidate #1, needs the user's call** |
+| 62 | Ops / design (new 12/12) | Shadow-log d1 each scan (which held name would be dropped at 55%) | Live evidence for the one check d1 fails; small src change | untested, propose |
+| 63 | Selection (new 12/12) | ~~Confidence gate 65 under big-bet~~ (d2) | Let MSFT-like names in | **Tested 12/12: ✗✗** 0/4, jack 1/20 |
+| 64 | Signals (new 12/12) | ~~Gate new entries on trendq ≥ 0.05 instead of confidence~~ (d3) | One signal instead of two | **Tested 12/12: ✗✗** 1/4, jack 3/20 |
+| 65 | Signals (new 12/12) | ~~trendq with R²^0.5~~ (d4) | Less smoothness weight | **Tested 12/12: ✗** 1/4, jack 6/20 |
+| 66 | Signals (new 12/12) | ~~Sector tilt weight 0.2~~ (d5) | Stronger tilt | **Tested 12/12: ✗** 1/4, jack 7/20 |
+| 67 | Event (new 12/12) | ~~Halve a held satellite before earnings~~ (d6 = #59) | CRM −9% on earnings | **Tested 12/12: ✗✗** 0/4, jack 2/20 |
+| 68 | Exits (new 12/12) | ~~Drop a satellite once trendq < 50% of its entry trendq~~ (d7) | Trend decay | **Tested 12/12: ✗** 0/4, jack 4/20 |
+| 69 | Signals (new 12/12) | ~~Trend window 100d~~ (d8), ~~63d trendq in a QQQ drawdown~~ (d9) | Faster ranking | **Tested 12/12: ✗✗** jack 7/20, 3/20 |
+| 70 | Signals (new 12/12) | trendq of price / SPY (d10) | Relative-strength trend | **Tested 12/12: ✗** 1/4, jack 11/20, static 725% | weak, candidate #3 |
+| 71 | Selection (new 12/12) | d1 combined with c1 (hold-gate + XLE for USO/UNG) | The two top candidates act on different things (hold rule vs universe) | untested |
 ## Done
+- **2026-12-12** (`exp_1212*.py`, see log). 10 new ideas + c1 re-check against LIVE big-bet, END 12/12. None pass. Best: **d1 held satellites
+  must keep confidence ≥ 55%** (#61) -- WF ok, jack 13/20, static 785% vs 589%, nudges ok, 22/22 capitals + 4/4 starts on both universes; fails
+  windows 2/4 (W1 tie, W3 −23). ✗: confidence gate 65, trendq gate, R²^0.5, tilt 0.2, earnings half-size, trend-decay exit, trend 100d,
+  fast trendq in drawdowns, relative-strength trendq (weak). c1 unchanged (fails WF only).
 - **2026-12-05** (`exp_1205*.py`, see log). 15 new ideas against LIVE big-bet (halt off), END 12/05. None pass. Best: **c1 XLE instead
   of USO/UNG** (#45) -- windows 3/4, jack 16/20 (13–19 across seeds), static 915% vs 647%, 21/21 capitals + 4/4 starts on both universes,
   but the full-universe in-sample period prefers LIVE (0/21 capitals), so walk-forward fails. ✗: trend acceleration, Martin ratio, FIP gate

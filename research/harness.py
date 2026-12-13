@@ -263,6 +263,13 @@ class Params:
     fip_w: float = 5.0
     fip_win: Optional[int] = None      # window for fip_min / tq_fip (None = trend_win)
     vol_target: Optional[float] = None # satellite budget x min(1, vol_target / SPY 20d annualised vol) (volatility-managed exposure)
+    # --- added 2026-12-13 (all off by default; LIVE unchanged) ---
+    held_conf_min: Optional[float] = None  # a HELD satellite stays eligible only while its confidence >= this (else sold as not_target)
+    r2_pow: float = 1.0                # score_mode 'trendq': slope x R^r2_pow (1.0 = live)
+    earn_trim: Optional[int] = None    # a held satellite's target is halved while its next earnings reaction day is 1..N sessions ahead
+    decay_exit: Optional[float] = None # a held satellite drops out once its rank key < decay_exit x its rank key at entry
+    fast_dd: Optional[float] = None    # while QQQ's prior close is > fast_dd below its 126d high, trendq uses a 63d window
+    # score_mode also accepts 'tq_rel' (trendq of log(close / SPY): trend quality of relative strength)
 
 
 _earn_cache = {}
@@ -358,6 +365,8 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
     spy_vol = pd.Series(spy).pct_change().rolling(20).std().values * np.sqrt(252) if spy is not None else None
     qqq50 = pd.Series(C[:, syms.index('QQQ')]).rolling(50).mean().values if 'QQQ' in syms else None
     QQQ200 = pd.Series(C[:, syms.index('QQQ')]).rolling(200).mean().values if ((p.riskoff_confirm or p.riskoff_beta) and 'QQQ' in syms) else None
+    QHI126 = pd.Series(C[:, syms.index('QQQ')]).rolling(126).max().values if (p.fast_dd is not None and 'QQQ' in syms) else None
+    entry_rk = np.full(len(syms), np.nan)
     HI63N = pd.DataFrame(C).rolling(63, min_periods=20).max().values if p.near_high is not None else None
     V = _volumes(syms, idx) if p.score_mode in ('tq_vol', 'tq_ead') else None
     Vavg = pd.DataFrame(V).rolling(20).mean().values if V is not None else None
@@ -387,7 +396,7 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
     n = len(syms)
     SURP = earnings_surprises(syms, idx, p.eps_window) if (p.score_mode == 'tq_eps' or p.eps_veto is not None) else None
     DTE = None
-    if p.earn_blackout:
+    if p.earn_blackout or p.earn_trim:
         rd = earnings_reaction_days(syms, idx)
         DTE = np.full((len(idx), n), 10 ** 6)
         for j, sy in enumerate(syms):
@@ -575,8 +584,15 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     h = np.nanmax(C[max(t - 252, 0):t], axis=0)
                     return np.where(mom > 0, C[t - 1] / h, np.nan)
                 if mode in ('trendq', 'mom_r2', 'r2_gate'):
-                    slope, r2, full_win, _, _ = tq_parts(p.trend_win)
+                    win = p.trend_win
+                    if mode == 'trendq' and QHI126 is not None:
+                        jq = syms.index('QQQ')
+                        if C[t - 1, jq] < QHI126[t - 1] * (1 - p.fast_dd):
+                            win = 63
+                    slope, r2, full_win, _, _ = tq_parts(win)
                     if mode == 'trendq':
+                        if p.r2_pow != 1.0:
+                            return np.where(full_win, slope * 252 * np.clip(r2, 0, 1) ** p.r2_pow, np.nan)
                         return np.where(full_win, slope * 252 * r2, np.nan)  # needs a full window
                     if mode == 'mom_r2':      # live momentum, scaled by trend smoothness
                         return np.where(full_win, mom * np.clip(r2, 0, 1), np.nan)
@@ -635,6 +651,16 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     ui = np.sqrt(np.nanmean((win_c / runmax - 1) ** 2, axis=0))
                     lr = np.log(win_c[-1] / win_c[0]) * 252 / w
                     return np.where(~np.isnan(win_c).any(axis=0), lr / np.maximum(ui, 0.01), np.nan)
+                if mode == 'tq_rel':
+                    w = p.trend_win
+                    y = np.log(C[t - w:t]) - np.log(spy[t - w:t])[:, None]
+                    x = np.arange(float(w)); xm = x - x.mean()
+                    ym = y - np.nanmean(y, axis=0)
+                    sl = np.nansum(xm[:, None] * ym, axis=0) / (xm ** 2).sum()
+                    st = np.nansum(ym ** 2, axis=0)
+                    sr = np.nansum((ym - sl * xm[:, None]) ** 2, axis=0)
+                    r2 = 1 - sr / np.where(st > 0, st, np.nan)
+                    return np.where(~np.isnan(y).any(axis=0), sl * 252 * r2, np.nan)
                 if mode == 'tq_confirm':
                     return np.where(C[t - 1] >= C[t - 21], tq(p.trend_win), np.nan)
                 if mode == 'tq_vol':
@@ -660,6 +686,12 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
             if p.gate_tq is not None:
                 conf_ok = ok & (np.nan_to_num(rank_key, nan=-1e9) >= p.gate_tq)
             eligible = ok & (conf_ok | held)
+            if p.held_conf_min is not None:
+                hc = np.array([ok[i] and _conf(score[i], p.conf_scale) >= p.held_conf_min for i in range(n)])
+                eligible &= conf_ok | (sleeve != 'satellite') | hc
+            if p.decay_exit is not None:
+                dec = held & (sleeve == 'satellite') & ~np.isnan(entry_rk) & (entry_rk > 0) & (np.nan_to_num(rank_key, nan=-1e9) < p.decay_exit * entry_rk)
+                eligible &= ~dec
             eligible &= ~((cooldown_until > t) & ~held)
             if p.gap_skip is not None:
                 eligible &= held | ~(px_now / C[t - 1] - 1 > p.gap_skip)
@@ -708,7 +740,7 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                 eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(mom, nan=-9.0) > mq + p.sat_rs)
             if p.eps_veto is not None:   # latest reported surprise is a miss worse than -eps_veto: no NEW entry
                 eligible &= held | ~(np.nan_to_num(SURP[t], nan=0.0) < -p.eps_veto)
-            if DTE is not None:   # entering at today's open, the reaction day is 1..N sessions ahead: the gap is ahead of us
+            if DTE is not None and p.earn_blackout:   # entering at today's open, the reaction day is 1..N sessions ahead: the gap is ahead of us
                 eligible &= held | ~((DTE[t] >= 1) & (DTE[t] <= p.earn_blackout))
             if p.min_rank_core is not None:
                 eligible &= ~((sleeve == 'core') & ~(np.nan_to_num(rank_key, nan=-1e9) >= p.min_rank_core))
@@ -849,6 +881,10 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                 else:
                     for i in cand:
                         targets[i] = per
+            if p.earn_trim and DTE is not None:
+                for i in list(targets):
+                    if held[i] and sleeve[i] == 'satellite' and 1 <= DTE[t, i] <= p.earn_trim:
+                        targets[i] *= 0.5
             # ---- reconcile ----
             # sells first (frees cash), then buys
             instr = []
@@ -884,6 +920,10 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     if d <= 0:
                         continue
                 fill(i, d, px_now[i], t, why)
+            if p.decay_exit is not None:
+                for i in targets:
+                    if qty[i] > 0 and entry_t[i] == t:
+                        entry_rk[i] = rank_key[i]
             if p.cash_sweep is not None and targets and cash > equity * p.cash_sweep:
                 gaps = sorted(targets, key=lambda i: qty[i] * px_now[i] - targets[i])
                 for i in gaps:

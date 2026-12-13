@@ -1137,3 +1137,68 @@ EMA21 / EMA9 -> orders x12-15, full +2,049% / +1,382% vs +12,969%, negative from
 2% / 5% / 10% of EMA21: static +1,056% / +694% / +722% vs +658%, full +14,680% / +16,935% / +13,772% vs +12,969% (promising). Ship bar
 (`exp_1210c.py`, centre 2%, grid 1-3%): windows 1/4 (W1-W3 -40 / -41 / -56 pts, W4 +591), jackknife 10/20 FAIL; static 1,202% vs 755%,
 nudges and walk-forward ok. The gain is all in 2024-26: not shipped. Shorting clean downtrends is not modelled by the harness.
+
+### 2026-12-12 (weekly routine, run 12/13) — 10 new ideas vs big-bet LIVE, none pass; "held satellites must keep 55% confidence" (d1) is the new top candidate
+
+Scripts: `exp_1212_review.py` (benchmarks + counterfactual), `exp_1212.py` (10 ideas + c1 re-check), `exp_1212b.py` (trying to break d1)
+-> `data/exp_1212*.txt`. New harness features, all off by default (LIVE to 12/12: full +12,078% / MDD 62.3, static +589% / MDD 57.6):
+`held_conf_min`, `r2_pow`, `earn_trim`, `decay_exit`, `fast_dd`, score_mode `tq_rel`.
+
+**Health: OK.** Decisions logged every weekday 12/07–12/11 (3 scans/day; 2 recorded on 12/11). 0 growth fills: by design, every scan
+held CRM + USO (top-2 trend quality among names past the gate; MSFT shortlisted at 63–70%, META ranked below on trend quality). No 0-byte
+state files. Halt off by design (no drawdown reasons). Pytest 847 passed. The ledger was rebuilt from Tiger's real fills on 12/05 (9c3ad699,
+outside this routine): growth cash_reserve is now −$74.85 (fully invested). Ledger $3,427.91 (12/11) vs Tiger CRM 10 × $164.95 + USO 14 ×
+$129.30 − $74.85 = $3,384.84 at Tiger's weekend marks: OK. **Event guard:** `event_flags.json` last refreshed 12/09 (AMD / META 8-K item
+5.02, not blocking); 12/10 and 12/11 left it unchanged, which is the module's designed fallback when the SEC ticker directory can't be fetched
+(the previous flags are kept). No wrong blocks. Not an ops fault for trading; worth a look in the Render logs if it persists.
+
+**Review (12/04 close → 12/11 close).**
+
+| | Week | Since start |
+|---|---|---|
+| Growth (rebuilt ledger) | **−6.5%** ($3,667.57 → $3,427.91) | −31.4% (from $5,000 on 8/12) |
+| Dividend (ledger, rebuilt 12/05) | −1.7% ($31,298.72 → $30,766.47) | +2.6% (from $30,000 on 8/15) |
+| SPY | −3.1% | −8.7% (from 8/12) |
+| QQQ | −2.1% | −11.5% |
+
+- No trades: 0 closed trips, $0 commissions. All of the loss is from holding: CRM −8.7% (now −17% vs its $198.82 cost, 3% above its 20% stop at
+  ~$159) and USO −7.0% (crude fell). XLE −6.5% too, so c1 would not have helped this week. META +9.9% was not held (trend quality 0.04).
+- Why growth trails dividend by 34 pts since inception: two 50% bets with beta > 1 in a falling tape (SPY −8.7%, QQQ −11.5% since 8/12), 3
+  stop-outs in late November, and CRM's earnings drop. Dividend holds 6 defensive names (ABBV/CVX/JEPI/KO/MO/SPYD) with ~15% cash.
+- Counterfactual: the harness path from 11/20 holds the same CRM 10 / USO 14 (−7.8% to 12/11); live from the same date (rebuilt ledger
+  $3,630) is −5.6%: no execution drift. The long 2020 harness path stopped out of CRM on 12/11 (its cost basis is higher) and holds META + USO.
+
+**Shipped-change checks.** 1ae75acc big-bet: equity $3,428 vs the 60% drawdown trigger (~$2,054 from the $5,135 peak): 33% down, not hit.
+1dc93d27 halt off: never halted. 1d78a173 event guard: no wrong blocks (refresh gap above). 039bc977 index core: dormant (core_pct=0).
+1fd12930 trendq: next 4-week check 12/19. b67e50f0 / d47948f8: dormant (halt off).
+
+**Tests vs current LIVE (big-bet, halt off), END 12/12.**
+
+| Idea | Full | Static | Windows / jack / nudge / WF | Verdict |
+|---|---|---|---|---|
+| **d1 held satellite must keep confidence ≥ 50** | **15,378%** (63.0) | **651%** (54.6) | 2/4 (W1, W3 tie), **15/20**, nudge 40 ✗ (−490), **WF ok** | candidate, re-centred below |
+| d2 confidence gate 65 | 8,843% | 386% | 0/4, 1/20 | ✗✗ |
+| d3 gate new entries on trendq ≥ 0.05 instead of confidence | 7,294% | 575% (51.0) | 1/4, 3/20 | ✗✗ |
+| d4 trendq with R²^0.5 | 7,933% | 586% | 1/4, 6/20 | ✗ |
+| d5 sector tilt weight 0.2 | 10,182% | 528% | 1/4, 7/20, WF picks LIVE | ✗ |
+| d6 halve a held satellite 1 session before earnings | 8,457% | 517% | 0/4, 2/20, orders +29% | ✗✗ (as 11/01 predicted) |
+| d7 drop a satellite once trendq < 50% of its entry trendq | 10,230% (65.8) | 654% | 0/4, 4/20 | ✗ |
+| d8 trend window 100d | 5,821% | 426% | 2/4, 7/20 | ✗✗ |
+| d9 trendq on 63d while QQQ is >10% off its 126d high | 4,657% (72.0) | 325% | 0/4, 3/20 | ✗✗ |
+| d10 trendq of price / SPY (relative-strength trend) | 9,130% | 725% | 1/4, 11/20 | ✗ |
+| c1 re-check (XLE in, USO/UNG out) | 16,013% | 917% (52.1) | 3/4, 16/20, WF ✗ (IS picks LIVE) | unchanged: fails WF only |
+
+**Trying to break d1** (`exp_1212b.py`). Threshold sweep (full / static return): 30 → 12,180 / 589 (= LIVE, never binds); 40 → 11,588 / 551;
+44 → 13,385 / 660; 48 → 15,476 / 671; 50 → 15,378 / 651; 55 → 13,753 / 785; 60 → 14,008 / 811; 66 → 16,137 / 1,120; 70 → 16,205 / 1,099
+(MDD 41.9 static, but orders 419 vs 276). Every threshold from 44 up beats LIVE on BOTH universes, static MDD falls as it rises. Paired
+capital sweep $4.0–6.0k: **22/22 paths on both universes** at 50 and at 60; start dates 2020/21/22/23: **4/4 on both** (static 2022 start
++73% / +106% vs +43%). Ship bar re-centred: **55** → windows 2/4 (W1 tie, W2 +16, W3 −23, W4 +73), jack 13/20, static 785% vs 589%,
+nudges 44/66 +1,307 / +4,059, WF ok (IS picks 66, OOS 1,187% vs 1,138%) → **fails only the windows check**. 60 → windows 1/4, jack 9/20.
+**Mechanism:** held names skip the 70% entry gate entirely, so a satellite whose composite score has decayed (momentum gone, sector
+out of favour) keeps a 50% slot until the 20% stop, while names that would pass the gate wait. A softer hold-gate retires decayed bets
+before the stop. Today's book (confidence ≈ CRM 62, USO 60 from the logged scores) would not change at 55.
+Not shipped: fails bar item 2 (needs 3 of 4 windows beaten; W1 never binds, W3 loses 23 pts).
+
+**Top 3:** 1) **d1 hold-gate at 55%** — passes WF, jackknife, static, nudges, 22/22 capitals and 4/4 starts on both universes; fails only the
+windows count (W1 a tie, W3 −23 pts). Needs the user's call, or a shadow log. 2) **c1 XLE instead of USO/UNG** — unchanged: fails WF only.
+3) d10 relative-strength trendq — static 725% vs 589% but jackknife 11/20 and nudges fail: weak.
