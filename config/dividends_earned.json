@@ -1,8 +1,9 @@
 {
-  "as_of": "2026-12-13",
+  "as_of": "2026-12-14",
   "year": 2026,
   "total_by_currency": {
-    "USD": 368.31
+    "USD": 368.31,
+    "AUD": 25.28
   },
   "payments": [
     {
@@ -94,6 +95,15 @@
       "currency": "USD",
       "ex_date": "2026-12-01",
       "pay_date": "2026-12-15"
+    },
+    {
+      "symbol": "JEPI",
+      "amount_per_share": 0.315955,
+      "shares_held": 80,
+      "total_amount": 25.28,
+      "currency": "AUD",
+      "ex_date": "2026-12-14",
+      "pay_date": "2027-01-06"
     }
   ],
   "note": ""
