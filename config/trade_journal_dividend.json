@@ -152,5 +152,19 @@
     "closed_at": null,
     "exit_price": null,
     "realized_pnl": null
+  },
+  {
+    "symbol": "JNJ",
+    "sleeve": "core",
+    "position_type": "long",
+    "quantity": 17,
+    "entry_price": 254.69499999999996,
+    "confidence_pct": 71.5,
+    "reason": "increase toward target 14% of capital (core)",
+    "opened_at": "2026-12-14T14:35:33.803758+00:00",
+    "status": "OPEN",
+    "closed_at": null,
+    "exit_price": null,
+    "realized_pnl": null
   }
 ]
