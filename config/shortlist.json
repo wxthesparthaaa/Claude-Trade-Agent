@@ -1,46 +1,46 @@
 [
   {
-    "symbol": "MSFT",
-    "sleeve": "satellite",
-    "first_seen": "2026-12-04",
-    "last_updated": "2026-12-11",
-    "confidence_pct": 69.3,
-    "previous_confidence_pct": 69.3,
-    "score": 0.12205207075604099,
-    "price": 441.6,
-    "reason": "confidence 69.3% -- watching for 70%+ to become a trade proposal"
-  },
-  {
     "symbol": "O39.SI",
     "sleeve": "core",
     "first_seen": "2026-12-11",
-    "last_updated": "2026-12-11",
-    "confidence_pct": 69.0,
+    "last_updated": "2026-12-14",
+    "confidence_pct": 66.9,
     "previous_confidence_pct": 69.0,
-    "score": 0.1197098065795585,
-    "price": 25.46,
-    "reason": "confidence 69.0% -- watching for 70%+ to become a trade proposal"
+    "score": 0.10572229551451189,
+    "price": 24.97,
+    "reason": "confidence 66.9% -- watching for 70%+ to become a trade proposal"
   },
   {
-    "symbol": "D05.SI",
-    "sleeve": "core",
-    "first_seen": "2026-11-25",
-    "last_updated": "2026-12-11",
-    "confidence_pct": 62.3,
-    "previous_confidence_pct": 62.3,
-    "score": 0.07559893351813884,
-    "price": 63.64,
-    "reason": "confidence 62.3% -- watching for 70%+ to become a trade proposal"
+    "symbol": "MSFT",
+    "sleeve": "satellite",
+    "first_seen": "2026-12-04",
+    "last_updated": "2026-12-14",
+    "confidence_pct": 66.5,
+    "previous_confidence_pct": 69.3,
+    "score": 0.10274248043172363,
+    "price": 439.91,
+    "reason": "confidence 66.5% -- watching for 70%+ to become a trade proposal"
+  },
+  {
+    "symbol": "AMZN",
+    "sleeve": "satellite",
+    "first_seen": "2026-12-14",
+    "last_updated": "2026-12-14",
+    "confidence_pct": 64.5,
+    "previous_confidence_pct": null,
+    "score": 0.08946971284845945,
+    "price": 252.39,
+    "reason": "confidence 64.5% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "SCHD",
     "sleeve": "core",
     "first_seen": "2026-12-09",
-    "last_updated": "2026-12-11",
-    "confidence_pct": 61.9,
+    "last_updated": "2026-12-14",
+    "confidence_pct": 61.1,
     "previous_confidence_pct": 61.9,
-    "score": 0.07251667375898896,
-    "price": 34.35,
-    "reason": "confidence 61.9% -- watching for 70%+ to become a trade proposal"
+    "score": 0.06781043788630631,
+    "price": 34.02,
+    "reason": "confidence 61.1% -- watching for 70%+ to become a trade proposal"
   }
 ]
