@@ -1,57 +1,46 @@
 [
   {
-    "symbol": "MSFT",
-    "sleeve": "satellite",
-    "first_seen": "2026-12-04",
-    "last_updated": "2026-12-15",
-    "confidence_pct": 69.1,
-    "previous_confidence_pct": 67.2,
-    "score": 0.12069953610418555,
-    "price": 433.35,
-    "reason": "confidence 69.1% -- watching for 70%+ to become a trade proposal"
-  },
-  {
     "symbol": "AMZN",
     "sleeve": "satellite",
     "first_seen": "2026-12-14",
-    "last_updated": "2026-12-15",
-    "confidence_pct": 64.6,
-    "previous_confidence_pct": 64.9,
-    "score": 0.09039024390243909,
-    "price": 256.3,
-    "reason": "confidence 64.6% -- watching for 70%+ to become a trade proposal"
+    "last_updated": "2026-12-16",
+    "confidence_pct": 67.6,
+    "previous_confidence_pct": 64.6,
+    "score": 0.11039024390243908,
+    "price": 250.87,
+    "reason": "confidence 67.6% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "O39.SI",
     "sleeve": "core",
     "first_seen": "2026-12-11",
-    "last_updated": "2026-12-15",
-    "confidence_pct": 64.2,
+    "last_updated": "2026-12-16",
+    "confidence_pct": 63.7,
     "previous_confidence_pct": 64.2,
-    "score": 0.08743625855956484,
-    "price": 24.6,
-    "reason": "confidence 64.2% -- watching for 70%+ to become a trade proposal"
+    "score": 0.08441722746735135,
+    "price": 24.38,
+    "reason": "confidence 63.7% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "SCHD",
     "sleeve": "core",
     "first_seen": "2026-12-09",
-    "last_updated": "2026-12-15",
-    "confidence_pct": 62.3,
-    "previous_confidence_pct": 61.5,
-    "score": 0.07564309652779318,
-    "price": 33.595,
-    "reason": "confidence 62.3% -- watching for 70%+ to become a trade proposal"
+    "last_updated": "2026-12-16",
+    "confidence_pct": 62.4,
+    "previous_confidence_pct": 62.3,
+    "score": 0.07580145455228879,
+    "price": 33.04,
+    "reason": "confidence 62.4% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "DBC",
     "sleeve": "satellite",
     "first_seen": "2026-12-14",
-    "last_updated": "2026-12-15",
+    "last_updated": "2026-12-16",
     "confidence_pct": 61.5,
-    "previous_confidence_pct": 60.7,
-    "score": 0.06999152095310923,
-    "price": 28.475,
+    "previous_confidence_pct": 61.5,
+    "score": 0.07001222777525369,
+    "price": 28.4,
     "reason": "confidence 61.5% -- watching for 70%+ to become a trade proposal"
   }
 ]
