@@ -1,26 +1,4 @@
 {
   "scan_id": "2026-12-16",
-  "items": [
-    {
-      "id": "2026-12-16-CRM-SELL",
-      "symbol": "CRM",
-      "action": "SELL",
-      "quantity": 10,
-      "notional": 1611.0,
-      "reason": "no longer a target position -- full exit",
-      "sleeve": "satellite",
-      "strategy_key": "satellite_momentum",
-      "score": 0.1514944777227828,
-      "currency": "USD",
-      "exchange": "",
-      "price_at_scan": 161.1,
-      "current_position_qty": 10,
-      "target_pct": null,
-      "capital_at_scan": 3388.4305,
-      "projected_position_pct": 0.0,
-      "projected_total_utilization_pct": 0.6776861,
-      "position_type": "long",
-      "confidence_pct": 73.3
-    }
-  ]
+  "items": []
 }
