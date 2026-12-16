@@ -4,11 +4,11 @@
     "sleeve": "satellite",
     "first_seen": "2026-12-14",
     "last_updated": "2026-12-16",
-    "confidence_pct": 67.6,
+    "confidence_pct": 67.7,
     "previous_confidence_pct": 67.6,
-    "score": 0.11039024390243908,
-    "price": 250.87,
-    "reason": "confidence 67.6% -- watching for 70%+ to become a trade proposal"
+    "score": 0.1111578947368421,
+    "price": 247.8438,
+    "reason": "confidence 67.7% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "O39.SI",
@@ -18,7 +18,7 @@
     "confidence_pct": 63.7,
     "previous_confidence_pct": 63.7,
     "score": 0.08441722746735135,
-    "price": 24.43,
+    "price": 24.75,
     "reason": "confidence 63.7% -- watching for 70%+ to become a trade proposal"
   },
   {
@@ -26,21 +26,21 @@
     "sleeve": "core",
     "first_seen": "2026-12-09",
     "last_updated": "2026-12-16",
-    "confidence_pct": 62.4,
+    "confidence_pct": 63.6,
     "previous_confidence_pct": 62.4,
-    "score": 0.07580145455228879,
-    "price": 33.04,
-    "reason": "confidence 62.4% -- watching for 70%+ to become a trade proposal"
+    "score": 0.08347402579139436,
+    "price": 32.905,
+    "reason": "confidence 63.6% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "DBC",
     "sleeve": "satellite",
     "first_seen": "2026-12-14",
     "last_updated": "2026-12-16",
-    "confidence_pct": 61.5,
+    "confidence_pct": 60.3,
     "previous_confidence_pct": 61.5,
-    "score": 0.07001222777525369,
-    "price": 28.4,
-    "reason": "confidence 61.5% -- watching for 70%+ to become a trade proposal"
+    "score": 0.06281037194435317,
+    "price": 28.58,
+    "reason": "confidence 60.3% -- watching for 70%+ to become a trade proposal"
   }
 ]
