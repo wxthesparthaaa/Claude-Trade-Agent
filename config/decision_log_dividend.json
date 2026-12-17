@@ -8,99 +8,6 @@
         "symbol": "JEPI",
         "sleeve": "core",
         "reason": "top core pick this period",
-        "score": 0.06072374183949711
-      },
-      {
-        "date": "2026-11-19",
-        "action": "hold",
-        "symbol": "SPYD",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.03170922280493419
-      },
-      {
-        "date": "2026-11-19",
-        "action": "shortlist",
-        "symbol": "O",
-        "sleeve": "core",
-        "reason": "confidence 58.3% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.020040787934499354
-      },
-      {
-        "date": "2026-11-19",
-        "action": "hold",
-        "symbol": "KO",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.0442688858109574
-      },
-      {
-        "date": "2026-11-19",
-        "action": "shortlist",
-        "symbol": "JNJ",
-        "sleeve": "core",
-        "reason": "confidence 66.0% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.039752552963302636
-      },
-      {
-        "date": "2026-11-19",
-        "action": "shortlist",
-        "symbol": "PG",
-        "sleeve": "core",
-        "reason": "confidence 66.6% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.041468604319680705
-      },
-      {
-        "date": "2026-11-19",
-        "action": "shortlist",
-        "symbol": "VZ",
-        "sleeve": "core",
-        "reason": "confidence 61.8% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.028960190877652593
-      },
-      {
-        "date": "2026-11-19",
-        "action": "shortlist",
-        "symbol": "XOM",
-        "sleeve": "core",
-        "reason": "confidence 68.2% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.04575136081283032
-      },
-      {
-        "date": "2026-11-19",
-        "action": "hold",
-        "symbol": "CVX",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.06596025143842173
-      },
-      {
-        "date": "2026-11-19",
-        "action": "hold",
-        "symbol": "ABBV",
-        "sleeve": "core",
-        "reason": "top core pick this period",
-        "score": 0.08926807697038744
-      },
-      {
-        "date": "2026-11-19",
-        "action": "shortlist",
-        "symbol": "MO",
-        "sleeve": "core",
-        "reason": "confidence 67.2% -- below the 70% execute threshold, shortlisted for re-scoring",
-        "score": 0.042951331848321984
-      }
-    ]
-  },
-  {
-    "date": "2026-11-19",
-    "decisions": [
-      {
-        "date": "2026-11-19",
-        "action": "hold",
-        "symbol": "JEPI",
-        "sleeve": "core",
-        "reason": "top core pick this period",
         "score": 0.060840215359767
       },
       {
@@ -5464,6 +5371,91 @@
         "sleeve": "core",
         "reason": "top core pick this period",
         "score": 0.0690515366626656
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "decisions": [
+      {
+        "date": "2026-12-17",
+        "action": "hold",
+        "symbol": "JEPI",
+        "sleeve": "core",
+        "reason": "top core pick this period",
+        "score": 0.06457118895251909
+      },
+      {
+        "date": "2026-12-17",
+        "action": "hold",
+        "symbol": "SPYD",
+        "sleeve": "core",
+        "reason": "top core pick this period",
+        "score": 0.03725049624060151
+      },
+      {
+        "date": "2026-12-17",
+        "action": "shortlist",
+        "symbol": "O",
+        "sleeve": "core",
+        "reason": "confidence 63.0% -- below the 70% execute threshold, shortlisted for re-scoring",
+        "score": 0.031978761974309634
+      },
+      {
+        "date": "2026-12-17",
+        "action": "hold",
+        "symbol": "KO",
+        "sleeve": "core",
+        "reason": "top core pick this period",
+        "score": 0.06487610486554393
+      },
+      {
+        "date": "2026-12-17",
+        "action": "hold",
+        "symbol": "JNJ",
+        "sleeve": "core",
+        "reason": "top core pick this period",
+        "score": 0.058841037791708115
+      },
+      {
+        "date": "2026-12-17",
+        "action": "shortlist",
+        "symbol": "PG",
+        "sleeve": "core",
+        "reason": "confidence 68.3% -- below the 70% execute threshold, shortlisted for re-scoring",
+        "score": 0.04596401157204786
+      },
+      {
+        "date": "2026-12-17",
+        "action": "shortlist",
+        "symbol": "VZ",
+        "sleeve": "core",
+        "reason": "confidence 67.4% -- below the 70% execute threshold, shortlisted for re-scoring",
+        "score": 0.04367307044178775
+      },
+      {
+        "date": "2026-12-17",
+        "action": "hold",
+        "symbol": "CVX",
+        "sleeve": "core",
+        "reason": "top core pick this period",
+        "score": 0.07447438699314676
+      },
+      {
+        "date": "2026-12-17",
+        "action": "hold",
+        "symbol": "ABBV",
+        "sleeve": "core",
+        "reason": "top core pick this period",
+        "score": 0.08769448246622993
+      },
+      {
+        "date": "2026-12-17",
+        "action": "hold",
+        "symbol": "MO",
+        "sleeve": "core",
+        "reason": "top core pick this period",
+        "score": 0.06427900326797382
       }
     ]
   }
