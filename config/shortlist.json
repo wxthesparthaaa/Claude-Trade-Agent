@@ -5,7 +5,7 @@
     "first_seen": "2026-12-17",
     "last_updated": "2026-12-17",
     "confidence_pct": 65.5,
-    "previous_confidence_pct": null,
+    "previous_confidence_pct": 65.5,
     "score": 0.09619835194049761,
     "price": 326.57,
     "reason": "confidence 65.5% -- watching for 70%+ to become a trade proposal"
@@ -16,7 +16,7 @@
     "first_seen": "2026-12-14",
     "last_updated": "2026-12-17",
     "confidence_pct": 64.7,
-    "previous_confidence_pct": 67.7,
+    "previous_confidence_pct": 64.7,
     "score": 0.0911578947368421,
     "price": 250.29,
     "reason": "confidence 64.7% -- watching for 70%+ to become a trade proposal"
@@ -38,9 +38,9 @@
     "first_seen": "2026-12-11",
     "last_updated": "2026-12-17",
     "confidence_pct": 61.1,
-    "previous_confidence_pct": 63.7,
+    "previous_confidence_pct": 61.1,
     "score": 0.0674678446147849,
-    "price": 24.43,
+    "price": 24.17,
     "reason": "confidence 61.1% -- watching for 70%+ to become a trade proposal"
   },
   {
