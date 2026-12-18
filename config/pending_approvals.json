@@ -1,4 +1,47 @@
 {
-  "scan_id": "2026-12-17",
-  "items": []
+  "scan_id": "2026-12-18",
+  "items": [
+    {
+      "id": "2026-12-18-AAPL-BUY",
+      "symbol": "AAPL",
+      "action": "BUY",
+      "quantity": 5,
+      "notional": 1643.65,
+      "reason": "increase toward target 50% of capital (satellite)",
+      "sleeve": "satellite",
+      "strategy_key": "satellite_momentum",
+      "score": 0.16949633358869817,
+      "currency": "USD",
+      "exchange": "",
+      "price_at_scan": 328.73,
+      "current_position_qty": 0,
+      "target_pct": 0.5,
+      "capital_at_scan": 3390.2705,
+      "projected_position_pct": 0.5,
+      "projected_total_utilization_pct": 0.6780541,
+      "position_type": "long",
+      "confidence_pct": 75.6
+    },
+    {
+      "id": "2026-12-18-MSFT-SELL",
+      "symbol": "MSFT",
+      "action": "SELL",
+      "quantity": 3,
+      "notional": 1317.6,
+      "reason": "no longer a target position -- full exit",
+      "sleeve": "satellite",
+      "strategy_key": "satellite_momentum",
+      "score": 0.2631245589095236,
+      "currency": "USD",
+      "exchange": "",
+      "price_at_scan": 439.2,
+      "current_position_qty": 3,
+      "target_pct": null,
+      "capital_at_scan": 3390.2705,
+      "projected_position_pct": 0.0,
+      "projected_total_utilization_pct": 0.6780541,
+      "position_type": "long",
+      "confidence_pct": 85.2
+    }
+  ]
 }
