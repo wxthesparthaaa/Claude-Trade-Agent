@@ -1,0 +1,55 @@
+=== A. What a 30-day at-the-money call is, by volatility (S=100, strike 100, 30 days) ===
+  vol  premium  $ of stock per $100 premium  breakeven move |   value after an instant -5% drop (29d left) | at expiry: -5% / +5% / +10% / +20%
+  15%     1.84                 $5,437 (54x)            1.8% |                                         -86% | -100% / +172% / +444% / +987%
+  25%     2.98                 $3,356 (34x)            3.0% |                                         -67% | -100% / +68% / +236% / +571%
+  40%     4.69                 $2,132 (21x)            4.7% |                                         -49% | -100% / +7% / +113% / +326%
+  60%     6.97                 $1,435 (14x)            7.0% |                                         -36% | -100% / -28% / +43% / +187%
+   ('$ of stock per $100 premium' = the real leverage; 'breakeven move' = how far the stock must rise by expiry just to get your money back)
+
+History used: SPY 34y, QQQ 28y, AAPL 37y, MSFT 37y, AMZN 30y, NVDA 28y, TSLA 16y, META 15y, KO 37y, JNJ 37y, XOM 37y, JPM 37y, INTC 37y, BAC 37y
+
+=== B. Buy a 30-day ATM call every month on real history, priced at 1.00 x trailing 30-day realised vol ===
+symbol  trades  expired worthless  lost >50%  won >=100%  won >=300%  avg return   median |  stock avg/month
+SPY        403                35%        45%         27%          4%        +23%     -21% |           +0.96%
+QQQ        329                40%        45%         31%          5%        +31%     -11% |           +1.08%
+AAPL       440                40%        49%         30%         12%        +49%     -43% |           +2.34%
+MSFT       440                38%        48%         27%          8%        +37%     -40% |           +1.91%
+AMZN       351                39%        48%         30%         10%        +51%     -30% |           +3.45%
+NVDA       331                39%        49%         30%         11%        +58%     -48% |           +3.89%
+TSLA       194                43%        54%         27%         10%        +47%     -73% |           +4.51%
+META       171                36%        45%         25%          5%        +29%     -27% |           +2.51%
+KO         440                42%        50%         23%          7%        +21%     -49% |           +1.05%
+JNJ        440                43%        52%         26%          7%        +24%     -64% |           +1.16%
+XOM        440                43%        54%         23%          6%        +12%     -61% |           +1.07%
+JPM        440                41%        49%         26%          9%        +28%     -46% |           +1.52%
+INTC       440                41%        52%         23%          9%        +23%     -59% |           +1.65%
+BAC        440                44%        50%         26%          7%        +22%     -51% |           +1.12%
+ALL       5299                40%        49%         27%          8%        +31%     -47% |           +1.84%
+   growth of $10,000 over each stock's whole history (monthly steps), median across the 14 names:
+     all-in on calls every month          median $             0   worst $           0   best $               0
+     10% of money in calls, 90% cash      median $     2,594,841   worst $      22,210   best $  16,832,056,784
+     just own the stock                   median $       823,596   worst $     129,275   best $      36,932,074
+     names where the all-in calls strategy ended below $100 (a 99% loss): 14 of 14
+
+=== B. Buy a 30-day ATM call every month on real history, priced at 1.15 x trailing 30-day realised vol ===
+symbol  trades  expired worthless  lost >50%  won >=100%  won >=300%  avg return   median |  stock avg/month
+SPY        403                35%        47%         23%          3%         +9%     -31% |           +0.96%
+QQQ        329                40%        46%         26%          4%        +15%     -22% |           +1.08%
+AAPL       440                40%        50%         27%          8%        +30%     -50% |           +2.34%
+MSFT       440                38%        49%         23%          6%        +20%     -47% |           +1.91%
+AMZN       351                39%        48%         25%          7%        +32%     -39% |           +3.45%
+NVDA       331                39%        50%         27%          9%        +38%     -54% |           +3.89%
+TSLA       194                43%        54%         25%          8%        +28%     -76% |           +4.51%
+META       171                36%        46%         20%          4%        +13%     -36% |           +2.51%
+KO         440                42%        52%         21%          5%         +7%     -55% |           +1.05%
+JNJ        440                43%        52%         23%          6%         +9%     -68% |           +1.16%
+XOM        440                43%        55%         17%          4%         -1%     -66% |           +1.07%
+JPM        440                41%        51%         23%          5%        +12%     -53% |           +1.52%
+INTC       440                41%        52%         19%          6%         +7%     -64% |           +1.65%
+BAC        440                44%        52%         22%          5%         +7%     -57% |           +1.12%
+ALL       5299                40%        51%         23%          6%        +15%     -54% |           +1.84%
+   growth of $10,000 over each stock's whole history (monthly steps), median across the 14 names:
+     all-in on calls every month          median $             0   worst $           0   best $               0
+     10% of money in calls, 90% cash      median $        29,444   worst $         130   best $      22,905,119
+     just own the stock                   median $       823,596   worst $     129,275   best $      36,932,074
+     names where the all-in calls strategy ended below $100 (a 99% loss): 14 of 14

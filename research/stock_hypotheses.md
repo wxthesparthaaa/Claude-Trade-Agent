@@ -1202,3 +1202,15 @@ Not shipped: fails bar item 2 (needs 3 of 4 windows beaten; W1 never binds, W3 l
 **Top 3:** 1) **d1 hold-gate at 55%** — passes WF, jackknife, static, nudges, 22/22 capitals and 4/4 starts on both universes; fails only the
 windows count (W1 a tie, W3 −23 pts). Needs the user's call, or a shadow log. 2) **c1 XLE instead of USO/UNG** — unchanged: fails WF only.
 3) d10 relative-strength trendq — static 725% vs 589% but jackknife 11/20 and nudges fail: weak.
+
+### 2026-12-20 (user-requested) — reel "Options explained by an $80M trader" (Decoded Genius): is it true?
+
+`options_claims_check.py` -> `data/options_claims_check.txt`. Black-Scholes model on 14 US names with 15-37 years of daily history (no option
+price history exists here, so a model, not a record), buying a 30-day at-the-money call every month and holding to expiry. Results at
+implied vol = 1.15 x realised (the long-run gap; 1.00 is generous to the buyer): 40% of trades expired worthless, 51% lost more than half the
+premium, 23% made 2x or more, 6% made 4x or more, median trade -54% (k=1.00: -47%). Putting ALL money into calls each month ended near zero for
+14 of 14 names; 10% of money in calls beat owning the stock only if options were priced at exactly realised vol (k=1.00, and on stocks that
+mostly rose a lot: survivorship), and lost badly at k=1.15 (median $29k vs $824k from $10k). The reel's claims: ~10x leverage (really 14-54x
+for a 30-day ATM call), "lose all if it falls 5%" (an instant 5% drop costs 36-86% of the premium; 100% only at expiry), "stock +10-20% ->
+option +100-200%" (true or higher), worst case = the premium (true for buyers). Omits time decay, breakeven (1.8-7% for a 30-day ATM call) and
+position size. The $20K -> $80M claim is unverifiable. Not an input to the bot (the bot trades shares only).
