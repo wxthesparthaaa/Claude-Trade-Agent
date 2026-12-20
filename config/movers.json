@@ -2,14 +2,256 @@
   "US": {
     "as_of": "2026-12-20",
     "region": "US",
-    "entries": [],
-    "note": "No movers data yet -- refreshes daily on weekday mornings."
+    "entries": [
+      {
+        "symbol": "NVDA",
+        "name": "NVIDIA",
+        "change_rate": 0.025042,
+        "rank": 1
+      },
+      {
+        "symbol": "MU",
+        "name": "Micron Technology",
+        "change_rate": -0.062153,
+        "rank": 2
+      },
+      {
+        "symbol": "SOXL",
+        "name": "Direxion Daily Semiconductors Bull 3x Shares",
+        "change_rate": 0.003769,
+        "rank": 3
+      },
+      {
+        "symbol": "ANT",
+        "name": "Anthropic",
+        "change_rate": 0.127782,
+        "rank": 4
+      },
+      {
+        "symbol": "SOXS",
+        "name": "Direxion Daily Semiconductors Bear 3x Shares",
+        "change_rate": 0.005574,
+        "rank": 5
+      },
+      {
+        "symbol": "SNDK",
+        "name": "SanDisk Corp.",
+        "change_rate": -0.043811,
+        "rank": 6
+      },
+      {
+        "symbol": "TSLA",
+        "name": "Tesla Motors",
+        "change_rate": 0.046007,
+        "rank": 7
+      },
+      {
+        "symbol": "MUU",
+        "name": "Direxion Daily MU Bull 2X Shares",
+        "change_rate": -0.130063,
+        "rank": 8
+      },
+      {
+        "symbol": "AAPL",
+        "name": "Apple",
+        "change_rate": 0.027469,
+        "rank": 9
+      },
+      {
+        "symbol": "SPCX",
+        "name": "SpaceX",
+        "change_rate": 0.010432,
+        "rank": 10
+      },
+      {
+        "symbol": "AMD",
+        "name": "Advanced Micro Devices",
+        "change_rate": 0.01116,
+        "rank": 11
+      },
+      {
+        "symbol": "GOOG",
+        "name": "Alphabet",
+        "change_rate": 0.01206,
+        "rank": 12
+      },
+      {
+        "symbol": "PLTR",
+        "name": "Palantir",
+        "change_rate": 0.048563,
+        "rank": 13
+      },
+      {
+        "symbol": "TQQQ",
+        "name": "ProShares UltraPro QQQ",
+        "change_rate": 0.04601,
+        "rank": 14
+      },
+      {
+        "symbol": "NBIS",
+        "name": "NEBIUS",
+        "change_rate": 0.037424,
+        "rank": 15
+      },
+      {
+        "symbol": "INTC",
+        "name": "Intel",
+        "change_rate": 0.003584,
+        "rank": 16
+      },
+      {
+        "symbol": "AVGO",
+        "name": "Broadcom",
+        "change_rate": 0.005141,
+        "rank": 17
+      },
+      {
+        "symbol": "KO",
+        "name": "Coca-Cola",
+        "change_rate": 0.006358,
+        "rank": 18
+      },
+      {
+        "symbol": "SKHY",
+        "name": "SK hynix",
+        "change_rate": -0.033328,
+        "rank": 19
+      },
+      {
+        "symbol": "MSFT",
+        "name": "Microsoft",
+        "change_rate": 0.029485,
+        "rank": 20
+      },
+      {
+        "symbol": "SNXX",
+        "name": "Tradr 2X Long SNDK Daily ETF",
+        "change_rate": -0.091553,
+        "rank": 21
+      },
+      {
+        "symbol": "CRWV",
+        "name": "CoreWeave, Inc.",
+        "change_rate": 0.075567,
+        "rank": 22
+      },
+      {
+        "symbol": "QQQ",
+        "name": "Invesco QQQ",
+        "change_rate": 0.015748,
+        "rank": 23
+      },
+      {
+        "symbol": "MRNA",
+        "name": "Moderna, Inc.",
+        "change_rate": -0.005329,
+        "rank": 24
+      },
+      {
+        "symbol": "GOOGL",
+        "name": "Alphabet",
+        "change_rate": 0.009181,
+        "rank": 25
+      },
+      {
+        "symbol": "TSM",
+        "name": "Taiwan Semiconductor Manufacturing",
+        "change_rate": -0.005629,
+        "rank": 26
+      },
+      {
+        "symbol": "META",
+        "name": "Meta Platforms",
+        "change_rate": 0.012305,
+        "rank": 27
+      },
+      {
+        "symbol": "SQQQ",
+        "name": "ProShares UltraPro Short QQQ",
+        "change_rate": -0.045707,
+        "rank": 28
+      },
+      {
+        "symbol": "NVDL",
+        "name": "GraniteShares 2x Long NVDA Daily ETF",
+        "change_rate": 0.049505,
+        "rank": 29
+      },
+      {
+        "symbol": "AMZN",
+        "name": "Amazon.com",
+        "change_rate": 0.01908,
+        "rank": 30
+      }
+    ],
+    "note": ""
   },
   "HK": {
     "as_of": "2026-12-20",
     "region": "HK",
-    "entries": [],
-    "note": "No movers data yet -- refreshes daily on weekday mornings."
+    "entries": [
+      {
+        "symbol": "00100",
+        "name": "MINIMAX-W",
+        "change_rate": 0.016729,
+        "rank": 1
+      },
+      {
+        "symbol": "07709",
+        "name": "CSOP SK Hynix Daily Max (2x) Leveraged Product",
+        "change_rate": -0.007478,
+        "rank": 2
+      },
+      {
+        "symbol": "02513",
+        "name": "Z.AI",
+        "change_rate": 0.071879,
+        "rank": 3
+      },
+      {
+        "symbol": "01810",
+        "name": "XIAOMI-W",
+        "change_rate": 0.002483,
+        "rank": 4
+      },
+      {
+        "symbol": "09988",
+        "name": "BABA-W",
+        "change_rate": -0.006707,
+        "rank": 5
+      },
+      {
+        "symbol": "00700",
+        "name": "TENCENT",
+        "change_rate": -0.002924,
+        "rank": 6
+      },
+      {
+        "symbol": "00622",
+        "name": "OSHIDORI",
+        "change_rate": 0.057416,
+        "rank": 7
+      },
+      {
+        "symbol": "03690",
+        "name": "MEITUAN-W",
+        "change_rate": -0.010287,
+        "rank": 8
+      },
+      {
+        "symbol": "01347",
+        "name": "HUA HONG GRACE",
+        "change_rate": 0.021424,
+        "rank": 9
+      },
+      {
+        "symbol": "03308",
+        "name": "ZJ INNOLIGHT",
+        "change_rate": -0.029091,
+        "rank": 10
+      }
+    ],
+    "note": ""
   },
   "SG": {
     "as_of": "2026-12-20",
