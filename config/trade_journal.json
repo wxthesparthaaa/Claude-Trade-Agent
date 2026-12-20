@@ -294,20 +294,6 @@
     "realized_pnl": -44.31000000000006
   },
   {
-    "symbol": "CRM",
-    "sleeve": "satellite",
-    "position_type": "long",
-    "quantity": 10,
-    "entry_price": 197.93099999999998,
-    "confidence_pct": 74.8,
-    "reason": "increase toward target 21% of capital (satellite)",
-    "opened_at": "2026-11-11T14:35:24+00:00",
-    "status": "OPEN",
-    "closed_at": null,
-    "exit_price": null,
-    "realized_pnl": null
-  },
-  {
     "symbol": "AMD",
     "sleeve": "satellite",
     "position_type": "long",
@@ -334,5 +320,47 @@
     "closed_at": null,
     "exit_price": null,
     "realized_pnl": null
+  },
+  {
+    "symbol": "CRM",
+    "sleeve": "satellite",
+    "position_type": "long",
+    "quantity": 10,
+    "entry_price": 197.93099999999998,
+    "confidence_pct": 74.8,
+    "reason": "increase toward target 21% of capital (satellite)",
+    "opened_at": "2026-11-11T14:35:24+00:00",
+    "status": "CLOSED",
+    "closed_at": "2026-12-16T14:35:24.135400+00:00",
+    "exit_price": 157.38,
+    "realized_pnl": -405.5099999999999
+  },
+  {
+    "symbol": "AAPL",
+    "sleeve": "satellite",
+    "position_type": "long",
+    "quantity": 5,
+    "entry_price": 327.8,
+    "confidence_pct": 76.0,
+    "reason": "increase toward target 50% of capital (satellite)",
+    "opened_at": "2026-12-18T14:35:23.849873+00:00",
+    "status": "OPEN",
+    "closed_at": null,
+    "exit_price": null,
+    "realized_pnl": null
+  },
+  {
+    "symbol": "MSFT",
+    "sleeve": "satellite",
+    "position_type": "long",
+    "quantity": 3,
+    "entry_price": 422.83,
+    "confidence_pct": 74.8,
+    "reason": "increase toward target 50% of capital (satellite)",
+    "opened_at": "2026-12-16T14:35:24.135400+00:00",
+    "status": "CLOSED",
+    "closed_at": "2026-12-18T14:35:23.849873+00:00",
+    "exit_price": 443.33500000000004,
+    "realized_pnl": 61.51500000000016
   }
 ]
