@@ -4,21 +4,21 @@
     "sleeve": "satellite",
     "first_seen": "2026-12-18",
     "last_updated": "2026-12-21",
-    "confidence_pct": 67.6,
+    "confidence_pct": 63.0,
     "previous_confidence_pct": 67.6,
-    "score": 0.1100811890545127,
-    "price": 264.38,
-    "reason": "confidence 67.6% -- watching for 70%+ to become a trade proposal"
+    "score": 0.07961300243475286,
+    "price": 269.3,
+    "reason": "confidence 63.0% -- watching for 70%+ to become a trade proposal"
   },
   {
-    "symbol": "SCHD",
-    "sleeve": "core",
-    "first_seen": "2026-12-09",
+    "symbol": "DBC",
+    "sleeve": "satellite",
+    "first_seen": "2026-12-21",
     "last_updated": "2026-12-21",
-    "confidence_pct": 60.2,
-    "previous_confidence_pct": 60.2,
-    "score": 0.062132472869639764,
-    "price": 34.19,
-    "reason": "confidence 60.2% -- watching for 70%+ to become a trade proposal"
+    "confidence_pct": 61.8,
+    "previous_confidence_pct": null,
+    "score": 0.07231484410521175,
+    "price": 28.378,
+    "reason": "confidence 61.8% -- watching for 70%+ to become a trade proposal"
   }
 ]
