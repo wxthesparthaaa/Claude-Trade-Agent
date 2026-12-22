@@ -1,24 +1,35 @@
 [
   {
-    "symbol": "AMZN",
+    "symbol": "META",
     "sleeve": "satellite",
-    "first_seen": "2026-12-18",
+    "first_seen": "2026-12-22",
     "last_updated": "2026-12-22",
-    "confidence_pct": 66.0,
-    "previous_confidence_pct": 66.0,
-    "score": 0.09961300243475288,
-    "price": 269.62,
-    "reason": "confidence 66.0% -- watching for 70%+ to become a trade proposal"
+    "confidence_pct": 66.7,
+    "previous_confidence_pct": null,
+    "score": 0.10427708688339773,
+    "price": 727.09,
+    "reason": "confidence 66.7% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "DBC",
     "sleeve": "satellite",
     "first_seen": "2026-12-21",
     "last_updated": "2026-12-22",
-    "confidence_pct": 61.8,
+    "confidence_pct": 63.3,
     "previous_confidence_pct": 61.8,
-    "score": 0.0722658483572659,
-    "price": 28.46,
+    "score": 0.08194469563106367,
+    "price": 28.655,
+    "reason": "confidence 63.3% -- watching for 70%+ to become a trade proposal"
+  },
+  {
+    "symbol": "AMZN",
+    "sleeve": "satellite",
+    "first_seen": "2026-12-18",
+    "last_updated": "2026-12-22",
+    "confidence_pct": 61.8,
+    "previous_confidence_pct": 66.0,
+    "score": 0.07214239979510817,
+    "price": 270.96,
     "reason": "confidence 61.8% -- watching for 70%+ to become a trade proposal"
   }
 ]
