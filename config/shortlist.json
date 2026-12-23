@@ -1,24 +1,13 @@
 [
   {
-    "symbol": "META",
+    "symbol": "AMZN",
     "sleeve": "satellite",
-    "first_seen": "2026-12-22",
+    "first_seen": "2026-12-23",
     "last_updated": "2026-12-23",
-    "confidence_pct": 66.7,
-    "previous_confidence_pct": 66.7,
-    "score": 0.10427122789329467,
-    "price": 732.04,
-    "reason": "confidence 66.7% -- watching for 70%+ to become a trade proposal"
-  },
-  {
-    "symbol": "DBC",
-    "sleeve": "satellite",
-    "first_seen": "2026-12-21",
-    "last_updated": "2026-12-23",
-    "confidence_pct": 63.3,
-    "previous_confidence_pct": 63.3,
-    "score": 0.0819476346757193,
-    "price": 28.65,
-    "reason": "confidence 63.3% -- watching for 70%+ to become a trade proposal"
+    "confidence_pct": 62.2,
+    "previous_confidence_pct": null,
+    "score": 0.07500991145764503,
+    "price": 271.8601,
+    "reason": "confidence 62.2% -- watching for 70%+ to become a trade proposal"
   }
 ]
