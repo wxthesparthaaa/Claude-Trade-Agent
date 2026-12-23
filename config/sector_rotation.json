@@ -1,6 +1,6 @@
 {
   "US": {
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "region": "US",
     "method": "sector_etf",
     "entries": [
@@ -9,44 +9,44 @@
         "gics_sector_id": "50",
         "etf_symbol": "XLC",
         "trend": "broadening",
-        "roc": 0.112,
-        "roc_zscore": 2.909,
+        "roc": 0.0927,
+        "roc_zscore": 2.402,
         "rank": 1
-      },
-      {
-        "sector_name": "Real Estate",
-        "gics_sector_id": "60",
-        "etf_symbol": "XLRE",
-        "trend": "broadening",
-        "roc": 0.0222,
-        "roc_zscore": 0.466,
-        "rank": 2
-      },
-      {
-        "sector_name": "Energy",
-        "gics_sector_id": "10",
-        "etf_symbol": "XLE",
-        "trend": "broadening",
-        "roc": 0.0174,
-        "roc_zscore": -0.046,
-        "rank": 3
-      },
-      {
-        "sector_name": "Industrials",
-        "gics_sector_id": "20",
-        "etf_symbol": "XLI",
-        "trend": "broadening",
-        "roc": 0.0154,
-        "roc_zscore": 0.327,
-        "rank": 4
       },
       {
         "sector_name": "Technology",
         "gics_sector_id": "45",
         "etf_symbol": "XLK",
         "trend": "narrowing",
-        "roc": 0.0056,
-        "roc_zscore": 0.006,
+        "roc": 0.0392,
+        "roc_zscore": 0.623,
+        "rank": 2
+      },
+      {
+        "sector_name": "Industrials",
+        "gics_sector_id": "20",
+        "etf_symbol": "XLI",
+        "trend": "broadening",
+        "roc": 0.0208,
+        "roc_zscore": 0.458,
+        "rank": 3
+      },
+      {
+        "sector_name": "Real Estate",
+        "gics_sector_id": "60",
+        "etf_symbol": "XLRE",
+        "trend": "broadening",
+        "roc": 0.0053,
+        "roc_zscore": 0.09,
+        "rank": 4
+      },
+      {
+        "sector_name": "Energy",
+        "gics_sector_id": "10",
+        "etf_symbol": "XLE",
+        "trend": "flat",
+        "roc": -0.0037,
+        "roc_zscore": -0.31,
         "rank": 5
       },
       {
@@ -54,44 +54,44 @@
         "gics_sector_id": "25",
         "etf_symbol": "XLY",
         "trend": "broadening",
-        "roc": 0.001,
-        "roc_zscore": 0.117,
+        "roc": -0.0158,
+        "roc_zscore": -0.307,
         "rank": 6
-      },
-      {
-        "sector_name": "Health Care",
-        "gics_sector_id": "35",
-        "etf_symbol": "XLV",
-        "trend": "broadening",
-        "roc": -0.0137,
-        "roc_zscore": -0.445,
-        "rank": 7
       },
       {
         "sector_name": "Utilities",
         "gics_sector_id": "55",
         "etf_symbol": "XLU",
         "trend": "broadening",
-        "roc": -0.0141,
-        "roc_zscore": -0.146,
-        "rank": 8
+        "roc": -0.0224,
+        "roc_zscore": -0.287,
+        "rank": 7
       },
       {
         "sector_name": "Financials",
         "gics_sector_id": "40",
         "etf_symbol": "XLF",
         "trend": "broadening",
-        "roc": -0.0159,
-        "roc_zscore": -0.353,
-        "rank": 9
+        "roc": -0.0316,
+        "roc_zscore": -0.697,
+        "rank": 8
       },
       {
         "sector_name": "Materials",
         "gics_sector_id": "15",
         "etf_symbol": "XLB",
         "trend": "flat",
-        "roc": -0.0289,
-        "roc_zscore": -0.713,
+        "roc": -0.0381,
+        "roc_zscore": -0.892,
+        "rank": 9
+      },
+      {
+        "sector_name": "Health Care",
+        "gics_sector_id": "35",
+        "etf_symbol": "XLV",
+        "trend": "broadening",
+        "roc": -0.0476,
+        "roc_zscore": -1.103,
         "rank": 10
       },
       {
@@ -99,8 +99,8 @@
         "gics_sector_id": "30",
         "etf_symbol": "XLP",
         "trend": "broadening",
-        "roc": -0.0353,
-        "roc_zscore": -0.781,
+        "roc": -0.0587,
+        "roc_zscore": -1.196,
         "rank": 11
       }
     ],
@@ -110,83 +110,83 @@
         "industry_name": "Software & Services",
         "gics_group_id": "4510",
         "parent_sector_name": "Technology",
-        "roc": 0.2540793965005482,
+        "roc": 0.31534611798970313,
         "rank": 1
-      },
-      {
-        "industry_name": "Energy",
-        "gics_group_id": "1010",
-        "parent_sector_name": "Energy",
-        "roc": 0.21533974919801702,
-        "rank": 2
-      },
-      {
-        "industry_name": "Pharmaceuticals, Biotechnology & Life Sciences",
-        "gics_group_id": "3520",
-        "parent_sector_name": "Health Care",
-        "roc": 0.17036241648558376,
-        "rank": 3
       },
       {
         "industry_name": "Technology Hardware & Equipment",
         "gics_group_id": "4520",
         "parent_sector_name": "Technology",
-        "roc": 0.16882762385696745,
-        "rank": 4
+        "roc": 0.26868980556060335,
+        "rank": 2
       },
       {
-        "industry_name": "Food, Beverage & Tobacco",
-        "gics_group_id": "3020",
-        "parent_sector_name": "Consumer Staples",
-        "roc": 0.12110049645006708,
-        "rank": 5
+        "industry_name": "Energy",
+        "gics_group_id": "1010",
+        "parent_sector_name": "Energy",
+        "roc": 0.196992568509057,
+        "rank": 3
+      },
+      {
+        "industry_name": "Pharmaceuticals, Biotechnology & Life Sciences",
+        "gics_group_id": "3520",
+        "parent_sector_name": "Health Care",
+        "roc": 0.14456928936955915,
+        "rank": 4
       },
       {
         "industry_name": "Household & Personal Products",
         "gics_group_id": "3030",
         "parent_sector_name": "Consumer Staples",
-        "roc": 0.11398316232570385,
-        "rank": 6
+        "roc": 0.14208754208754204,
+        "rank": 5
       },
       {
         "industry_name": "Consumer Discretionary Distribution & Retail",
         "gics_group_id": "2550",
         "parent_sector_name": "Consumer Discretionary",
-        "roc": 0.053570666325180274,
-        "rank": 7
+        "roc": 0.12501651909607506,
+        "rank": 6
       },
       {
-        "industry_name": "Equity Real Estate Investment Trusts (REITs)",
-        "gics_group_id": "6010",
-        "parent_sector_name": "Real Estate",
-        "roc": -0.06388127117276982,
-        "rank": 8
+        "industry_name": "Food, Beverage & Tobacco",
+        "gics_group_id": "3020",
+        "parent_sector_name": "Consumer Staples",
+        "roc": 0.10014987223374237,
+        "rank": 7
       },
       {
         "industry_name": "Automobiles & Components",
         "gics_group_id": "2510",
         "parent_sector_name": "Consumer Discretionary",
-        "roc": -0.07911485101057168,
-        "rank": 9
+        "roc": 0.0275645126892727,
+        "rank": 8
       },
       {
         "industry_name": "Media & Entertainment",
         "gics_group_id": "5020",
         "parent_sector_name": "Communication Services",
-        "roc": -0.11300246966841379,
+        "roc": -0.03921695789025496,
+        "rank": 9
+      },
+      {
+        "industry_name": "Equity Real Estate Investment Trusts (REITs)",
+        "gics_group_id": "6010",
+        "parent_sector_name": "Real Estate",
+        "roc": -0.05560928433268852,
         "rank": 10
       },
       {
         "industry_name": "Semiconductors & Semiconductor Equipment",
         "gics_group_id": "4530",
         "parent_sector_name": "Technology",
-        "roc": -0.4405958158415687,
+        "roc": -0.36477533875939966,
         "rank": 11
       }
     ]
   },
   "HK": {
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "region": "HK",
     "method": "gics_aggregate",
     "entries": [],
@@ -194,7 +194,7 @@
     "industries": []
   },
   "SG": {
-    "as_of": "2026-12-22",
+    "as_of": "2026-12-23",
     "region": "SG",
     "method": "unavailable",
     "entries": [],
