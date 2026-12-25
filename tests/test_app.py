@@ -2800,3 +2800,36 @@ def test_stock_analysis_falls_back_to_our_own_estimate_without_analysts(monkeypa
     assert "Bot confidence" in page and "it buys at 70%+" in page
     assert page.index("Reading it, step by step") < page.index("Our 12-month estimate")     # forecast sits at the bottom
 
+
+
+def test_the_shadow_scan_is_scheduled_after_the_us_open_and_shows_on_the_stock_tab_only(tmp_path, monkeypatch):
+    jobs = []
+
+    class FakeScheduler:
+        def add_job(self, func, trigger, **kw):
+            jobs.append((func, trigger))
+
+        def start(self):
+            pass
+
+    monkeypatch.setattr(app_module, "BackgroundScheduler", lambda: FakeScheduler())
+    app_module.start_scheduler()
+    triggers = [t for f, t in jobs if f is app_module.scheduled_shadow_scan]
+    assert len(triggers) == 1 and str(triggers[0].timezone) == "America/New_York"
+    assert "hour='9'" in str(triggers[0]) and "minute='40'" in str(triggers[0]) and "mon-fri" in str(triggers[0])
+
+    _isolate_both_profiles(tmp_path, monkeypatch)
+    path = str(tmp_path / "shadow_rule.json")
+    monkeypatch.setattr(app_module, "SHADOW_STATE_PATH", path)
+    client = app_module.app.test_client()
+    waiting = client.get("/?portfolio=growth").get_data(as_text=True)
+    assert "Shadow test" in waiting and "places no orders" in waiting
+    with open(path, "w") as f:
+        json.dump({"start_date": "2026-12-28", "start_capital": 1000.0, "positions": {"LLY": {"quantity": 1, "average_cost": 1.0}},
+                   "live_holdings": {"AAPL": 5}, "history": [{"date": "2026-12-28", "shadow": 1000.0, "live": 1000.0},
+                                                             {"date": "2026-12-29", "shadow": 1020.0, "live": 990.0}]}, f)
+    page = client.get("/?portfolio=growth").get_data(as_text=True)
+    for text in ("Shadow test", "Rule list", "+2.00%", "1.00%", "holds LLY", "holds AAPL", "shadowChart"):
+        assert text in page, text
+    for url in ("/", "/?portfolio=dividend"):
+        assert "Shadow test ·" not in client.get(url).get_data(as_text=True)

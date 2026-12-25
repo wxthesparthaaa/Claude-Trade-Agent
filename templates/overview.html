@@ -121,6 +121,38 @@
 </section>
 {% endif %}
 
+{% if shadow %}
+<section class="tile shadow-tile" aria-label="Shadow test">
+  <h2 class="tile-title">Shadow test · rule-built stock list <span class="chip chip-off">Pretend money</span></h2>
+  {% if shadow.started %}
+  <div class="shadow-figures">
+    <div><p class="muted">Rule list</p><p class="figure figure-md {{ 'up' if shadow.shadow_pct[-1] >= 0 else 'down' }}">{{ signed_pct(shadow.shadow_pct[-1]) }}</p>
+      <p class="muted">{{ money(shadow.shadow_value) }} · holds {{ shadow.shadow_holdings|join(', ') if shadow.shadow_holdings else 'cash' }}</p></div>
+    <div><p class="muted">Real portfolio</p><p class="figure figure-md {{ 'up' if shadow.live_pct[-1] >= 0 else 'down' }}">{{ signed_pct(shadow.live_pct[-1]) }}</p>
+      <p class="muted">{{ money(shadow.live_value) }} · holds {{ shadow.live_holdings|join(', ') if shadow.live_holdings else 'cash' }}</p></div>
+  </div>
+  <p class="muted">Since {{ shadow.start_date }} ({{ shadow.days }} trading day{{ 's' if shadow.days != 1 else '' }}), both starting from {{ money(shadow.start_capital) }} and priced at the same moment each morning. Give it 2 to 3 months before reading much into it.</p>
+  {% if shadow.days > 1 %}
+  <ul class="legend"><li><span class="key key-rule"></span>Rule list</li><li><span class="key key-live"></span>Real portfolio</li></ul>
+  <div class="chart-box chart-shadow"><canvas id="shadowChart" role="img" aria-label="Return since the start: rule list against the real portfolio"></canvas></div>
+  {% endif %}
+  <details class="fine">
+    <summary>Pretend trades and this quarter's list</summary>
+    {% if shadow.trades %}
+    <table class="weeks">
+      <thead><tr><th>Date</th><th>Trade</th><th>Price</th></tr></thead>
+      <tbody>{% for t in shadow.trades %}<tr><td>{{ t.date }}</td><td>{{ t.action }} {{ t.quantity }} {{ t.symbol }}</td><td>{{ money(t.price) }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">No pretend trades yet.</p>{% endif %}
+    <p class="muted">{{ shadow.pool_quarter }}: {{ shadow.pool|join(', ') }}</p>
+  </details>
+  {% else %}
+  <p class="muted">Starts at the next US market open (recorded at 9:40am New York). It begins with the same money as the real portfolio and places no orders.</p>
+  {% if shadow.pool %}<p class="muted">This quarter's list: {{ shadow.pool|join(', ') }}</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="tile" aria-label="Developer notes">
   <h2 class="tile-title">Developer notes</h2>
   <ol class="notes">
@@ -151,6 +183,24 @@
       if (!confirm(`Reset ${form.dataset.label} capital to $${text}?`)) event.preventDefault();
     });
   });
+
+  const shadow = {{ shadow|tojson }};
+  const shadowCanvas = document.getElementById('shadowChart');
+  if (shadowCanvas && window.Chart && shadow && shadow.started) {
+    const line = (label, data, color, dash) => ({ label, data: data.map((v) => v * 100), borderColor: color, borderWidth: 2, borderDash: dash, pointRadius: 0, tension: 0.15 });
+    new Chart(shadowCanvas, {
+      type: 'line',
+      data: { labels: shadow.dates, datasets: [line('Rule list', shadow.shadow_pct, '#FFD200', []), line('Real portfolio', shadow.live_pct, '#F5F5F7', [5, 4])] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: (c) => `${c.dataset.label} ${c.parsed.y >= 0 ? '+' : ''}${c.parsed.y.toFixed(2)}%` } } },
+        scales: {
+          x: { ticks: { color: '#A2A2AD', maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }, grid: { display: false }, border: { display: false } },
+          y: { ticks: { color: '#A2A2AD', maxTicksLimit: 6, callback: (v) => `${v}%` }, grid: { color: (c) => (c.tick.value === 0 ? '#6C6C77' : '#26262D') }, border: { display: false } },
+        },
+      },
+    });
+  }
 
   const weeks = {{ (view.weekly or [])|tojson }};
   const canvas = document.getElementById('weeklyChart');

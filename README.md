@@ -499,6 +499,18 @@ banner appears when the journal says a position is open but Tiger holds none. Ev
 approvals, sectors, news) is unchanged behind the **Detail view** link in the footer (`?view=details`). Numbers come from
 `src/dashboard_metrics.py`.
 
+## Shadow test: the rule-built stock list (from 2026-12-28, growth only, no real money)
+
+Weekdays at 09:40 New York (`scheduled_shadow_scan` in `app.py`, `src/shadow_rule.py`) a pretend portfolio runs the live bot's own
+`run_scan` with the growth settings on a different list: each quarter, the 30 most-traded S&P 500 members (126-day dollar volume),
+dividend names excluded. Bars and dividends come from Yahoo (not Tiger's quota); fills are at the scan price less $2.98; it has no
+way to place an order. Each run records the pretend value and the real book's value at the same prices, shown on the **Stock** tab.
+State: `config/shadow_rule.json`, `config/shadow_ledger.json`. It starts with the real book's money. Stop it by removing the job.
+
+Why: the list failed the ship bar (`research/stock_hypotheses.md`, 2026-12-25) against a baseline inflated by hindsight, so only
+forward evidence can settle it. **Review around 2027-03-31.** Suggested bar, fixed now so it is not chosen after seeing the result:
+consider switching only if the rule list is ahead by at least 5 points and its worst fall is no more than 5 points deeper.
+
 ## Local setup
 1. `python3 -m venv venv && source venv/bin/activate`
 2. `pip install -r requirements.txt`

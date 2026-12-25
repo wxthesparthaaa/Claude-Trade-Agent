@@ -16,6 +16,9 @@ CHANGELOG_PATH = os.path.join(STATE_DIR, "strategy_changelog.json")
 NEWS_PATH = os.path.join(STATE_DIR, "news_signal.json")
 # Fresh SEC 8-K filings per symbol, written by the pre-open check (event_guard.py), read by growth scans.
 EVENT_FLAGS_PATH = os.path.join(STATE_DIR, "event_flags.json")
+# Shadow test of the rule-built stock list (shadow_rule.py): pretend positions, trades and both equity curves. No real money.
+SHADOW_STATE_PATH = os.path.join(STATE_DIR, "shadow_rule.json")
+SHADOW_LEDGER_PATH = os.path.join(STATE_DIR, "shadow_ledger.json")
 REGIME_PATH = os.path.join(STATE_DIR, "regime.json")
 SNAPSHOT_PATH = os.path.join(STATE_DIR, "portfolio_snapshot.json")
 PENDING_APPROVALS_PATH = os.path.join(STATE_DIR, "pending_approvals.json")
@@ -110,4 +113,6 @@ STATE_FILES = {
     "config/extra_universe_dividend.json": EXTRA_UNIVERSE_PATH_DIVIDEND,
     "config/movers.json": MOVERS_PATH,
     "config/dividends_earned.json": DIVIDENDS_EARNED_PATH,
+    "config/shadow_rule.json": SHADOW_STATE_PATH,
+    "config/shadow_ledger.json": SHADOW_LEDGER_PATH,
 }

@@ -42,6 +42,8 @@ the one-strategy-change-per-week limit.
 - **Counterfactual:** run the harness's LIVE config over the same week. Live doing worse than the harness means
   execution or ops drift.
 - Check every change in `research/shipped_changes.md` against its live measurement plan (see Rollback).
+- Report the shadow test (`config/shadow_rule.json`: rule-built list vs live since 2026-12-28). Observation only: do not switch
+  lists on it without the user.
 
 ### 2. Generate ideas — minimum volume every run
 - Keep `research/idea_backlog.md` as a ranked queue. Every run, add **at least 8 new ideas**. Draw them from at

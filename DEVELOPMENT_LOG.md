@@ -546,3 +546,9 @@ portfolio's weekly review had nothing to learn from.
 - **Bot confidence on Stock analysis** (`stock_lookup.bot_confidence`): the growth bot's gate formula for any stock (0.6 x 126/21 momentum
   + 0.3 x dividend yield, sigmoid / 0.15; sector and news tilts left out) mapped to strong buy 70%+ (would buy), buy 60-70 (watch list),
   hold 40-60, sell 30-40, strong sell under 30. Shown on every stock (works on Render); the forecast/rating section moved below the charts.
+
+## 2026-12-26
+
+- **Shadow test of the rule-built list** (user request): `src/shadow_rule.py` + a 09:40 New York job run the live scan logic on the
+  quarter's top-30-traded S&P 500 names with pretend positions and record it beside the real book; panel on the Stock tab. No orders.
+  Rehearsed with real data as of 12/24 (first pretend buys MRNA, V); first real record Monday 12/28.

@@ -84,6 +84,8 @@ from preopen_check import run_preopen_check
 from sec_edgar_adapter import parse_ticker_cik_map, fetch_ticker_cik_map
 from news_analysis import build_daily_news_summary
 import stock_lookup
+import shadow_rule
+from state_paths import SHADOW_STATE_PATH, SHADOW_LEDGER_PATH
 from dashboard_metrics import (
     weekly_gains, combine_weekly, trade_record, combine_records, unbacked_positions,
 )
@@ -114,6 +116,7 @@ _SHORT_STRATEGY_KEY = "satellite_short"
 # dashboard) -- add one line here per notable change when it ships, and a
 # fuller Problem/Solution entry there.
 DEVELOPER_NOTES = [
+    ("2026-12-26", "Shadow test started (Stock tab): a pretend portfolio trades a rule-built stock list (the 30 most-traded S&P 500 names, refreshed quarterly) with the same settings as the real one, recorded side by side. No orders are placed."),
     ("2026-12-10", "Stock analysis: new Bot confidence gauge (strong sell to strong buy) for every stock, using the bot's own buy-gate formula (it buys at 70%+); the forecast and ratings section moved to the bottom of the page."),
     ("2026-12-10", "Stock analysis can use a free Finnhub key for US stocks (analyst rating gauge, market cap, P/E, EPS, dividend) where Yahoo is blocked. Put it in FINNHUB_STOCK_ANALYSIS_KEY on Render; FINNHUB_API_KEY would also switch on the bot's news tilt."),
     ("2026-12-10", "Yahoo blocks the live site from analyst forecasts, so Stock analysis now shows our own 12-month range from each stock's price history when analysts aren't available (tested: the real price a year later fell inside it about 3 times in 4). Its middle is not a prediction."),
@@ -326,6 +329,34 @@ def scheduled_us_open_scan():
             print(f"'{profile.name}' scan complete: {len(result.approved_instructions)} instruction(s) pending approval.")
         except Exception as e:
             print(f"Scheduled scan failed for '{profile.name}': {type(e).__name__}: {e}")
+
+
+def scheduled_shadow_scan():
+    """09:40 New York, after the real US open scan: record what the growth bot would have done with the rule-built stock
+    list, next to what the real book is worth at the same prices (shadow_rule.py). Places no orders; only reads the
+    real positions."""
+    profile = GROWTH_PROFILE
+    if not profile.active:
+        return
+    try:
+        ledger = load_or_init_ledger(profile.ledger_path, profile.initial_capital)
+        names = {e.symbol for e in effective_universe(profile) if e.market == "US"}
+        positions = TradeClient(get_client_config()).get_positions() or []
+        held = {p.contract.symbol: int(p.quantity) for p in positions if p.contract.symbol in names and p.quantity}
+        result = shadow_rule.run_shadow(
+            state_path=SHADOW_STATE_PATH, ledger_path=SHADOW_LEDGER_PATH,
+            live_cash=get_cash_reserve(ledger), live_positions=held,
+            live_reset_dates=[h["date"] for h in ledger["history"] if h.get("type") == "reset"],
+        )
+        if result["ran"]:
+            push_state_to_github(SHADOW_STATE_PATH)
+            push_state_to_github(SHADOW_LEDGER_PATH)
+            print(f"Shadow record: rule list ${result['shadow']:,.2f} vs live ${result['live']:,.2f}, "
+                  f"{len(result['trades'])} pretend trade(s); notes={result['notes']}")
+        else:
+            print(f"Shadow record skipped: {result['why']}")
+    except Exception as e:
+        print(f"Shadow record failed ({type(e).__name__}: {e})")
 
 
 def scheduled_asia_hours_scan():
@@ -834,6 +865,8 @@ def start_scheduler():
     # 09:00 New York, 35 minutes before the US open scan: SEC 8-K event flags + a pre-open Telegram heads-up on held names
     # (and a fresh news refresh just before it). America/New_York so DST is handled, like the US scan itself.
     scheduler.add_job(scheduled_preopen_check, CronTrigger(day_of_week="mon-fri", hour=9, minute=0, timezone="America/New_York"))
+    # 09:40 New York: the pretend (no orders) rule-built-list record, five minutes after the real US scan
+    scheduler.add_job(scheduled_shadow_scan, CronTrigger(day_of_week="mon-fri", hour=9, minute=40, timezone="America/New_York"))
     scheduler.add_job(scheduled_refresh_snapshot, IntervalTrigger(minutes=30))
     scheduler.add_job(scheduled_pull_state, IntervalTrigger(minutes=10))
     scheduler.start()
@@ -1026,6 +1059,14 @@ def _dashboard_view(profiles):
     }
 
 
+def _shadow_summary():
+    try:
+        return shadow_rule.summary(shadow_rule.load_state(SHADOW_STATE_PATH))
+    except Exception as e:      # a half-written or odd file must never break the dashboard
+        print(f"Shadow record unreadable: {type(e).__name__}: {e}")
+        return None
+
+
 def _render_overview(portfolio_name):
     profile = None if portfolio_name is None else get_profile(portfolio_name)
     view = _dashboard_view(ALL_PROFILES if profile is None else [profile])
@@ -1033,6 +1074,7 @@ def _render_overview(portfolio_name):
     return render_template(
         "overview.html",
         view=view,
+        shadow=_shadow_summary() if profile is not None and profile.name == "growth" else None,
         tab_title=label,
         next_target="main" if profile is None else "tab",
         detail_portfolio=None if profile is None else profile.name,
