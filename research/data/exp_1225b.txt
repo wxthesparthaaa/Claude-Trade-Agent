@@ -1,0 +1,4 @@
+rule top 20 vs old list: full 1271% vs 628% (mdd 52 vs 58); windows 2/4 [-204, 14, -34, 350]; jackknife 11/20; 2023-03 on 761% vs 119% (mdd 52 vs 57)
+rule top 30 vs old list: full 837% vs 628% (mdd 55 vs 58); windows 2/4 [-204, 6, -47, 247]; jackknife 12/20; 2023-03 on 524% vs 119% (mdd 55 vs 57)
+rule top 50 vs old list: full 1502% vs 628% (mdd 45 vs 58); windows 2/4 [-221, 2, -35, 518]; jackknife 14/20; 2023-03 on 1084% vs 119% (mdd 41 vs 57)
+current rules on the old list by year: 2020 +185%  2021 +40%  2022 -29%  2023 +70%  2024 +86%  2025 -14%  2026 -20%; since 8/12 -11%

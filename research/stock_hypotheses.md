@@ -1214,3 +1214,20 @@ mostly rose a lot: survivorship), and lost badly at k=1.15 (median $29k vs $824k
 for a 30-day ATM call), "lose all if it falls 5%" (an instant 5% drop costs 36-86% of the premium; 100% only at expiry), "stock +10-20% ->
 option +100-200%" (true or higher), worst case = the premium (true for buyers). Omits time decay, breakeven (1.8-7% for a 30-day ATM call) and
 position size. The $20K -> $80M claim is unverifiable. Not an input to the bot (the bot trades shares only).
+
+### 2026-12-25 (user-requested) — rule-built satellite list (#11/#60), 1-semi cap, no commodity funds: none pass
+
+`pit_data.py` (point-in-time S&P 500 membership from Wikipedia + Yahoo daily bars; 575 names with data, 73 of 656 ever-members missing,
+mostly delisted -> some survivorship left), `exp_1225_universe.py` -> `data/exp_1225.txt`. LIVE on this data 12,643% / MDD 62 (matches the
+Tiger-data 12,517%). Ship bar vs LIVE big-bet:
+| candidate | full | windows | jackknife | static guard | walk-forward |
+| no commodity funds (6) | 12,857% | 2/4 | 19/20 | ok (1,419 vs 628) | FAIL |
+| no USO/UNG | 13,745% | 2/4 | 15/20 | ok (1,056 vs 628) | FAIL |
+| max 1 semi | 3,263% (MDD 72) | 0/4 | 1/20 | FAIL (473 vs 628) | FAIL |
+| no commodity + max 1 semi | 4,208% | 0/4 | 4/20 | ok | FAIL |
+| rule top-30 traded (N=20/50: 1,271 / 1,502%) | 837% (MDD 55) | 0/4 | 4/20 | ok (837 vs 628) | FAIL |
+| rule top-30 + max 1 semi | 952% | 0/4 | 4/20 | ok | FAIL |
+Calendar 2025 / 2026 / since 8/12: LIVE +42 / +94 / -26; rule +37 / +31 / -18; SPY +17 / +8 / -4. Post-hoc (`exp_1225b.py`, informs only):
+rule list vs the old hand-picked "static" list under the same rules: full 837-1,502% vs 628%, from 2023-03 524-1,084% vs 119%, but
+windows 2/4 at every N and jackknife 11-14/20. Reading: the full-list headline is mostly hindsight (a rule that only knew the past earns
+~1/15 of it); semi caps hurt on every list; nothing shipped. Holdings the rule-30 list would have on 12/24: LLY, PLTR (live: AAPL, USO).

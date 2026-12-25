@@ -41,3 +41,6 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# rebuilt by research/pit_data.py
+research/data/pit/

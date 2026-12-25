@@ -1,0 +1,58 @@
+data to 2026-12-24; point-in-time members with price data: 575
+LIVE on this data: 12643% mdd 62 (the routine's Tiger-data figure to 12/19: 12,517%, mdd 62)
+rule list this quarter (from 2026-10-01), top 30: AAPL AMAT AMD AMZN AVGO BE CRM DELL GOOG GOOGL INTC JPM LITE LLY LRCX META MRVL MSFT MU NFLX NOW NVDA ORCL PLTR QCOM SNDK STX TSLA WDC WMT
+  semiconductors in it: 9 of 30 (AMAT AMD AVGO INTC LRCX MRVL MU NVDA QCOM)
+
+fail  current list, no commodity funds (all 6)
+      full period    12857% vs live 12643%, max drawdown 66 vs 62, orders 270 vs 282
+      walk-forward  [FAIL] picked LIVE; out-of-sample 1195% vs 1195%, mdd 62 vs 62
+      windows       [FAIL] beat live in 2/4; differences [-38, -31, 22, 135] pts, mdd differences [0, 11, 0, 0]
+      jackknife     [ok] beat live in 19/20
+      static guard  [ok] 1419% vs 628%, mdd 52 vs 58
+      nudges        [ok] n/a
+fail  current list, no USO/UNG
+      full period    13745% vs live 12643%, max drawdown 62 vs 62, orders 272 vs 282
+      walk-forward  [FAIL] picked LIVE; out-of-sample 1195% vs 1195%, mdd 62 vs 62
+      windows       [FAIL] beat live in 2/4; differences [-38, -8, 22, 65] pts, mdd differences [0, 6, 0, 0]
+      jackknife     [ok] beat live in 15/20
+      static guard  [ok] 1056% vs 628%, mdd 52 vs 58
+      nudges        [ok] n/a
+fail  current list, max 1 semiconductor
+      full period     3263% vs live 12643%, max drawdown 72 vs 62, orders 247 vs 282
+      walk-forward  [FAIL] picked LIVE; out-of-sample 1195% vs 1195%, mdd 62 vs 62
+      windows       [FAIL] beat live in 0/4; differences [-54, -32, -23, -404] pts, mdd differences [-2, -2, -7, 12]
+      jackknife     [FAIL] beat live in 1/20
+      static guard  [FAIL] 473% vs 628%, mdd 58 vs 58
+      nudges        [ok] n/a
+fail  current list, no commodity + max 1 semi (item 2)
+      full period     4208% vs live 12643%, max drawdown 67 vs 62, orders 206 vs 282
+      walk-forward  [FAIL] picked LIVE; out-of-sample 1195% vs 1195%, mdd 62 vs 62
+      windows       [FAIL] beat live in 0/4; differences [-51, -45, -7, -346] pts, mdd differences [-2, 5, -7, 7]
+      jackknife     [FAIL] beat live in 4/20
+      static guard  [ok] 969% vs 628%, mdd 52 vs 58
+      nudges        [ok] n/a
+fail  rule list, top 30 traded (item 1)
+      full period      837% vs live 12643%, max drawdown 55 vs 62, orders 265 vs 282
+      walk-forward  [FAIL] picked LIVE; out-of-sample 1195% vs 1195%, mdd 62 vs 62
+      windows       [FAIL] beat live in 0/4; differences [-300, -105, -29, -312] pts, mdd differences [-28, -14, 3, -4]
+      jackknife     [FAIL] beat live in 4/20
+      static guard  [ok] 837% vs 628%, mdd 55 vs 58
+      nudges        [FAIL] [-11372, -11141]
+fail  rule list, top 30 + max 1 semi (items 1+2)
+      full period      952% vs live 12643%, max drawdown 55 vs 62, orders 250 vs 282
+      walk-forward  [FAIL] picked LIVE; out-of-sample 1195% vs 1195%, mdd 62 vs 62
+      windows       [FAIL] beat live in 0/4; differences [-297, -105, -10, -313] pts, mdd differences [-30, -14, 0, -5]
+      jackknife     [FAIL] beat live in 4/20
+      static guard  [ok] 952% vs 628%, mdd 55 vs 58
+      nudges        [FAIL] [-11209, -11026]
+
+Return by calendar year (information only):
+  LIVE (current list and rules)                      2020  +218%  2021  +182%  2022   -33%  2023  +157%  2024  +149%  2025   +42%  2026   +94%  | since 8/12 -26% (mdd 36)
+  current list, no commodity funds (all 6)           2020  +218%  2021  +166%  2022   -52%  2023  +189%  2024  +149%  2025  +103%  2026   +79%  | since 8/12 -32% (mdd 40)
+  current list, no USO/UNG                           2020  +218%  2021  +166%  2022   -44%  2023  +189%  2024  +149%  2025   +90%  2026   +79%  | since 8/12 -32% (mdd 40)
+  current list, max 1 semiconductor                  2020  +212%  2021  +169%  2022   -35%  2023   +96%  2024  +139%  2025   -18%  2026   +40%  | since 8/12 -37% (mdd 41)
+  current list, no commodity + max 1 semi (item 2)   2020  +212%  2021  +162%  2022   -44%  2023  +127%  2024  +137%  2025    +7%  2026   +60%  | since 8/12 -34% (mdd 38)
+  rule list, top 30 traded (item 1)                  2020   +57%  2021    -7%  2022    -7%  2023   +84%  2024   +94%  2025   +37%  2026   +31%  | since 8/12 -18% (mdd 42)
+  rule list, top 30 + max 1 semi (items 1+2)         2020   +61%  2021    -9%  2022    -7%  2023   +84%  2024  +114%  2025   +40%  2026   +24%  | since 8/12 -22% (mdd 43)
+  SPY (price only)                                   2020   +21%  2021   +29%  2022   -20%  2023   +25%  2024   +24%  2025   +17%  2026    +8%  | since 8/12 -4%
+  QQQ (price only)                                   2020   +45%  2021   +29%  2022   -34%  2023   +55%  2024   +27%  2025   +20%  2026   +11%  | since 8/12 -6%
