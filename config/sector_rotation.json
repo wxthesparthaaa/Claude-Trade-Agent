@@ -1,6 +1,6 @@
 {
   "US": {
-    "as_of": "2026-12-24",
+    "as_of": "2026-12-27",
     "region": "US",
     "method": "sector_etf",
     "entries": [
@@ -186,7 +186,7 @@
     ]
   },
   "HK": {
-    "as_of": "2026-12-24",
+    "as_of": "2026-12-27",
     "region": "HK",
     "method": "gics_aggregate",
     "entries": [],
@@ -194,7 +194,7 @@
     "industries": []
   },
   "SG": {
-    "as_of": "2026-12-24",
+    "as_of": "2026-12-27",
     "region": "SG",
     "method": "unavailable",
     "entries": [],
