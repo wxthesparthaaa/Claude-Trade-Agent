@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-28",
   "year": 2026,
   "total_by_currency": {
-    "USD": 431.21,
+    "USD": 490.4,
     "AUD": 25.28
   },
   "payments": [
@@ -54,8 +54,8 @@
     {
       "symbol": "ABBV",
       "amount_per_share": 1.73,
-      "shares_held": 16,
-      "total_amount": 27.68,
+      "shares_held": 13,
+      "total_amount": 22.49,
       "currency": "USD",
       "ex_date": "2026-10-15",
       "pay_date": "2026-11-16"
@@ -113,6 +113,15 @@
       "currency": "USD",
       "ex_date": "2026-12-21",
       "pay_date": "2026-12-23"
+    },
+    {
+      "symbol": "MO",
+      "amount_per_share": 1.11,
+      "shares_held": 58,
+      "total_amount": 64.38,
+      "currency": "USD",
+      "ex_date": "2026-12-28",
+      "pay_date": "2027-01-11"
     }
   ],
   "note": ""
