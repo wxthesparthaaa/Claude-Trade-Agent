@@ -1,0 +1,4 @@
+2026-10-26 LIVE trendq                    -15.70% holds {'AAPL': 5, 'USO': 14} orders 14
+2026-10-26 momentum+tilt (revert target)  -20.65% holds {'MSFT': 4, 'CRM': 11} orders 20
+2026-11-20 LIVE trendq                     -4.29% holds {'AAPL': 5, 'USO': 14} orders 6
+2026-11-20 momentum+tilt (revert target)    3.92% holds {'MSFT': 4, 'CRM': 11} orders 8

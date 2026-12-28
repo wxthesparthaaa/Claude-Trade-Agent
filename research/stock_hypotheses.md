@@ -1231,3 +1231,62 @@ Calendar 2025 / 2026 / since 8/12: LIVE +42 / +94 / -26; rule +37 / +31 / -18; S
 rule list vs the old hand-picked "static" list under the same rules: full 837-1,502% vs 628%, from 2023-03 524-1,084% vs 119%, but
 windows 2/4 at every N and jackknife 11-14/20. Reading: the full-list headline is mostly hindsight (a rule that only knew the past earns
 ~1/15 of it); semi caps hurt on every list; nothing shipped. Holdings the rule-30 list would have on 12/24: LLY, PLTR (live: AAPL, USO).
+
+### 2026-12-26 (weekly routine, run 12/28; also covers the unfinished 12/19 run) — 9 new ideas vs big-bet LIVE, none pass; the hold-gate (d1) is downgraded, c1 is top again
+
+Scripts: `exp_1226_review.py`, `exp_1226.py` (runs the idea list in `exp_1219.py`), `exp_1226b.py` (trying to break e7), `exp_1226c.py` (rollback
+check), `exp_1226d.py` (hold-gate on the point-in-time rule list) -> `data/exp_1226*.txt`. **The 12/19 run stopped before its ideas were evaluated
+or anything was recorded**: `data/exp_1219.txt` holds only the two LIVE lines; its review and trend-quality checks are complete. New
+`fast_eval.py`: the same `shipbar.evaluate` verdicts, but each unique simulation runs once across all cores (11 ideas in ~80 s). New harness
+features, all off by default: `swap_confirm`, `rot_days`, `abs_mom_gate`, `tq_score_w`, `riskoff_win`, score_modes `tq_plus`, `tq_mom_rank`.
+
+**Health: OK.** Decisions logged every weekday 12/14–12/28. No 0-byte state files. Halt off by design. Ledger $3,570 (12/28) vs Tiger AAPL 5 + USO 14 −
+$90.47 = $3,556: OK. Event guard refreshed 12/24 and 12/25, no wrong blocks. Pytest: 1 failure, a calendar bug in a TEST
+(`test_weekly_gain_chart_data_computes_pct_gain_from_monday` failed every Monday; the dashboard code is right). Fixed by pinning its date; 856 pass.
+
+**Review (closes; dividend = its ledger's scan-time marks).**
+
+| | 12/11 → 12/18 | 12/18 → 12/24 | Since start |
+|---|---|---|---|
+| Growth | +2.4% ($3,428 → $3,511) | **+0.9%** (→ $3,542) | −29.2% (from $5,000 on 8/12) |
+| Dividend | −1.6% | +2.6% ($30,267 → $31,064) | +3.5% (from $30,000 on 8/15) |
+| SPY | +3.1% | +1.8% | −4.2% (from 8/12) |
+| QQQ | +5.8% | +0.4% | −5.9% |
+
+- Trades (all 12/16–12/18, none since): CRM sold −$417.44 (out-ranked, not stopped), MSFT bought 12/16 and sold 12/18 +$55.55, AAPL bought 12/18.
+  2 closed, 1 win, 4 orders, $11.94 commissions. Unrealized 12/28: AAPL +$90, USO +$11. No stop-out re-entries. Book: one tech name + one oil futures ETF.
+- Growth trailed dividend this week because USO (half the book) fell 0.4% while AAPL rose 2.3%. Since August the gap is the two-bet concentration and CRM.
+- Counterfactual: harness LIVE from 12/14 +3.6% vs live +3.3%, same AAPL + USO book; no execution drift.
+
+**Shipped-change checks.** 1fd12930 trend quality (4-week re-check, `exp_1226c.py`, each config on the dates it was live): 10/26 → 12/24 live −20.3%, harness
+trendq −22.6%, momentum −19.8%. Live trails the revert target by ~0.5–0.8 pts vs the 3-pt trigger: **not hit, keep**. But momentum has led by 7.5 pts since
+11/24 (it held MSFT/CRM instead of USO). (Live is measured on the rebuilt ledger, $4,460 at 10/23; the older $4,634 figure predates the rebuild
+and must not be mixed in.) Long-run, momentum ranking loses 0/20 jackknife (`exp_1219_trendq_check.txt`). 1ae75acc big-bet: 31% below the peak vs the 60% trigger.
+1dc93d27: never halted. 039bc977 index core: dormant, review moot. Shadow test: rule list built (2026Q4), first record due after tonight's open; nothing to compare yet.
+
+**Tests vs current LIVE (full 12,633% / MDD 62.3, static 627% / MDD 57.6), bars to 12/24.**
+
+| Idea | Full | Static | Windows / jack / nudge / WF | Verdict |
+|---|---|---|---|---|
+| e1 swap only after 2 scans out of the targets | 9,077% | 553% | 0/4, 6/20 | ✗✗ |
+| e2 rotate on Mondays only | 12,835% | 376% | 2/4, 11/20, WF ✗ | ✗ |
+| e3 rank = mean of trendq and momentum ranks | 7,596% | 668% | 1/4, 10/20 | ✗ |
+| e4 new names need a positive 252d return | 12,388% | 480% | 0/4, 10/20 | ✗ |
+| e5 trendq + 0.3 × composite score | 11,784% | 662% | 2/4, 13/20, nudge ✗, WF ✗ | ✗ |
+| e6 252d trend window below QQQ's 200d SMA | 9,030% | 469% | 1/4, 11/20 | ✗ |
+| e8 10% cash buffer | 8,949% (57.7) | 488% (53.9) | 1/4, 2/20 | ✗✗ |
+| e11 rotate at the turn of the month only | 4,386% (70.9) | 533% (46.9) | 1/4, 1/20 | ✗✗ |
+| **e7 = d1 + c1** | 15,271% | **1,373% (43.9)** | 2/4, 16/20, nudge ok, WF ✗ | candidate, see below |
+| d1 re-check (hold-gate 55) | 14,356% | 823% (54.2) | 2/4, 13/20, nudge ok, WF ok | fails windows, see below |
+| c1 re-check (XLE for USO/UNG) | 16,737% | 973% (52.1) | 3/4, 16/20, WF ✗ | fails WF only |
+
+**Trying to break e7.** Capitals $4.0–6.0k: 21/21 vs LIVE on both universes; 5/5 start dates on both; other jackknife seeds 13/14/13. But the in-sample period
+prefers LIVE on 21/21 capitals (same as c1), and against c1 ALONE the hold-gate adds nothing on the full universe (0/21 capitals; jackknife 6/12/10 of 20). Its
+extra gain is only on the static list.
+**Hold-gate on the rule list** (point-in-time top-traded S&P members, the least hindsight): 20 names 1,271 → 1,307%, 30 names 837 → 853%, 50 names 1,502 → 1,343%;
+windows −6/−2/0/+4 pts; jackknife **5/20**. So d1 does not generalise beyond our hand-picked lists. **Downgraded**: do not switch it on.
+Multiple-testing note: ~100 configurations have now been tried on this one price history, so a single good number means little; prefer ideas that also hold on the rule list.
+
+**Top 3:** 1) **c1 XLE instead of USO/UNG**: passes everything except walk-forward (2020–23 favoured USO). It would sell USO, ~53% of growth. Needs the user's call
+or shadow evidence. 2) **e7 = c1 + hold-gate**: best static result, but the hold-gate half fails on the rule list; needs live evidence. 3) **e5 trendq + 0.3 × score**: jackknife
+13/20 and static ok, but nudges and walk-forward fail: weak.

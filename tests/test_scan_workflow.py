@@ -898,3 +898,52 @@ def test_event_guard_ignores_informational_items_missing_files_and_profiles_with
     # a blocking filing is ignored by a profile with no event_guard_path (dividend)
     _write_event_flags(flags_path, "UP", ["1.03"])
     assert "UP" in {p.symbol for p in run_scan(FakeQuoteClient(), FakeTradeClient(), base).planned}
+
+
+# ---- exits_before_buys: a swap's buy is checked against the book after its paired sale ----
+
+def _swap_scan(tmp_path, monkeypatch, exits_first, old_market="US", cap=1000.0):
+    """One satellite slot, $1,000 cap: OLD ($700, flat) loses its slot to NEW (uptrend, ~$1,000 target)."""
+    no_regime(monkeypatch, tmp_path)
+    patch_fetches(monkeypatch, {"OLD": FLAT_100, "NEW": UPTREND})
+    universe = [UniverseEntry("NEW", "US", "USD", "NASDAQ", "satellite"),
+                UniverseEntry("OLD", old_market, "USD", "", "satellite")]
+    profile = dataclasses.replace(
+        make_profile(tmp_path, universe, max_capital_at_risk=cap),
+        portfolio_config=PortfolioConfig(core_pct=0.0, satellite_pct=1.0, max_satellite_positions=1,
+                                         max_single_position_pct=1.0),
+        exits_before_buys=exits_first,
+    )
+    held = FakePosition(FakeContract("OLD"), 7, 100.0, 100.0, 700.0, 0.0, 0.0)
+    return run_scan(FakeQuoteClient(), FakeTradeClient([held]), profile)
+
+
+def test_run_scan_swap_buy_is_not_blocked_by_the_position_it_replaces(tmp_path, monkeypatch):
+    """Confirmed live 2026-12-16 (pre-open scans): MSFT was rejected ('would push capital at risk to $5083.58') while the CRM sale that
+    made room for it was approved in the same scan."""
+    result = _swap_scan(tmp_path, monkeypatch, exits_first=True)
+    assert [(i.action, i.symbol) for i in result.approved_instructions] == [("SELL", "OLD"), ("BUY", "NEW")]
+
+
+def test_run_scan_without_exits_before_buys_keeps_the_original_order_and_block(tmp_path, monkeypatch):
+    result = _swap_scan(tmp_path, monkeypatch, exits_first=False)
+    assert [(i.action, i.symbol) for i in result.approved_instructions] == [("SELL", "OLD")]
+    assert "exceeding cap" in result.instruction_outcomes["NEW"][1]
+
+
+def test_run_scan_exits_before_buys_never_credits_a_sale_in_another_market(tmp_path, monkeypatch):
+    """Autopilot would place the US buy now and leave the HK sale for later -- the cap must still hold."""
+    result = _swap_scan(tmp_path, monkeypatch, exits_first=True, old_market="HK")
+    assert "NEW" not in {i.symbol for i in result.approved_instructions}
+
+
+def test_run_scan_exits_before_buys_still_enforces_the_capital_cap(tmp_path, monkeypatch):
+    result = _swap_scan(tmp_path, monkeypatch, exits_first=True, cap=500.0)
+    assert [(i.action, i.symbol) for i in result.approved_instructions] == [("SELL", "OLD")]
+    assert "exceeding cap" in result.instruction_outcomes["NEW"][1]
+
+
+def test_exits_before_buys_is_growth_only():
+    from portfolio_profiles import GROWTH_PROFILE, DIVIDEND_PROFILE
+    assert GROWTH_PROFILE.exits_before_buys is True
+    assert DIVIDEND_PROFILE.exits_before_buys is False

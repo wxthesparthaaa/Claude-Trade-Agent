@@ -76,8 +76,8 @@ measured against a baseline that overstated live.
 | 57 | Universe (new 12/05) | ~~Sector ETFs / 2020 top-30 caps as satellites (re-test under big-bet)~~ (b4, b6) | Lower hindsight | **Tested 12/05: ✗✗** jack 0–1/20, MDD 76–77 |
 | 58 | Regime (new 12/05, published) | ~~Volatility-managed satellites: budget × min(1, 20%/SPY 20d vol)~~ (b7; Moreira & Muir 2017) | Cut exposure in high-vol regimes | **Tested 12/05: ✗✗** 0/4, jack 0/20 |
 | 59 | Signals (new 12/05) | Earnings-week size cut for a held 50% bet (sell half 1 session before the report, re-buy after) | CRM −9% on earnings this week = −4.4% of growth. 11/01 says holding through earnings is the profit engine, so expect ✗; costs 2 orders | untested |
-| 60 | Universe (new 12/05) | Rule-based satellite pool (#11) under big-bet: the top-N US names by 6-month dollar volume each quarter | The only lever left is the universe; make it hindsight-free | **Tested 12/25: ✗ vs LIVE (hindsight-inflated baseline); beats the static list since 2023 but 2/4 windows** (`exp_1225*.py`, data via `pit_data.py`). Next: shadow log. Was: needs bars for ~100 names |
-| 61 | Selection (new 12/12) | **d1: a HELD satellite must keep confidence ≥ 55%** (held names skip the 70% entry gate today) | Retires decayed 50% bets before the 20% stop. 12/12: WF ok, jack 13/20 (15/20 at 50), static 785% vs 589%, nudges ok, 22/22 capitals + 4/4 starts on BOTH universes at 50 and 60; **fails windows 2/4** (W1 tie, W3 −23 pts) | **candidate #1, needs the user's call** |
+| 60 | Universe (new 12/05) | Rule-based satellite pool (#11) under big-bet: the top-N US names by 6-month dollar volume each quarter | The only lever left is the universe; make it hindsight-free | **Tested 12/25: ✗ vs LIVE (hindsight-inflated baseline); beats the static list since 2023 but 2/4 windows** (`exp_1225*.py`, data via `pit_data.py`). Shadow test live since 12/28 (`src/shadow_rule.py`). Was: needs bars for ~100 names |
+| 61 | Selection (new 12/12) | **d1: a HELD satellite must keep confidence ≥ 55%** (held names skip the 70% entry gate today) | Retires decayed 50% bets before the 20% stop. 12/12: WF ok, jack 13/20 (15/20 at 50), static 785% vs 589%, nudges ok, 22/22 capitals + 4/4 starts on BOTH universes at 50 and 60; **fails windows 2/4** (W1 tie, W3 −23 pts) | **downgraded 12/26**: no effect on the point-in-time rule list (837% → 853%, jack 5/20) and none on top of c1 on full (0/21 capitals) |
 | 62 | Ops / design (new 12/12) | Shadow-log d1 each scan (which held name would be dropped at 55%) | Live evidence for the one check d1 fails; small src change | untested, propose |
 | 63 | Selection (new 12/12) | ~~Confidence gate 65 under big-bet~~ (d2) | Let MSFT-like names in | **Tested 12/12: ✗✗** 0/4, jack 1/20 |
 | 64 | Signals (new 12/12) | ~~Gate new entries on trendq ≥ 0.05 instead of confidence~~ (d3) | One signal instead of two | **Tested 12/12: ✗✗** 1/4, jack 3/20 |
@@ -87,8 +87,21 @@ measured against a baseline that overstated live.
 | 68 | Exits (new 12/12) | ~~Drop a satellite once trendq < 50% of its entry trendq~~ (d7) | Trend decay | **Tested 12/12: ✗** 0/4, jack 4/20 |
 | 69 | Signals (new 12/12) | ~~Trend window 100d~~ (d8), ~~63d trendq in a QQQ drawdown~~ (d9) | Faster ranking | **Tested 12/12: ✗✗** jack 7/20, 3/20 |
 | 70 | Signals (new 12/12) | trendq of price / SPY (d10) | Relative-strength trend | **Tested 12/12: ✗** 1/4, jack 11/20, static 725% | weak, candidate #3 |
-| 71 | Selection (new 12/12) | d1 combined with c1 (hold-gate + XLE for USO/UNG) | The two top candidates act on different things (hold rule vs universe) | untested |
+| 71 | Selection (new 12/12) | d1 combined with c1 (hold-gate + XLE for USO/UNG) | The two top candidates act on different things (hold rule vs universe) | **Tested 12/26 (e7)**: static 1,373% vs 627% (MDD 44 vs 58), jack 16/20, 21/21 capitals; windows 2/4, WF ✗; no better than c1 alone on full. Candidate #2 |
+| 72 | Execution (new 12/26) | ~~Swap a held name only after 2 scans out of the targets~~ (e1) | CRM → MSFT → AAPL in 2 days | **Tested 12/26: ✗✗** 0/4, jack 6/20 |
+| 73 | Execution (new 12/26) | ~~Rotate on Mondays only (e2) / at the turn of the month (e11)~~ | Fewer swaps, calendar flows | **Tested 12/26: ✗** static 376%; ✗✗ jack 1/20 |
+| 74 | Signals (new 12/26) | ~~Rank by the mean of trendq and momentum ranks~~ (e3) | Momentum led in Nov–Dec | **Tested 12/26: ✗** 1/4, jack 10/20 |
+| 75 | Signals (new 12/26, published) | ~~Absolute momentum: new names need a positive 252d return~~ (e4) | Time-series momentum | **Tested 12/26: ✗** 0/4, jack 10/20 |
+| 76 | Signals (new 12/26) | trendq + 0.3 × composite score (e5) | One ranking that uses both live signals | **Tested 12/26: ✗** jack 13/20, static ok; nudge and WF fail. Candidate #3, weak |
+| 77 | Regime (new 12/26) | ~~252d trend window while QQQ < 200d SMA~~ (e6) | Slower signal in a bear | **Tested 12/26: ✗** 1/4, jack 11/20 |
+| 78 | Construction (new 12/26) | ~~10% cash buffer~~ (e8) | Dividend holds cash | **Tested 12/26: ✗✗** 1/4, jack 2/20 |
+| 79 | Ops / design (new 12/26) | **Second shadow book: live rules with XLE instead of USO/UNG** (replaces #46, #62) | `shadow_rule.py` already runs a pretend book daily; one more gives c1 the out-of-sample evidence it lacks | untested, small src change, propose to user |
+| 80 | Method (new 12/26) | **Check each candidate on the rule list too** (`exp_1226d.py` is the template) | It exposed d1 as list-specific | use from the next run |
+| 81 | Selection (new 12/26) | **c1's idea on the rule list**: add XLE (and GLD) as candidates beside the rule names | Does an energy / gold ETF add anything when the stocks are not hand-picked? | untested |
 ## Done
+- **2026-12-26** (`exp_1226*.py`, see log; covers the unfinished 12/19 run). 9 new ideas + d1 / c1 re-checks. None pass. **c1 is top again** (fails WF only);
+  d1's hold-gate does nothing on the point-in-time rule list (jack 5/20), so it is downgraded. ✗: swap confirm, Monday / turn-of-month rotation,
+  rank blend, absolute momentum, trendq + score (weak), slow trend in a bear, cash buffer.
 - **2026-12-12** (`exp_1212*.py`, see log). 10 new ideas + c1 re-check against LIVE big-bet, END 12/12. None pass. Best: **d1 held satellites
   must keep confidence ≥ 55%** (#61) -- WF ok, jack 13/20, static 785% vs 589%, nudges ok, 22/22 capitals + 4/4 starts on both universes; fails
   windows 2/4 (W1 tie, W3 −23). ✗: confidence gate 65, trendq gate, R²^0.5, tilt 0.2, earnings half-size, trend-decay exit, trend 100d,

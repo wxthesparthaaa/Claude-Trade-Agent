@@ -1,0 +1,15 @@
+full   e7 vs LIVE: capitals 21/21, median 15219% vs 12595%, median MDD 62.7 vs 62.3; starts 2020: 15271/12633 2021: 4469/3719 2022: 1485/1256 2023: 2932/1968 2024: 1037/698
+full   c1 vs LIVE: capitals 21/21, median 16684% vs 12595%, median MDD 62.2 vs 62.3; starts 2020: 16737/12633 2021: 4672/3719 2022: 1689/1256 2023: 2725/1968 2024: 850/698
+full   e7 vs c1: capitals 0/21, median 15219% vs 16684%, median MDD 62.7 vs 62.2; starts 2020: 15271/16737 2021: 4469/4672 2022: 1485/1689 2023: 2932/2725 2024: 1037/850
+static e7 vs LIVE: capitals 21/21, median 1289% vs 618%, median MDD 44.2 vs 57.6; starts 2020: 1373/627 2021: 364/128 2022: 224/51 2023: 275/115 2024: 102/28
+static c1 vs LIVE: capitals 21/21, median 973% vs 618%, median MDD 52.1 vs 57.6; starts 2020: 973/627 2021: 283/128 2022: 168/51 2023: 172/115 2024: 49/28
+static e7 vs c1: capitals 21/21, median 1289% vs 973%, median MDD 44.2 vs 52.1; starts 2020: 1373/973 2021: 364/283 2022: 224/168 2023: 275/172 2024: 102/49
+in-sample full (CAGR/MDD): c1 beats LIVE on 0/21 capitals
+jackknife c1 vs LIVE, seeds 11/13/17: [np.int64(14), np.int64(16), np.int64(17)]
+in-sample full (CAGR/MDD): e7 beats LIVE on 0/21 capitals
+jackknife e7 vs LIVE, seeds 11/13/17: [np.int64(13), np.int64(14), np.int64(13)]
+jackknife e7 vs c1, seeds 11/13/17: [np.int64(6), np.int64(12), np.int64(10)]
+e7 threshold 40: full 15340% MDD 62.2 orders 279, static 1117% MDD 52.0 orders 164
+e7 threshold 50: full 16315% MDD 62.7 orders 284, static 1216% MDD 47.4 orders 170
+e7 threshold 60: full 17783% MDD 59.1 orders 310, static 1369% MDD 42.1 orders 182
+e7 threshold 70: full 16739% MDD 60.3 orders 411, static 1464% MDD 36.6 orders 335

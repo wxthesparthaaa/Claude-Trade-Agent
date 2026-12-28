@@ -69,6 +69,9 @@ class PortfolioProfile:
     rank_mode: str = "score"  # "score" ranks by composite score; "trend_quality" by stock_signal.trend_quality_score
     core_switch: Optional[CoreSwitchConfig] = None  # None -> core trend-ranked as before; see core_switch.py
     event_guard_path: Optional[str] = None  # event_flags.json: growth only; None -> no SEC 8-K event guard (event_guard.py)
+    # Risk-check (and place) exits before buys, so a swap's buy is measured against the book AFTER its paired sale.
+    # See scan_workflow._exits_before_buys. False keeps the original order (buys first).
+    exits_before_buys: bool = False
 
 
 def portfolio_label(profile) -> str:
@@ -195,6 +198,10 @@ def _build_growth_profile() -> PortfolioProfile:
         # SEC 8-K event guard (2026-11-26): no NEW entry for 5 days after a bankruptcy / delisting /
         # debt-acceleration / non-reliance filing. Growth only; dividend untouched. Revert = delete this line.
         event_guard_path=EVENT_FLAGS_PATH,
+        # 2026-12-28 ops fix: at 50% per name a swap briefly counted 150% of equity (both holdings + the new one), so
+        # the capital cap rejected the buy while approving the sale (MSFT, both pre-open scans on 12/16; the 9:35 scan
+        # only passed because a price drop cut the order from 4 shares to 3). Bites whenever equity > ~$3,333 at a $5,000 cap.
+        exits_before_buys=True,
     )
 
 

@@ -1,0 +1,1 @@
+     momentum (revert target)   full  6449.9% vs 12516.6% mdd 64.3 vs 62.3 ord 713 vs 282 | win 1/4 [np.float64(-48.8), np.float64(30.8), np.float64(-73.3), np.float64(-238.6)] dMDD [0.5, -4.9, 7.8, 4.7] [FAIL] | jack 0/20 [FAIL] | static 557% vs 621% mdd 46.2 vs 57.6 [ok] | nudge [] [ok] | wf pick 0 OOS 1182.0% vs 1182.0% mdd 62.4 vs 62.4 [FAIL]

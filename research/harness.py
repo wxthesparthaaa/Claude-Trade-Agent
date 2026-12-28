@@ -270,6 +270,14 @@ class Params:
     decay_exit: Optional[float] = None # a held satellite drops out once its rank key < decay_exit x its rank key at entry
     fast_dd: Optional[float] = None    # while QQQ's prior close is > fast_dd below its 126d high, trendq uses a 63d window
     # score_mode also accepts 'tq_rel' (trendq of log(close / SPY): trend quality of relative strength)
+    # --- added 2026-12-20 (all off by default; LIVE unchanged) ---
+    swap_confirm: int = 0              # a HELD satellite that drops out of the targets is kept until it has been out N scans in a row
+    rot_days: Optional[str] = None     # held satellites are only swapped out (not_target) on these days: 'mon' (weekly) or 'tom'
+                                       # (turn of month: last 2 + first 3 sessions); empty slots fill and stops fire every day
+    abs_mom_gate: Optional[int] = None # a NEW satellite needs a positive N-session return (absolute / time-series momentum)
+    tq_score_w: float = 0.0            # score_mode 'tq_plus': trendq + tq_score_w x composite score
+    riskoff_win: Optional[int] = None  # while QQQ's prior close < its 200d SMA, trendq uses this window instead of trend_win
+    # score_mode also accepts 'tq_mom_rank' (mean of the percentile ranks of trendq and 126/21 momentum)
 
 
 _earn_cache = {}
@@ -364,9 +372,22 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
     spy50 = pd.Series(spy).rolling(50).mean().values if spy is not None else None
     spy_vol = pd.Series(spy).pct_change().rolling(20).std().values * np.sqrt(252) if spy is not None else None
     qqq50 = pd.Series(C[:, syms.index('QQQ')]).rolling(50).mean().values if 'QQQ' in syms else None
-    QQQ200 = pd.Series(C[:, syms.index('QQQ')]).rolling(200).mean().values if ((p.riskoff_confirm or p.riskoff_beta) and 'QQQ' in syms) else None
+    QQQ200 = pd.Series(C[:, syms.index('QQQ')]).rolling(200).mean().values if ((p.riskoff_confirm or p.riskoff_beta or p.riskoff_win) and 'QQQ' in syms) else None
     QHI126 = pd.Series(C[:, syms.index('QQQ')]).rolling(126).max().values if (p.fast_dd is not None and 'QQQ' in syms) else None
     entry_rk = np.full(len(syms), np.nan)
+    out_cnt = np.zeros(len(syms), dtype=int)
+    if p.rot_days == 'tom':
+        _ym = np.array([d.year * 12 + d.month for d in idx])
+        _pos = np.zeros(len(idx), dtype=int); _rpos = np.zeros(len(idx), dtype=int)
+        for k in range(len(idx)):
+            _pos[k] = _pos[k - 1] + 1 if k and _ym[k] == _ym[k - 1] else 0
+        for k in range(len(idx) - 1, -1, -1):
+            _rpos[k] = _rpos[k + 1] + 1 if k < len(idx) - 1 and _ym[k] == _ym[k + 1] else 0
+        ROT = (_pos <= 2) | (_rpos <= 1)
+    elif p.rot_days == 'mon':
+        ROT = np.array([d.weekday() == 0 for d in idx])
+    else:
+        ROT = None
     HI63N = pd.DataFrame(C).rolling(63, min_periods=20).max().values if p.near_high is not None else None
     V = _volumes(syms, idx) if p.score_mode in ('tq_vol', 'tq_ead') else None
     Vavg = pd.DataFrame(V).rolling(20).mean().values if V is not None else None
@@ -585,6 +606,8 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     return np.where(mom > 0, C[t - 1] / h, np.nan)
                 if mode in ('trendq', 'mom_r2', 'r2_gate'):
                     win = p.trend_win
+                    if mode == 'trendq' and p.riskoff_win and QQQ200 is not None and C[t - 1, syms.index('QQQ')] < QQQ200[t - 1]:
+                        win = p.riskoff_win
                     if mode == 'trendq' and QHI126 is not None:
                         jq = syms.index('QQQ')
                         if C[t - 1, jq] < QHI126[t - 1] * (1 - p.fast_dd):
@@ -661,6 +684,11 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     sr = np.nansum((ym - sl * xm[:, None]) ** 2, axis=0)
                     r2 = 1 - sr / np.where(st > 0, st, np.nan)
                     return np.where(~np.isnan(y).any(axis=0), sl * 252 * r2, np.nan)
+                if mode == 'tq_mom_rank':
+                    a, b = pd.Series(tq(p.trend_win)), pd.Series(np.where(np.isnan(tq(p.trend_win)), np.nan, mom))
+                    return ((a.rank(pct=True) + b.rank(pct=True)) / 2).values
+                if mode == 'tq_plus':
+                    return tq(p.trend_win) + p.tq_score_w * score
                 if mode == 'tq_confirm':
                     return np.where(C[t - 1] >= C[t - 21], tq(p.trend_win), np.nan)
                 if mode == 'tq_vol':
@@ -774,6 +802,9 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     rqm = rq - np.nanmean(rq)
                     beta = np.nansum((rw - np.nanmean(rw, axis=0)) * rqm[:, None], axis=0) / np.nansum(rqm ** 2)
                     eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(beta, nan=9.0) < p.riskoff_beta)
+            if p.abs_mom_gate:
+                am = C[t - 1] / C[t - 1 - p.abs_mom_gate] - 1
+                eligible &= held | (sleeve != 'satellite') | (np.nan_to_num(am, nan=-1.0) > 0)
             for i in exits:
                 eligible[i] = False
             core_pct, sat_pct = p.core_pct, p.sat_pct
@@ -858,6 +889,17 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     cand = chosen
                 else:
                     cand = cand[:cap]
+                if sl == 'satellite' and (p.swap_confirm or ROT is not None):
+                    for i in np.where(held & (sleeve == 'satellite'))[0]:
+                        out_cnt[i] = 0 if i in cand else out_cnt[i] + 1
+                    keep = [i for i in np.where(held & (sleeve == 'satellite'))[0] if i not in cand and i not in exits and valid_now[i]
+                            and ((p.swap_confirm and out_cnt[i] < p.swap_confirm) or (ROT is not None and not ROT[t]))]
+                    for k_ in keep:
+                        new = [c for c in cand if not held[c]]
+                        if len(cand) >= cap and new:
+                            cand.remove(new[-1])
+                        if len(cand) < cap:
+                            cand.append(k_)
                 if not cand:
                     continue
                 budget = equity * budget_pct

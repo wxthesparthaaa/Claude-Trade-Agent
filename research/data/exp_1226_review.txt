@@ -1,0 +1,17 @@
+SPY: 705.29 -> 727.39 -> 740.23 | wk 12/18 +3.13% wk 12/24 +1.77% since 8/12 -4.18% last bar 12-24
+QQQ: 640.57 -> 677.90 -> 680.84 | wk 12/18 +5.83% wk 12/24 +0.43% since 8/12 -5.92% last bar 12-24
+AAPL: 338.65 -> 337.76 -> 345.67 | wk 12/18 -0.26% wk 12/24 +2.34% since 8/12 +14.37% last bar 12-24
+USO: 128.87 -> 136.62 -> 136.02 | wk 12/18 +6.01% wk 12/24 -0.44% since 8/12 +6.85% last bar 12-24
+MSFT: 439.91 -> 452.15 -> 466.63 | wk 12/18 +2.78% wk 12/24 +3.20% since 8/12 -5.24% last bar 12-24
+CRM: 164.55 -> 157.66 -> 156.67 | wk 12/18 -4.19% wk 12/24 -0.63% since 8/12 -18.96% last bar 12-24
+META: 687.34 -> 712.46 -> 736.89 | wk 12/18 +3.65% wk 12/24 +3.43% since 8/12 +27.30% last bar 12-24
+XLE: 58.82 -> 60.05 -> 62.08 | wk 12/18 +2.09% wk 12/24 +3.38% since 8/12 +1.72% last bar 12-24
+growth close mark 12/18 $3511.01 -> 12/24 $3542.16: week +0.89%, since $5,000 -29.16%, from the $5,135 peak -31.0%
+LIVE           from 2026-12-21 $3511:  +0.51% final $3529 holds {'AAPL': 5, 'USO': 12} orders 2
+momentum rank  from 2026-12-21 $3511:  -0.76% final $3484 holds {'MSFT': 3, 'AAPL': 5} orders 4
+LIVE           from 2026-12-14 $3428:  +3.59% final $3551 holds {'AAPL': 5, 'USO': 13} orders 8
+momentum rank  from 2026-12-14 $3428:  +2.88% final $3527 holds {'MSFT': 3, 'AAPL': 5} orders 8
+LIVE           from 2026-11-20 $3630:  -3.01% final $3521 holds {'AAPL': 5, 'USO': 13} orders 6
+momentum rank  from 2026-11-20 $3630:  +3.64% final $3762 holds {'MSFT': 4, 'AAPL': 5} orders 10
+LIVE           from 2026-10-26 $4634: -15.03% final $3938 holds {'AAPL': 5, 'USO': 14} orders 14
+momentum rank  from 2026-10-26 $4634: -19.86% final $3714 holds {'MSFT': 4, 'AAPL': 5} orders 22

@@ -164,3 +164,6 @@ Keep new behaviour profile-scoped, so the dividend profile's behaviour is byte-f
 - History: see `stock_hypotheses.md`. Already rejected or weak: faster exits (SMA, crash, peak, trailing), ATR
   stops, rolling-peak halt, exits-through-halt, correlation caps, vol-adjusted ranking, inverse-vol sizing,
   min-hold, a SPY200 entry gate, cooldowns. Band 0.4–0.6 and rank-buffer are borderline.
+- **Speed:** run idea batches through `research/fast_eval.py` (`exp_1226.py` is the template): the same `shipbar.evaluate` verdicts, each unique
+  simulation computed once across cores. Refresh the 10 sector ETFs as well as the live symbols, because the sector tilt reads them.
+- **Rule list as a second guardrail:** before proposing a candidate, also try it on the point-in-time list (`exp_1226d.py`). It showed that d1 only worked on our hand-picked lists.

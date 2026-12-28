@@ -1332,22 +1332,39 @@ def test_scheduled_sector_rotation_update_movers_failure_does_not_block_suggesti
 
 # ---- _weekly_gain_chart_data -------------------------------------------------
 
-def test_weekly_gain_chart_data_computes_pct_gain_from_monday():
-    from datetime import date, timedelta
-    today = date.today()
-    monday = today - timedelta(days=today.weekday())
-    last_day = today if today.weekday() < 5 else monday + timedelta(days=4)
+def _freeze_app_today(monkeypatch, year, month, day):
+    from datetime import date
+
+    class FrozenDate(date):
+        @classmethod
+        def today(cls):
+            return cls(year, month, day)
+    monkeypatch.setattr(app_module, "date", FrozenDate)
+
+
+def test_weekly_gain_chart_data_computes_pct_gain_from_monday(monkeypatch):
+    # Fixed to a Wednesday: with the real date this test failed every Monday, when both rows fall on the same day.
+    _freeze_app_today(monkeypatch, 2026, 12, 23)
     ledger = {"history": [
-        {"date": monday.isoformat(), "capital": 1000.0},
-        {"date": last_day.isoformat(), "capital": 1050.0},
+        {"date": "2026-12-21", "capital": 1000.0},
+        {"date": "2026-12-23", "capital": 1050.0},
     ]}
 
     result = app_module._weekly_gain_chart_data(ledger)
 
-    assert result["labels"][0] == "Mon"
-    assert result["labels"][-1] == last_day.strftime("%a")
+    assert result["labels"] == ["Mon", "Tue", "Wed"]
     assert result["values"][-1] == pytest.approx(0.05)
     assert result["values"][0] == pytest.approx(0.0)  # Monday's own baseline vs itself
+
+
+def test_weekly_gain_chart_data_on_a_monday_is_a_single_zero_point(monkeypatch):
+    _freeze_app_today(monkeypatch, 2026, 12, 28)
+    ledger = {"history": [
+        {"date": "2026-12-25", "capital": 1000.0},
+        {"date": "2026-12-28", "capital": 1050.0},
+    ]}
+
+    assert app_module._weekly_gain_chart_data(ledger) == {"labels": ["Mon"], "values": [0.0]}
 
 
 def test_weekly_gain_chart_data_starts_from_a_reset_this_week_not_monday():

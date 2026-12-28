@@ -1,0 +1,5 @@
+rule top 20: gate off: 1271% MDD 52 orders 223 | gate 44.0: 1360% MDD 51 orders 226 | gate 55.0: 1307% MDD 51 orders 257 | gate 66.0: 1105% MDD 51 orders 310
+rule top 30: gate off: 837% MDD 55 orders 265 | gate 44.0: 898% MDD 55 orders 271 | gate 55.0: 853% MDD 55 orders 297 | gate 66.0: 761% MDD 57 orders 368
+rule top 50: gate off: 1502% MDD 45 orders 255 | gate 44.0: 1502% MDD 45 orders 255 | gate 55.0: 1343% MDD 47 orders 282 | gate 66.0: 1270% MDD 48 orders 377
+top 30, windows, gate 55 minus off (pts): [-6, -2, 0, 4]
+top 30, jackknife, gate 55 beats off: 5 /20

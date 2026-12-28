@@ -124,6 +124,16 @@ def _apply_approved_notional_to_state(
             state.open_positions.remove(existing)
 
 
+def _exits_before_buys(instructions: List[OrderInstruction], is_increasing, market_by_symbol: Dict[str, str]) -> List[OrderInstruction]:
+    """Orders that reduce exposure first, then those that add to it (stable within each group), so the capital cap
+    sees the book a swap really ends with instead of the outgoing AND incoming position at once. The cap itself is
+    unchanged. Only when every order trades in the same market: autopilot places just the orders whose market is open
+    now, so a sale in a closed market must not make room for a buy in an open one."""
+    if len({market_by_symbol.get(i.symbol) for i in instructions}) != 1:
+        return instructions
+    return sorted(instructions, key=is_increasing)
+
+
 def _rank_note(c: ScoredCandidate) -> str:
     """Decision-log suffix showing the trend-quality rank key, when it's what ranked this candidate."""
     if c.rank_score is None:
@@ -514,6 +524,13 @@ def run_scan(
     # rationale trail built below.
     instruction_outcomes: Dict[str, Tuple[str, str]] = {}
     approved_instructions = []
+
+    def is_increasing(instr) -> bool:
+        short = instr.symbol in short_target_symbols or instr.symbol in existing_short_symbols
+        return instr.action == ("SELL" if short else "BUY")
+
+    if profile.exits_before_buys:
+        instructions = _exits_before_buys(instructions, is_increasing, {e.symbol: e.market for e in universe})
     for instr in instructions:
         short_related = instr.symbol in short_target_symbols or instr.symbol in existing_short_symbols
         # Whether this instruction ADDS to exposure or REDUCES it -- an
@@ -522,7 +539,7 @@ def run_scan(
         # validate_trade's increasing param). Computed once, up front,
         # so both the risk check below and _apply_approved_notional_to_
         # state after it agree on the same answer.
-        increasing = (instr.action == "SELL") if short_related else (instr.action == "BUY")
+        increasing = is_increasing(instr)
 
         if halted:
             # With halt_allows_exits, ONLY a protective exit (stop-loss /
