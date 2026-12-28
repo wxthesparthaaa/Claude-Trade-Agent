@@ -56,20 +56,6 @@
     "realized_pnl": -13.48164578451997
   },
   {
-    "symbol": "ABBV",
-    "sleeve": "core",
-    "position_type": "long",
-    "quantity": 16,
-    "entry_price": 268.1518920600126,
-    "confidence_pct": 75.3,
-    "reason": "increase toward target 15% of capital (core)",
-    "opened_at": "2026-09-17T13:35:37+00:00",
-    "status": "OPEN",
-    "closed_at": null,
-    "exit_price": null,
-    "realized_pnl": 83.16767296020106
-  },
-  {
     "symbol": "SPYD",
     "sleeve": "core",
     "position_type": "long",
@@ -166,5 +152,19 @@
     "closed_at": null,
     "exit_price": null,
     "realized_pnl": null
+  },
+  {
+    "symbol": "ABBV",
+    "sleeve": "core",
+    "position_type": "long",
+    "quantity": 13,
+    "entry_price": 268.1518920600126,
+    "confidence_pct": 75.3,
+    "reason": "increase toward target 15% of capital (core)",
+    "opened_at": "2026-09-17T13:35:37+00:00",
+    "status": "OPEN",
+    "closed_at": null,
+    "exit_price": null,
+    "realized_pnl": 160.29199678016334
   }
 ]
