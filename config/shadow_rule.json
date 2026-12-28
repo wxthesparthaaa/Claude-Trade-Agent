@@ -31,5 +31,49 @@
     "MRNA",
     "JPM"
   ],
-  "pool_quarter": "2026Q4"
+  "pool_quarter": "2026Q4",
+  "start_date": "2026-12-28",
+  "start_capital": 3540.56,
+  "positions": {
+    "MRNA": {
+      "quantity": 7,
+      "average_cost": 233.27999877929688
+    },
+    "V": {
+      "quantity": 3,
+      "average_cost": 446.7699890136719
+    }
+  },
+  "trades": [
+    {
+      "date": "2026-12-28",
+      "action": "BUY",
+      "symbol": "MRNA",
+      "quantity": 7,
+      "price": 233.28,
+      "reason": "increase toward target 50% of capital (satellite)"
+    },
+    {
+      "date": "2026-12-28",
+      "action": "BUY",
+      "symbol": "V",
+      "quantity": 3,
+      "price": 446.77,
+      "reason": "increase toward target 50% of capital (satellite)"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-28",
+      "shadow": 3534.6,
+      "live": 3540.56,
+      "live_reset": false
+    }
+  ],
+  "last_run": "2026-12-28",
+  "live_holdings": {
+    "AAPL": 5,
+    "USO": 14
+  },
+  "notes": []
 }
