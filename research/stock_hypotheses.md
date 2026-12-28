@@ -1242,7 +1242,14 @@ features, all off by default: `swap_confirm`, `rot_days`, `abs_mom_gate`, `tq_sc
 
 **Health: OK.** Decisions logged every weekday 12/14–12/28. No 0-byte state files. Halt off by design. Ledger $3,570 (12/28) vs Tiger AAPL 5 + USO 14 −
 $90.47 = $3,556: OK. Event guard refreshed 12/24 and 12/25, no wrong blocks. Pytest: 1 failure, a calendar bug in a TEST
-(`test_weekly_gain_chart_data_computes_pct_gain_from_monday` failed every Monday; the dashboard code is right). Fixed by pinning its date; 856 pass.
+(`test_weekly_gain_chart_data_computes_pct_gain_from_monday` failed every Monday; the dashboard code is right). Fixed by pinning its date.
+
+**Ops fault found and fixed: swaps could be blocked by the capital cap.** `reconcile_positions` lists buys before full exits, and the risk check runs in that
+order, so in a swap the new 50% name was counted ON TOP of the holding it replaces (150% of equity vs the $5,000 cap). Any full swap is blocked once equity
+passes ~$3,333 (it is $3,570 now): the old name is sold, the new one rejected, and half the book waits in cash for the next scan. Seen on 12/16: MSFT rejected ("would push capital
+at risk to $5083.58") in both pre-open scans; the 9:35 scan passed only because a lower price cut the order from 4 shares to 3. No loss so far. The harness has always sold
+first, so this was live drift. Fix: `PortfolioProfile.exits_before_buys` (growth only) checks and places exits first, only when all orders are in one market. The
+cap is unchanged; dividend is unchanged. 5 new tests; full suite 861 pass.
 
 **Review (closes; dividend = its ledger's scan-time marks).**
 
@@ -1253,7 +1260,7 @@ $90.47 = $3,556: OK. Event guard refreshed 12/24 and 12/25, no wrong blocks. Pyt
 | SPY | +3.1% | +1.8% | −4.2% (from 8/12) |
 | QQQ | +5.8% | +0.4% | −5.9% |
 
-- Trades (all 12/16–12/18, none since): CRM sold −$417.44 (out-ranked, not stopped), MSFT bought 12/16 and sold 12/18 +$55.55, AAPL bought 12/18.
+- Trades (all 12/16–12/18, none since): CRM sold −$417.44 (stop-loss, −20.9%), MSFT bought 12/16 and sold 12/18 +$55.55, AAPL bought 12/18.
   2 closed, 1 win, 4 orders, $11.94 commissions. Unrealized 12/28: AAPL +$90, USO +$11. No stop-out re-entries. Book: one tech name + one oil futures ETF.
 - Growth trailed dividend this week because USO (half the book) fell 0.4% while AAPL rose 2.3%. Since August the gap is the two-bet concentration and CRM.
 - Counterfactual: harness LIVE from 12/14 +3.6% vs live +3.3%, same AAPL + USO book; no execution drift.
@@ -1287,6 +1294,6 @@ extra gain is only on the static list.
 windows −6/−2/0/+4 pts; jackknife **5/20**. So d1 does not generalise beyond our hand-picked lists. **Downgraded**: do not switch it on.
 Multiple-testing note: ~100 configurations have now been tried on this one price history, so a single good number means little; prefer ideas that also hold on the rule list.
 
-**Top 3:** 1) **c1 XLE instead of USO/UNG**: passes everything except walk-forward (2020–23 favoured USO). It would sell USO, ~53% of growth. Needs the user's call
+**Top 3:** 1) **c1 XLE instead of USO/UNG**: passes everything except walk-forward (2020–23 favoured USO). It would sell USO, ~54% of growth. Needs the user's call
 or shadow evidence. 2) **e7 = c1 + hold-gate**: best static result, but the hold-gate half fails on the rule list; needs live evidence. 3) **e5 trendq + 0.3 × score**: jackknife
 13/20 and static ok, but nudges and walk-forward fail: weak.
