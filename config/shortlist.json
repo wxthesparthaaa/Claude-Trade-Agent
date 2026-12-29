@@ -27,9 +27,9 @@
     "first_seen": "2026-12-29",
     "last_updated": "2026-12-29",
     "confidence_pct": 60.2,
-    "previous_confidence_pct": null,
+    "previous_confidence_pct": 60.2,
     "score": 0.061853684236522134,
-    "price": 24.85,
+    "price": 24.89,
     "reason": "confidence 60.2% -- watching for 70%+ to become a trade proposal"
   }
 ]
