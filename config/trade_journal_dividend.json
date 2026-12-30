@@ -166,5 +166,19 @@
     "closed_at": "2026-12-29T14:35:31.584546+00:00",
     "exit_price": 258.7,
     "realized_pnl": 68.0850000000004
+  },
+  {
+    "symbol": "VZ",
+    "sleeve": "core",
+    "position_type": "long",
+    "quantity": 75,
+    "entry_price": 51.4801,
+    "confidence_pct": 74.2,
+    "reason": "increase toward target 13% of capital (core)",
+    "opened_at": "2026-12-30T14:35:35.291962+00:00",
+    "status": "OPEN",
+    "closed_at": null,
+    "exit_price": null,
+    "realized_pnl": null
   }
 ]
