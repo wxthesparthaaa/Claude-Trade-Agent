@@ -1,4 +1,26 @@
 {
-  "scan_id": "2026-12-29",
-  "items": []
+  "scan_id": "2026-12-30",
+  "items": [
+    {
+      "id": "2026-12-30-VZ-BUY",
+      "symbol": "VZ",
+      "action": "BUY",
+      "quantity": 75,
+      "notional": 3858.75,
+      "reason": "increase toward target 12% of capital (core)",
+      "sleeve": "core",
+      "strategy_key": "core_hold",
+      "score": 0.06282836705773473,
+      "currency": "USD",
+      "exchange": "",
+      "price_at_scan": 51.45,
+      "current_position_qty": 0,
+      "target_pct": 0.12499999999999999,
+      "capital_at_scan": 31094.2689,
+      "projected_position_pct": 0.12499999999999999,
+      "projected_total_utilization_pct": 1.0364756299999998,
+      "position_type": "long",
+      "confidence_pct": 74.0
+    }
+  ]
 }
