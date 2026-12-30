@@ -40,8 +40,8 @@
       "average_cost": 233.27999877929688
     },
     "V": {
-      "quantity": 3,
-      "average_cost": 446.7699890136719
+      "quantity": 4,
+      "average_cost": 447.13124084472656
     }
   },
   "trades": [
@@ -60,6 +60,14 @@
       "quantity": 3,
       "price": 446.77,
       "reason": "increase toward target 50% of capital (satellite)"
+    },
+    {
+      "date": "2026-12-30",
+      "action": "BUY",
+      "symbol": "V",
+      "quantity": 1,
+      "price": 448.215,
+      "reason": "increase toward target 50% of capital (satellite)"
     }
   ],
   "history": [
@@ -74,9 +82,15 @@
       "shadow": 3607.19,
       "live": 3522.52,
       "live_reset": false
+    },
+    {
+      "date": "2026-12-30",
+      "shadow": 3707.56,
+      "live": 3439.26,
+      "live_reset": false
     }
   ],
-  "last_run": "2026-12-29",
+  "last_run": "2026-12-30",
   "live_holdings": {
     "AAPL": 5,
     "USO": 14
