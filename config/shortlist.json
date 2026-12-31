@@ -1,46 +1,35 @@
 [
   {
-    "symbol": "META",
-    "sleeve": "satellite",
-    "first_seen": "2026-12-30",
-    "last_updated": "2026-12-31",
-    "confidence_pct": 69.1,
-    "previous_confidence_pct": 69.1,
-    "score": 0.12102031169234304,
-    "price": 705.19,
-    "reason": "confidence 69.1% -- watching for 70%+ to become a trade proposal"
-  },
-  {
-    "symbol": "SCHD",
-    "sleeve": "core",
-    "first_seen": "2026-12-24",
-    "last_updated": "2026-12-31",
-    "confidence_pct": 62.5,
-    "previous_confidence_pct": 62.5,
-    "score": 0.07675397315365204,
-    "price": 34.71,
-    "reason": "confidence 62.5% -- watching for 70%+ to become a trade proposal"
-  },
-  {
     "symbol": "DBC",
     "sleeve": "satellite",
     "first_seen": "2026-12-24",
     "last_updated": "2026-12-31",
-    "confidence_pct": 62.3,
+    "confidence_pct": 63.8,
     "previous_confidence_pct": 62.3,
-    "score": 0.07566381229990954,
-    "price": 27.51,
-    "reason": "confidence 62.3% -- watching for 70%+ to become a trade proposal"
+    "score": 0.08483608407758908,
+    "price": 28.225,
+    "reason": "confidence 63.8% -- watching for 70%+ to become a trade proposal"
   },
   {
     "symbol": "00902",
     "sleeve": "satellite",
     "first_seen": "2026-12-31",
     "last_updated": "2026-12-31",
-    "confidence_pct": 60.7,
+    "confidence_pct": 60.6,
     "previous_confidence_pct": 60.7,
-    "score": 0.06499305486236952,
-    "price": 6.385,
-    "reason": "confidence 60.7% -- watching for 70%+ to become a trade proposal"
+    "score": 0.06471235144112164,
+    "price": 6.47,
+    "reason": "confidence 60.6% -- watching for 70%+ to become a trade proposal"
+  },
+  {
+    "symbol": "SCHD",
+    "sleeve": "core",
+    "first_seen": "2026-12-24",
+    "last_updated": "2026-12-31",
+    "confidence_pct": 60.4,
+    "previous_confidence_pct": 62.5,
+    "score": 0.06361075513442375,
+    "price": 34.615,
+    "reason": "confidence 60.4% -- watching for 70%+ to become a trade proposal"
   }
 ]
