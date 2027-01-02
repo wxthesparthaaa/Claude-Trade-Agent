@@ -1,0 +1,38 @@
+SPY: 740.23 -> 723.41 | week -2.27% since 8/12 -6.35% last bar 12-31
+QQQ: 680.84 -> 662.52 | week -2.69% since 8/12 -8.45% last bar 12-31
+AAPL: 345.67 -> 337.33 | week -2.41% since 8/12 +11.61% last bar 12-31
+USO: 136.02 -> 136.25 | week +0.17% since 8/12 +7.03% last bar 12-31
+XLE: 62.08 -> 62.74 | week +1.06% since 8/12 +2.80% last bar 12-31
+MSFT: 466.63 -> 457.31 | week -2.00% since 8/12 -7.13% last bar 12-31
+META: 736.89 -> 703.13 | week -4.58% since 8/12 +21.47% last bar 12-31
+GLD: 332.44 -> 326.88 | week -1.67% since 8/12 -19.27% last bar 12-31
+growth close mark $3542.16 -> $3503.68: week -1.09%, since $5,000 -29.93%, from the $5,135 peak -31.8%
+dividend ledger 31064 -> 30954: week -0.35%, since $30,000 +3.18%
+2026-12-28 {'hold': 2, 'reject': 45, 'shortlist': 2} [('AAPL', 'top satellite pick this period (trend quality 0.147)'), ('USO', 'top satellite pick this period (trend quality 0.127)'), ('DBC', 'confidence 61.5% -- below the 70% execute threshold, shortlisted for r'), ('00902', 'confidence 60.4% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-29 {'hold': 2, 'reject': 46, 'shortlist': 1} [('AAPL', 'top satellite pick this period (trend quality 0.146)'), ('USO', 'top satellite pick this period (trend quality 0.126)'), ('DBC', 'confidence 61.5% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-29 {'hold': 2, 'reject': 46, 'shortlist': 1} [('AAPL', 'top satellite pick this period (trend quality 0.146)'), ('USO', 'top satellite pick this period (trend quality 0.126)'), ('DBC', 'confidence 61.5% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-29 {'hold': 2, 'reject': 46, 'shortlist': 1} [('AAPL', 'top satellite pick this period (trend quality 0.139)'), ('USO', 'top satellite pick this period (trend quality 0.109)'), ('DBC', 'confidence 62.1% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-30 {'hold': 2, 'reject': 45, 'shortlist': 2} [('AAPL', 'top satellite pick this period (trend quality 0.138)'), ('USO', 'top satellite pick this period (trend quality 0.107)'), ('DBC', 'confidence 62.1% -- below the 70% execute threshold, shortlisted for r'), ('00902', 'confidence 60.0% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-30 {'hold': 2, 'reject': 45, 'shortlist': 2} [('AAPL', 'top satellite pick this period (trend quality 0.138)'), ('USO', 'top satellite pick this period (trend quality 0.107)'), ('DBC', 'confidence 62.1% -- below the 70% execute threshold, shortlisted for r'), ('00902', 'confidence 60.0% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-30 {'hold': 2, 'reject': 45, 'shortlist': 2} [('META', 'confidence 69.1% -- below the 70% execute threshold, shortlisted for r'), ('AAPL', 'top satellite pick this period (trend quality 0.130)'), ('USO', 'top satellite pick this period (trend quality 0.087)'), ('DBC', 'confidence 62.3% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-31 {'hold': 2, 'reject': 44, 'shortlist': 3} [('META', 'confidence 69.1% -- below the 70% execute threshold, shortlisted for r'), ('AAPL', 'top satellite pick this period (trend quality 0.129)'), ('USO', 'top satellite pick this period (trend quality 0.087)'), ('DBC', 'confidence 62.3% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-31 {'hold': 2, 'reject': 44, 'shortlist': 3} [('META', 'confidence 69.1% -- below the 70% execute threshold, shortlisted for r'), ('AAPL', 'top satellite pick this period (trend quality 0.129)'), ('USO', 'top satellite pick this period (trend quality 0.087)'), ('DBC', 'confidence 62.3% -- below the 70% execute threshold, shortlisted for r')]  []
+2026-12-31 {'hold': 2, 'reject': 45, 'shortlist': 2} [('AAPL', 'top satellite pick this period (trend quality 0.123)'), ('USO', 'top satellite pick this period (trend quality 0.072)'), ('DBC', 'confidence 63.8% -- below the 70% execute threshold, shortlisted for r'), ('00902', 'confidence 60.6% -- below the 70% execute threshold, shortlisted for r')]  []
+LIVE           from 2026-12-28 $3542:  -1.62% final $3485 holds {'AAPL': 5, 'USO': 12} orders 2
+momentum rank  from 2026-12-28 $3542:  -2.36% final $3459 holds {'MSFT': 3, 'USO': 12} orders 8
+pre-11/24      from 2026-12-28 $3542:  -1.08% final $3504 holds {'MSFT': 1, 'AAPL': 2, 'USO': 5} orders 3
+LIVE           from 2026-12-14 $3428:  +2.46% final $3512 holds {'AAPL': 5, 'USO': 13} orders 8
+momentum rank  from 2026-12-14 $3428:  +0.73% final $3453 holds {'MSFT': 3, 'USO': 12} orders 14
+pre-11/24      from 2026-12-14 $3428:  +0.63% final $3449 holds {'MSFT': 1, 'AAPL': 2, 'USO': 5} orders 7
+LIVE           from 2026-11-20 $3630:  -4.08% final $3482 holds {'AAPL': 5, 'USO': 13} orders 6
+momentum rank  from 2026-11-20 $3630:  +1.36% final $3680 holds {'MSFT': 4, 'USO': 13} orders 16
+pre-11/24      from 2026-11-20 $3630:  -1.12% final $3590 holds {'MSFT': 1, 'AAPL': 2, 'USO': 5} orders 10
+TIGER AAPL 5 328.4 337.0116 43.08
+TIGER ABBV 13 272.16 291.8944 256.5
+TIGER CVX 19 211.64 216.769 97.51
+TIGER JEPI 80 57.47 55.83 -131.42
+TIGER KO 41 89.36 93.05 151.16
+TIGER MO 58 79.87 76.9999 -166.55
+TIGER SPYD 96 47.5 46.8784 -59.69
+TIGER USO 14 135.93 136.3 5.22
+TIGER VZ 75 51.52 51.03 -36.74

@@ -61,7 +61,7 @@ measured against a baseline that overstated live.
 | 33 | Alerts (new 11/29) | **Overnight-move line in the 09:00 ET heads-up** for held names (needs `get_quote_overnight` permission and its schema) | Information only; our research says overriding the stop hurts | untested, blocked on permission |
 | 34 | Execution (new 11/29) | **Earlier entry than 09:35 ET** (fills at the overnight/pre-open price) | Backtest fills at the regular open; an overnight fill is a different, thinner price. Needs months of overnight bars. **11/29 upper-bound test (scan+fill at the prior close): worse in 8/8 comparisons** | ✗ dropped |
 
-| 45 | Universe (new 12/05) | **c1: XLE as a growth satellite instead of USO/UNG** (merges #32 and #35) | Same roll-decay mechanism as #32, but keeps energy-cycle exposure through an equity ETF. 12/05: full 15,622% vs 12,786%, static 915% vs 647% (MDD 52 vs 58), windows 3/4, jack 16/20 (13–19 on 4 seeds), capital sweep 21/21 + starts 4/4 on BOTH universes; **fails WF**: full-universe IS 2020-03..23-03 prefers LIVE on 0/21 capitals (W1 −45 pts) | **candidate #1, needs the user's call** |
+| 45 | Universe (new 12/05) | **c1: XLE as a growth satellite instead of USO/UNG** (merges #32 and #35) | Same roll-decay mechanism as #32, but keeps energy-cycle exposure through an equity ETF. 12/05: full 15,622% vs 12,786%, static 915% vs 647% (MDD 52 vs 58), windows 3/4, jack 16/20 (13–19 on 4 seeds), capital sweep 21/21 + starts 4/4 on BOTH universes; **fails WF**: full-universe IS 2020-03..23-03 prefers LIVE on 0/21 capitals (W1 −45 pts) | **candidate #1, needs the user's call. 01/02: jack corrected to 18/20 (earlier counts never contained XLE); 20/20 vs USO+UNG on the rule list; still fails WF** |
 | 46 | Ops / design (new 12/05) | Shadow-log c1 each scan (what growth would hold with XLE instead of USO/UNG) | Real out-of-sample evidence for the one check c1 fails; replaces #34 | untested, small src change, propose |
 | 47 | Signals (new 12/05) | ~~Trend acceleration: trendq + 0.5 × (tq63 − tq126)~~ (a1) | Rank names whose trend is steepening | **Tested 12/05: ✗** 1/4, jack 3/20 (static MDD 41.6 vs 57.6, return flat) |
 | 48 | Signals (new 12/05) | ~~Rank by Martin ratio (return / ulcer index)~~ (a2) | Penalise drawdowns inside the window directly | **Tested 12/05: ✗✗** 0/4, jack 1/20, 618 orders |
@@ -97,8 +97,22 @@ measured against a baseline that overstated live.
 | 78 | Construction (new 12/26) | ~~10% cash buffer~~ (e8) | Dividend holds cash | **Tested 12/26: ✗✗** 1/4, jack 2/20 |
 | 79 | Ops / design (new 12/26) | **Second shadow book: live rules with XLE instead of USO/UNG** (replaces #46, #62) | `shadow_rule.py` already runs a pretend book daily; one more gives c1 the out-of-sample evidence it lacks | untested, small src change, propose to user |
 | 80 | Method (new 12/26) | **Check each candidate on the rule list too** (`exp_1226d.py` is the template) | It exposed d1 as list-specific | use from the next run |
-| 81 | Selection (new 12/26) | **c1's idea on the rule list**: add XLE (and GLD) as candidates beside the rule names | Does an energy / gold ETF add anything when the stocks are not hand-picked? | untested |
+| 81 | Selection (new 12/26) | (**tested 01/02: XLE beats USO+UNG 20/20 and no ETF 16/20**) **c1's idea on the rule list**: add XLE (and GLD) as candidates beside the rule names | Does an energy / gold ETF add anything when the stocks are not hand-picked? | untested |
+| 82 | Signals (new 01/02) | Trend on daily moves clipped at 2 sd (g1) | One-day jumps (oil shocks, earnings) should count less | **Tested 01/02: ✗** jack 6/20, nudges fail; static 1,036% vs 620%, rule list jack 14/20. Candidate #3, weak |
+| 83 | Signals (new 01/02, published) | ~~Overnight-only trend~~ (g2; Lou, Polk & Skouras 2019) | Overnight returns persist | **Tested 01/02: ✗✗** jack 0/20, rule 1/20 |
+| 84 | Signals (new 01/02) | ~~Exponentially weighted (g3) / volume-weighted (g4) trend~~ | Recent or heavy-volume days matter more | **Tested 01/02: ✗✗** jack 4/20, 1/20 |
+| 85 | Signals (new 01/02) | ~~Average of 101/126/151d trend quality~~ (g5) | Less dependence on one window | **Tested 01/02: ✗** jack 7/20, rule 3/20 |
+| 86 | Signals (new 01/02, published) | ~~trendq x (price / 52-week high)^2~~ (g6; George & Hwang 2004) | Names near highs keep going | **Tested 01/02: ✗✗** 0/4, jack 2/20 |
+| 87 | Signals (new 01/02, published) | ~~trendq + same-season return of prior years~~ (g7; Heston & Sadka 2008) | Return seasonality | **Tested 01/02: ✗** jack 7/20 on both lists, WF ✗ |
+| 88 | Signals (new 01/02) | ~~Slope / downside deviation~~ (g8) | Penalise only downside moves | **Tested 01/02: ✗✗** jack 0/20 |
+| 89 | Regime (new 01/02; = #6) | ~~Tilt by GICS industry group~~ (g9) | Semis and software are not one sector | **Tested 01/02: ✗** 2/4, jack 5/20 |
+| 90 | Construction (new 01/02) | ~~Inverse-vol sizing of the two bets~~ (g10) | Dividend's lower risk per name | **Tested 01/02: ✗✗** 0/4, jack 0/20 |
+| 91 | Universe (new 01/02) | ~~Add XLE but keep USO/UNG (g11), or drop UNG only (g12)~~ | Keeps the 2020-22 oil gains that make c1 fail walk-forward | **Tested 01/02: ✗** 1/4 each; static 450% / 721% |
+| 92 | Method (new 01/02) | Re-run e7's jackknife with the fixed rig | The old 16/20 never contained XLE | untested |
 ## Done
+- **2027-01-02** (`exp_0102*.py`, see log). 12 new ideas + c1 re-check. None pass. The jackknife had never contained XLE (fixed): **c1 is now 18/20**, 19–20/20 on 4 more seeds,
+  and beats USO+UNG 20/20 on the point-in-time rule list; still fails walk-forward. ✗: clipped-move trend (weak), overnight, exponential and volume-weighted trends, window average,
+  52-week-high multiplier, seasonality, downside-risk rank, group tilt, inverse-vol bets, XLE beside USO.
 - **2026-12-26** (`exp_1226*.py`, see log; covers the unfinished 12/19 run). 9 new ideas + d1 / c1 re-checks. None pass. **c1 is top again** (fails WF only);
   d1's hold-gate does nothing on the point-in-time rule list (jack 5/20), so it is downgraded. ✗: swap confirm, Monday / turn-of-month rotation,
   rank blend, absolute momentum, trendq + score (weak), slow trend in a bear, cash buffer.

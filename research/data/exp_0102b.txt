@@ -1,0 +1,13 @@
+rule top 20: none 1271% (MDD 52) windows [81, -10, 94, 344] | USO+UNG 852% (MDD 52) windows [84, -12, 81, 218] | XLE 1361% (MDD 52) windows [82, 1, 94, 300]
+rule top 30: none 837% (MDD 55) windows [81, -18, 81, 241] | USO+UNG 658% (MDD 55) windows [89, -24, 69, 206] | XLE 904% (MDD 55) windows [85, -14, 81, 241]
+rule top 50: none 1502% (MDD 45) windows [64, -22, 93, 512] | USO+UNG 1131% (MDD 51) windows [72, -28, 79, 423] | XLE 1506% (MDD 47) windows [64, -22, 93, 512]
+rule top 30 jackknife: XLE beats USO+UNG 20/20, XLE beats none 16/20, none beats USO+UNG 20/20
+our list, c1 beats LIVE, jackknife seeds 11/13/17/19: [20, 19, 20, 20]
+our list, no beats LIVE, jackknife seeds 11/13/17/19: [14, 16, 17, 17]
+2020: LIVE +218% c1 +218% (median of 5 capitals), c1 ahead on 0/5
+2021: LIVE +185% c1 +167% (median of 5 capitals), c1 ahead on 0/5
+2022: LIVE -34% c1 -37% (median of 5 capitals), c1 ahead on 0/5
+2023: LIVE +157% c1 +189% (median of 5 capitals), c1 ahead on 5/5
+2024: LIVE +144% c1 +144% (median of 5 capitals), c1 ahead on 0/5
+2025: LIVE +44% c1 +91% (median of 5 capitals), c1 ahead on 5/5
+2026: LIVE +93% c1 +82% (median of 5 capitals), c1 ahead on 0/5

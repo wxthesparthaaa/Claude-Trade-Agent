@@ -71,6 +71,13 @@ def universe(name: str) -> Dict[str, str]:
 
 
 _cache = {}
+_frames = {}   # one read per CSV per process: every jackknife universe used to re-read all its files
+
+
+def _frame(path):
+    if path not in _frames:
+        _frames[path] = pd.read_csv(path, parse_dates=['date']).set_index('date')
+    return _frames[path]
 
 
 def load_panel(symbols: List[str]):
@@ -81,7 +88,7 @@ def load_panel(symbols: List[str]):
     for s in list(symbols) + ['SPY']:
         p = os.path.join(BARS, f'{s}.csv')
         if os.path.exists(p):
-            frames[s] = pd.read_csv(p, parse_dates=['date']).set_index('date')
+            frames[s] = _frame(p)
     dates = sorted(set().union(*[f.index for f in frames.values()]))
     idx = pd.DatetimeIndex(dates)
     op = pd.DataFrame({s: f['open'].reindex(idx) for s, f in frames.items()})
@@ -109,7 +116,7 @@ def _sector_tilts(syms, idx, roc_n=20):
     if key in _tilt_cache:
         return _tilt_cache[key]
     import json
-    read = lambda s: pd.read_csv(os.path.join(BARS, f'{s}.csv'), parse_dates=['date']).set_index('date')['close'].reindex(idx).ffill()
+    read = lambda s: _frame(os.path.join(BARS, f'{s}.csv'))['close'].reindex(idx).ffill()
     spy = read('SPY')
     roc = pd.DataFrame({sid: (read(e) / spy).pct_change(roc_n) for e, sid in SECTOR_ETF_IDS.items()}, index=idx)
     rank = roc.rank(axis=1, ascending=False, method='first')
@@ -130,7 +137,7 @@ def _volumes(syms, idx):
     key = (tuple(syms), len(idx))
     if key not in _vol_cache:
         _vol_cache[key] = np.column_stack([
-            pd.read_csv(os.path.join(BARS, f'{s}.csv'), parse_dates=['date']).set_index('date')['volume'].reindex(idx).values
+            _frame(os.path.join(BARS, f'{s}.csv'))['volume'].reindex(idx).values
             for s in syms])
     return _vol_cache[key]
 
@@ -278,6 +285,21 @@ class Params:
     tq_score_w: float = 0.0            # score_mode 'tq_plus': trendq + tq_score_w x composite score
     riskoff_win: Optional[int] = None  # while QQQ's prior close < its 200d SMA, trendq uses this window instead of trend_win
     # score_mode also accepts 'tq_mom_rank' (mean of the percentile ranks of trendq and 126/21 momentum)
+    # --- added 2027-01-02 (all off by default; LIVE unchanged) ---
+    # score_mode also accepts (all slope x R^2 of a log-price path over trend_win, so 'trendq' is the reference):
+    #   'tq_wins'  daily log returns clipped to +-wins_k x their own window std first (one-day jumps count less)
+    #   'tq_on'    the overnight path only (sum of log open/prior close; Lou, Polk & Skouras 2019)
+    #   'tq_ew'    regression weights halve every ew_hl sessions back
+    #   'tq_vw'    regression weights = daily volume
+    #   'tq_ens'   mean of trendq over 0.8 / 1.0 / 1.2 x trend_win
+    #   'tq_hi'    trendq x (prior close / 252d high close) ^ hi_pow (George & Hwang 2004)
+    #   'tq_seas'  trendq + seas_w x mean 21-session return from the same date in up to 5 prior years (Heston & Sadka 2008)
+    #   'tq_down'  annualised slope / annualised downside deviation
+    wins_k: float = 2.0
+    ew_hl: float = 63.0
+    hi_pow: float = 2.0
+    seas_w: float = 1.0
+    tilt_grp: bool = False             # sector tilt ranks GICS industry GROUPS by their universe members' median 20d return, not sector ETFs
 
 
 _earn_cache = {}
@@ -389,9 +411,17 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
     else:
         ROT = None
     HI63N = pd.DataFrame(C).rolling(63, min_periods=20).max().values if p.near_high is not None else None
-    V = _volumes(syms, idx) if p.score_mode in ('tq_vol', 'tq_ead') else None
+    V = _volumes(syms, idx) if p.score_mode in ('tq_vol', 'tq_ead', 'tq_vw') else None
     Vavg = pd.DataFrame(V).rolling(20).mean().values if V is not None else None
     STILT = _sector_tilts(syms, idx, p.tilt_roc) if p.sector_tilt_w else None
+    if STILT is not None and p.tilt_grp:
+        g_ = np.array([groups().get(s, '') if uni[s] == 'satellite' else '' for s in syms])
+        r20 = pd.DataFrame(C).pct_change(20, fill_method=None)
+        gid = [g for g in sorted(set(g_)) if g.isdigit()]
+        med = pd.DataFrame({g: r20.loc[:, g_ == g].median(axis=1) for g in gid})
+        k_ = med.notna().sum(axis=1)
+        gt = (1 - 2 * (med.rank(axis=1, ascending=False, method='first') - 1).div((k_ - 1).where(k_ > 1), axis=0)).fillna(0.0)
+        STILT = np.column_stack([gt[g].values if g in gid else np.zeros(len(idx)) for g in g_])
     if STILT is not None and p.tilt_tail is not None:
         STILT = np.where(np.abs(STILT) >= p.tilt_tail - 1e-9, STILT, 0.0)
     if p.min_dvol is not None:
@@ -684,6 +714,37 @@ def simulate(uni: Dict[str, str], p: Params, start: str, end: str, record=False)
                     sr = np.nansum((ym - sl * xm[:, None]) ** 2, axis=0)
                     r2 = 1 - sr / np.where(st > 0, st, np.nan)
                     return np.where(~np.isnan(y).any(axis=0), sl * 252 * r2, np.nan)
+                if mode in ('tq_wins', 'tq_on', 'tq_ew', 'tq_vw', 'tq_ens', 'tq_hi', 'tq_seas', 'tq_down'):
+                    w = p.trend_win
+
+                    def wreg(y, wt=None):       # weighted slope x 252 x weighted R^2 (wt: per day, or per day and symbol)
+                        x = np.arange(float(len(y)))[:, None]
+                        wt = np.ones_like(y) if wt is None else np.broadcast_to(wt, y.shape)
+                        sw = wt.sum(axis=0)
+                        xm, ym = x - (wt * x).sum(axis=0) / sw, y - (wt * y).sum(axis=0) / sw
+                        sxx, sxy, syy = (wt * xm ** 2).sum(axis=0), (wt * xm * ym).sum(axis=0), (wt * ym ** 2).sum(axis=0)
+                        return sxy / sxx * 252 * sxy ** 2 / (sxx * np.where(syy > 0, syy, np.nan))
+                    if mode == 'tq_ens':
+                        return (tq(int(round(w * 0.8))) + tq(w) + tq(int(round(w * 1.2)))) / 3
+                    if mode == 'tq_hi':
+                        return tq(w) * (C[t - 1] / np.nanmax(C[max(t - 252, 0):t], axis=0)) ** p.hi_pow
+                    if mode == 'tq_seas':
+                        past = [C[t - 252 * k + 21] / C[t - 252 * k] - 1 for k in range(1, 6) if t - 252 * k >= 0]
+                        seas = np.nan_to_num(np.nanmean(np.vstack(past), axis=0)) if past else 0.0
+                        return tq(w) + p.seas_w * seas
+                    if mode == 'tq_ew':
+                        return wreg(np.log(C[t - w:t]), (0.5 ** (np.arange(w - 1, -1, -1.0) / p.ew_hl))[:, None])
+                    if mode == 'tq_vw':
+                        return wreg(np.log(C[t - w:t]), np.nan_to_num(V[t - w:t], nan=0.0) + 1.0)
+                    if mode == 'tq_on':
+                        return wreg(np.cumsum(np.log(O[t - w:t] / C[t - w - 1:t - 1]), axis=0))
+                    lr = np.diff(np.log(C[t - w:t]), axis=0)
+                    if mode == 'tq_wins':
+                        lim = p.wins_k * np.std(lr, axis=0)
+                        return wreg(np.cumsum(np.clip(lr, -lim, lim), axis=0))
+                    slope, _, full_win, _, _ = tq_parts(w)
+                    dd = np.sqrt(np.mean(np.minimum(lr, 0.0) ** 2, axis=0) * 252)
+                    return np.where(full_win & (dd > 0), slope * 252 / np.where(dd > 0, dd, np.nan), np.nan)
                 if mode == 'tq_mom_rank':
                     a, b = pd.Series(tq(p.trend_win)), pd.Series(np.where(np.isnan(tq(p.trend_win)), np.nan, mom))
                     return ((a.rank(pct=True) + b.rank(pct=True)) / 2).values

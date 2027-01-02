@@ -52,7 +52,10 @@ def jack_pairs(suffix, k=20, frac=0.7, seed=7):
     out = []
     for _ in range(k):
         keep = set(rng.sample(bs, int(len(bs) * frac)))
-        add = set(rng.sample(added, int(len(added) * frac))) if added else set()
+        # 2027-01-02: int(1 * 0.7) = 0, so a single added symbol (c1's XLE) was NEVER in any jackknife universe; now it always is.
+        # Jackknife counts logged for '+xle' before this date really measured 'no USO/UNG' alone.
+        n_add = int(len(added) * frac)
+        add = set(rng.sample(added, n_add)) if n_add else set(added)
         b = {s: v for s, v in B.items() if v == 'core' or s in keep}
         c = dict(b)
         c.update({s: Cn[s] for s in add})

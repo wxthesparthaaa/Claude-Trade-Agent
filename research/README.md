@@ -167,3 +167,4 @@ Keep new behaviour profile-scoped, so the dividend profile's behaviour is byte-f
 - **Speed:** run idea batches through `research/fast_eval.py` (`exp_1226.py` is the template): the same `shipbar.evaluate` verdicts, each unique
   simulation computed once across cores. Refresh the 10 sector ETFs as well as the live symbols, because the sector tilt reads them.
 - **Rule list as a second guardrail:** before proposing a candidate, also try it on the point-in-time list (`exp_1226d.py`). It showed that d1 only worked on our hand-picked lists.
+- **Jackknife fix (2027-01-02):** `jack_pairs` dropped a single added symbol from every universe, so `+xle` jackknife counts logged before that date measured "no USO/UNG" only.

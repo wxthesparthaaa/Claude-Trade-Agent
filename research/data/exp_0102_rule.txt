@@ -1,0 +1,11 @@
+LIVE                   top20   1271% (52) top30    837% (55) top50   1502% (45) | windows vs LIVE [0, 0, 0, 0] | jack 0/20 | orders 265
+g1_winsor_2sd          top20   1399% (56) top30    775% (56) top50   1683% (55) | windows vs LIVE [4, -2, 15, -55] | jack 14/20 | orders 258
+g2_overnight_trend     top20    518% (56) top30    198% (53) top50    361% (53) | windows vs LIVE [-28, 0, 9, -223] | jack 1/20 | orders 243
+g3_exp_weight_hl63     top20    559% (48) top30    327% (62) top50   1057% (48) | windows vs LIVE [-41, 6, 6, -145] | jack 2/20 | orders 271
+g4_volume_weighted     top20    776% (51) top30    478% (60) top50   1794% (45) | windows vs LIVE [-15, -1, 19, -134] | jack 12/20 | orders 270
+g5_window_ensemble     top20    790% (53) top30    579% (60) top50   1542% (46) | windows vs LIVE [2, 5, -4, -114] | jack 3/20 | orders 253
+g6_near_52w_high_x     top20   1112% (49) top30    633% (53) top50   1775% (41) | windows vs LIVE [-9, 3, -4, -58] | jack 13/20 | orders 431
+g7_seasonality         top20   1485% (51) top30    534% (62) top50    819% (53) | windows vs LIVE [-9, -11, -13, -31] | jack 7/20 | orders 349
+g8_downside_risk       top20   1259% (43) top30    916% (52) top50   1431% (34) | windows vs LIVE [20, 14, -18, -40] | jack 13/20 | orders 306
+g10_invvol_two_bets    top20    725% (51) top30    572% (55) top50    858% (40) | windows vs LIVE [-10, 2, -13, -75] | jack 2/20 | orders 311
+g11_add_xle_keep_uso   top20   1361% (52) top30    904% (55) top50   1506% (47) | windows vs LIVE [4, 4, 0, 0] | jack 16/20 | orders 263

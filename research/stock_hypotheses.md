@@ -1297,3 +1297,64 @@ Multiple-testing note: ~100 configurations have now been tried on this one price
 **Top 3:** 1) **c1 XLE instead of USO/UNG**: passes everything except walk-forward (2020–23 favoured USO). It would sell USO, ~54% of growth. Needs the user's call
 or shadow evidence. 2) **e7 = c1 + hold-gate**: best static result, but the hold-gate half fails on the rule list; needs live evidence. 3) **e5 trendq + 0.3 × score**: jackknife
 13/20 and static ok, but nudges and walk-forward fail: weak.
+
+### 2027-01-02 (weekly routine) — 12 new ideas vs big-bet LIVE, none pass; the jackknife never contained XLE (fixed), and c1 (XLE for USO/UNG) is now much stronger
+
+Scripts: `exp_0102_review.py`, `exp_0102.py` (`bar` = ship bar, `rule` = the same settings on the point-in-time rule list), `exp_0102b.py` (c1 on the rule
+list, extra jackknife seeds, calendar years) -> `data/exp_0102*.txt`. New harness features, all off by default: score_modes `tq_wins`, `tq_on`, `tq_ew`,
+`tq_vw`, `tq_ens`, `tq_hi`, `tq_seas`, `tq_down`, and `tilt_grp`. LIVE to 12/26 reproduces the last log exactly (12,633% / 62.3; 627% / 57.6).
+
+**Test-rig fault found and fixed.** `shipbar.jack_pairs` kept `int(1 x 0.7) = 0` of a single added symbol, so XLE was in **0 of 20** jackknife universes. Every
+jackknife count logged for `+xle` before today (c1 16/20, e7 16/20, the c1 / e7 seed checks of 12/05 and 12/26) really measured "no USO/UNG" alone. Now the added symbol is
+always present. Other ideas are unaffected (they add no symbols; sets of 2+ added symbols were sampled, not dropped). Price files are also read once per process now.
+
+**Health: OK.** Decisions logged on all 4 trading days 12/28–12/31 (1/1 was a holiday), 3 scans on most days. 0 growth orders by design: every scan held AAPL + USO. No 0-byte files.
+No drawdown, event-guard or capital-cap rejects. Ledger $3,507 (12/31) vs Tiger AAPL 5 + USO 14 − $90.47 = $3,503: OK. Event flags refreshed 12/31, no events. Pytest 861 passed.
+
+**Review (12/24 → 12/31 closes; dividend = its ledger's scan-time marks).**
+
+| | Week | Since start |
+|---|---|---|
+| Growth | **−1.1%** ($3,542 → $3,504) | −29.9% (from $5,000 on 8/12) |
+| Dividend | −0.4% ($31,064 → $30,954) | +3.2% (from $30,000 on 8/15) |
+| SPY | −2.3% | −6.4% (from 8/12) |
+| QQQ | −2.7% | −8.5% |
+
+- 0 trades, $0 commissions, no stop-outs. AAPL −2.4%, USO +0.2%: the oil half kept growth ahead of SPY. XLE did +1.1%. Unrealized at Tiger's marks: AAPL +$43, USO +$5.
+- Dividend fell less because it is defensive and spread over 7 names; since August the gap is still the two-bet concentration plus the CRM and November stop-outs.
+- META was shortlisted at 69.1% confidence vs the 70% gate on 12/30–12/31; its trend quality is low, so it would not have displaced AAPL or USO.
+- Counterfactual: harness LIVE from 12/14 +2.5% vs live +2.2%, same two names: no execution drift.
+
+**Shipped-change checks.** 1ae75acc big-bet: 31.8% below the peak vs the 60% trigger. 1dc93d27: never halted. 1fd12930 trend quality: no new 4-week check due (next ~1/23), but fresh from 11/20
+momentum ranking is at +1.4% vs −4.1% for trendq (live −3.5%): keep watching. Exits-before-buys: no swap yet, not exercised. 039bc977: dormant. Shadow test: started 12/28; 4 sessions in, the rule list
+(MRNA + V) is $3,677 (+4.0%) vs live $3,509 (−0.9%): far too early to read.
+
+**Tests vs LIVE (full 12,491% / MDD 62.3, static 620% / 57.6), bars to 12/31.** Rule list = top 30 traded, LIVE rules there 837% / MDD 55.
+
+| Idea | Full | Static | Windows / jack / nudge / WF | Rule list (jack) | Verdict |
+|---|---|---|---|---|---|
+| g1 clip daily moves at 2 sd before measuring the trend | 6,038% | **1,036%** (52.0) | 2/4, 6/20, ✗, ✗ | 775% (14/20) | ✗, the most interesting of the signals |
+| g2 overnight-only trend | 601% | 263% | 1/4, 0/20, ✗, ✗ | 198% (1/20) | ✗✗ |
+| g3 exponentially weighted trend (63d half-life) | 7,878% | 596% (50.7) | 1/4, 4/20, ✗, ✗ | 327% (2/20) | ✗✗ |
+| g4 volume-weighted trend | 2,390% | 553% | 1/4, 1/20, ✗, ✗ | 478% (12/20) | ✗ |
+| g5 average of 101/126/151d trends | 6,199% | 785% | 2/4, 7/20, ✗, ✗ | 579% (3/20) | ✗ |
+| g6 trendq x closeness to the 52-week high | 3,536% | 447% | 0/4, 2/20, ✗, ✗ | 633% (13/20) | ✗✗ |
+| g7 trendq + same-season return | 6,840% | 555% | 1/4, 7/20, ✗, ✗ | 534% (7/20) | ✗ |
+| g8 slope / downside deviation | 760% | 166% | 0/4, 0/20, ✗, ✗ | 916% (13/20) | ✗✗ |
+| g9 tilt by industry group instead of sector | 10,131% | 550% | 2/4, 5/20, ✗, ✗ | not run | ✗ |
+| g10 size the two bets by inverse volatility | 3,556% | 345% | 0/4, 0/20, –, ✗ | 572% (2/20) | ✗✗ |
+| g11 add XLE, keep USO/UNG | 12,264% | 450% | 1/4, 11/20, –, ✗ | 904% (16/20) | ✗ |
+| g12 add XLE, drop UNG only | 14,755% | 721% (52.0) | 1/4, 16/20, –, ✗ | not run | ✗ (subset of c1) |
+| **c1 XLE instead of USO/UNG** | **16,370%** | **950%** (52.1) | **3/4, 18/20 (corrected), –, ✗** | see below | fails WF only |
+
+**c1 on the rule list** (the real question: same point-in-time stocks, which energy vehicle?). Full-period return with USO+UNG / neither / XLE: top 20 names 852 / 1,271 / **1,361%**, top 30 658 / 837 / **904%**,
+top 50 1,131 / 1,502 / **1,506%**. Jackknife (top 30): XLE beats USO+UNG **20/20**, neither beats USO+UNG **20/20**, XLE beats neither 16/20. Windows vs USO+UNG: 3/4 at every list size, and the loser is always W1
+(2020-21). Own list, 4 more seeds with XLE really in: **20, 19, 20, 20** of 20 (without XLE: 14–17).
+**What still argues against it.** The edge is lumpy: by calendar year (fresh start each January, 5 capitals) c1 is clearly ahead in 2023 (+189% vs +157%) and 2025 (+91% vs +44%), tied in 2020 and 2024, and BEHIND in
+2021 (+167 vs +185), 2022 (−37 vs −34) and 2026 (+82 vs +93). Walk-forward still picks LIVE on 2020–23. So it was not shipped. Mechanism (futures roll cost in USO/UNG) is known and not mined from these results, though the idea itself came from seeing LIVE's USO/UNG losses.
+
+Multiple-testing note: ~113 configurations tried on this one history so far.
+
+**Top 3:** 1) **c1 XLE for USO/UNG**: fails walk-forward only; needs the user's yes (it would sell USO, over half of growth, and buy the next-ranked name) or a second shadow book (#79). 2) **e7 = c1 + hold-gate**: unchanged,
+the hold-gate half fails on the rule list; its jackknife needs a re-run with the fixed rig. 3) **g1 clipped-move trend**: helps on static (1,036% vs 620%) and 14/20 on the rule list, but halves the full list and its
+nudges fail: needs a reason the full list disagrees.
